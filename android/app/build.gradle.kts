@@ -7,9 +7,9 @@ android {
         applicationId = "com.defactomap.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4"
-        // Dirección de la web publicada: gradle assembleRelease -Pweb=https://usuario.github.io/defactomap/
+        versionCode = 5
+        versionName = "0.5"
+        // Dirección de la web publicada: gradle assembleRelease -Pweb=https://defactomap.github.io/
         buildConfigField("String", "WEB", "\"" + (project.findProperty("web") ?: "") + "\"")
     }
     // Clave de firma: android/keystore.properties, fuera del repositorio
