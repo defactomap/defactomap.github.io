@@ -77,7 +77,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista }) {
   if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
   if (!p && U[id].sov !== id) {
     const rec = RECLAMADOS[id], fila = (k, t) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>${t}</em></button>`
-    return `${cerrar}<div class="cab">${cabB(id)}<div><h2>${esc(U[id].nombre)}</h2><p>Territorio de ${esc(U[U[id].sov].nombre)}</p></div></div><section>${fila(U[id].sov, 'Lo administra')}${rec ? fila(rec, 'Lo reclama') : ''}</section>`
+    return `${cerrar}<div class="cab">${cabB(id)}<div><h2>${esc(U[id].nombre)}</h2><p>Territorio de ${esc(U[U[id].sov].nombre)}</p></div></div><section>${fila(U[id].sov, 'Lo administra')}${rec ? fila(rec, 'Lo reclama') : ''}</section>${bloqueApoyo(U[id].nombre)}`
   }
   if (!p) return `${cerrar}<div class="cab">${cabB(id)}<h2>${esc(propia?.nombre || U[id].nombre)}</h2></div>${est}`
   const mismo = p.estado && p.gobierno && p.estado.nombre === p.gobierno.nombre

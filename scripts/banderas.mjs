@@ -18,7 +18,7 @@ const commons = n => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + en
 const ARCHIVO = { 'Flandes': 'Flag of Flanders.svg', 'Papúa Occidental': 'Morning Star flag.svg' }
 // Regiones con bandera propia, por su artículo en la Wikipedia en inglés
 const REG = {
-  'Cataluña': 'Catalonia', 'País Vasco': 'Basque Country (autonomous community)', 'Galicia': 'Galicia (Spain)', 'Canarias': 'Canary Islands', 'Andalucía': 'Andalusia', 'Córcega': 'Corsica', 'Bretaña': 'Brittany (administrative region)',
+  'Cataluña': 'Catalonia', 'País Vasco': 'Basque Country (autonomous community)', 'Galicia': 'Galicia (Spain)', 'Cerdeña': 'Sardinia', 'Sicilia': 'Sicily', 'Baviera': 'Bavaria', 'Alberta': 'Alberta', 'Bougainville': 'Autonomous Region of Bougainville', 'Gagauzia': 'Gagauzia', 'Cabinda': 'Cabinda Province', 'Karakalpakistán': 'Karakalpakstan', 'Texas': 'Texas', 'Hawái': 'Hawaii', 'Canarias': 'Canary Islands', 'Andalucía': 'Andalusia', 'Córcega': 'Corsica', 'Bretaña': 'Brittany (administrative region)',
   'Escocia': 'Scotland', 'Gales': 'Wales', 'Flandes': 'Flanders', 'Véneto': 'Veneto', 'Tirol del Sur': 'South Tyrol', 'República Srpska': 'Republika Srpska',
   'Kurdistán iraquí': 'Kurdistan Region', 'Quebec': 'Quebec', 'Chechenia': 'Chechnya', 'Tigray': 'Tigray Region', 'Amhara': 'Amhara Region',
   'Norte de Malí (Azawad)': 'Azawad', 'Rakáin': 'Rakhine State', 'Kachin': 'Kachin State', 'Shan': 'Shan State', 'Cabo Delgado': 'Cabo Delgado Province',

@@ -2,7 +2,7 @@
 const W = 'https://en.wikipedia.org/wiki/'
 export const APOYO = {
   'Cataluña': { si: 45, no: 51, fecha: 'junio de 2026', quien: 'Centre d\'Estudis d\'Opinió', url: W + 'Opinion_polling_on_Catalan_independence' },
-  'País Vasco': { si: 40.5, no: 29.2, fecha: 'noviembre de 2021', quien: 'Naziometroa', nota: 'En el supuesto de un referéndum pactado y reconocido.', url: W + 'Basque_Country_independence' },
+  'País Vasco': { si: 19, no: 43, fecha: 'noviembre de 2024', quien: 'Gobierno Vasco (Sociómetro)', nota: 'Otro 33 % dice que depende de las circunstancias. Las encuestas de Naziometroa (2021) daban cifras mucho más altas, en torno al 40 %.', url: W + 'Basque_Country_independence' },
   'Galicia': { tema: 'Preferencia por seguir en España', si: 80.2, etiqueta: 'prefieren seguir en España', corto: 'Seguir en España: 80,2 % (2020)', fecha: '2020', quien: 'Centro de Investigaciones Sociológicas (CIS)', nota: 'Es el porcentaje que prefiere seguir formando parte de España; no hay una cifra publicada de apoyo a la independencia. El BNG, donde conviven partidarios de la independencia y de una confederación, obtuvo el 31,3 % en las elecciones de 2024, pero su voto no equivale a apoyo a la independencia.', url: W + 'Galician_nationalism' },
   'Canarias': { si: 3.4, fecha: '2021', quien: 'UNED', nota: 'Coalición Canaria y Nueva Canarias son nacionalistas, no independentistas. Hubo una organización armada independentista, el MPAIAC, en los años setenta.', url: W + 'Canarian_nationalism' },
   'Córcega': { si: 10, hasta: 15, fecha: '2012', quien: 'Varias encuestas', nota: 'El apoyo a más autonomía llegaba al 51 %.', url: W + 'Corsican_nationalism' },
@@ -15,6 +15,14 @@ export const APOYO = {
   'Tirol del Sur': { si: 46, fecha: '2013', quien: 'Karmasin', nota: 'Mide el apoyo a separarse de Italia entre toda la población. Entre germanófonos y ladinos era del 54 %.', url: W + 'South_Tyrolean_independence_movement' },
   'República Srpska': { si: 41, no: 33, fecha: 'diciembre de 2021', quien: 'National Democratic Institute', url: W + 'Secession_of_Republika_Srpska' },
   'Quebec': { si: 32, no: 68, fecha: 'mayo de 2026', quien: 'Léger', nota: 'Sin contar indecisos. Es anterior a las elecciones de 2026.', url: W + 'Quebec_sovereignty_movement' },
+  'Cerdeña': { si: 45, fecha: 'octubre de 2014', quien: 'Demos & Pi', nota: 'Una encuesta de 2012 de las universidades de Cagliari y Edimburgo daba el 41 %.', url: W + 'Sardinian_nationalism' },
+  'Sicilia': { si: 44, fecha: 'octubre de 2014', quien: 'Demos & Pi', nota: 'Cifra citada en el artículo de Wikipedia sobre el nacionalismo véneto.', url: W + 'Venetian_nationalism' },
+  'Alberta': { tema: 'Referéndum para iniciar el proceso de independencia', si: 25.1, no: 74.9, fecha: '19 de octubre de 2026', quien: 'Referéndum no vinculante', etiqueta: 'a favor de iniciarlo', nota: 'Votaron unos 2,08 millones de personas. «En contra» es la opción de seguir siendo una provincia de Canadá.', url: W + '2026_Alberta_independence_referendum' },
+  'Bougainville': { si: 97.7, no: 2.3, fecha: 'diciembre de 2019', quien: 'Referéndum no vinculante', nota: 'El parlamento de Papúa Nueva Guinea rechazó el resultado el 2 de diciembre de 2026. Los líderes de Bougainville proponen la independencia para 2030.', url: W + '2019_Bougainvillean_independence_referendum' },
+  'Gagauzia': { si: 98.9, fecha: 'febrero de 2014', quien: 'Referéndum local', nota: 'Preguntaba por el derecho a declarar la independencia si Moldavia perdiera la suya o se uniera a Rumanía. Moldavia lo declaró ilegal. La zona marcada es aproximada: solo el distrito de Comrat.', url: W + 'Gagauzia' },
+  'Groenlandia': { si: 84, no: 9, fecha: '2025', quien: 'Encuesta citada por Wikipedia', nota: 'En 2017, el 78 % se oponía si la independencia suponía perder nivel de vida.', url: W + 'Greenlandic_independence' },
+  'Nueva Caledonia': { si: 46.7, no: 53.3, fecha: 'octubre de 2020', quien: 'Referéndum', nota: 'En 2018 el sí obtuvo el 43,3 %. En el tercer referéndum (2021), boicoteado por los independentistas, bajó al 3,5 %. En 2024 hubo graves disturbios.', url: W + 'New_Caledonia' },
+  'Puerto Rico': { tema: 'Independencia en el referéndum de estatus', si: 11.8, fecha: 'noviembre de 2024', quien: 'Referéndum no vinculante', etiqueta: 'votó independencia', nota: 'Ganó la opción de ser un estado de EE. UU. (58,6 %); la libre asociación obtuvo el 29,6 %.', url: W + 'Puerto_Rico_status_referendums' },
   'Kurdistán iraquí': { si: 92.7, no: 7.3, fecha: 'septiembre de 2017', quien: 'Referéndum', nota: 'No es una encuesta: votó el 72 % del censo y Bagdad no reconoció el resultado.', url: W + '2017_Kurdistan_Region_independence_referendum' }
 }
 // Lugares con un movimiento separatista o autonomista del que no tengo ninguna encuesta fiable
@@ -33,6 +41,16 @@ const SIN = {
   'Kachin': 'Guerrilla que controla parte del estado. Pide autonomía en un Myanmar federal más que la independencia; no hay encuestas.',
   'Shan': 'Varios ejércitos étnicos controlan territorio. La mayoría pide autonomía en un Myanmar federal; no hay encuestas.',
   'Kayin y Kayah': 'Guerrillas karen y karenni que controlan territorio. Piden autonomía en un Myanmar federal; no hay encuestas.',
+  'Islas Feroe': 'El gobierno feroés busca la independencia de Dinamarca, pero los partidos unionistas ganaron el 52 % de los escaños en 2019. No he encontrado encuestas recientes fiables.',
+  'Baviera': 'El Partido de Baviera defiende la independencia y la región tiene un fuerte regionalismo. No he encontrado encuestas recientes verificadas.',
+  'Texas': 'El Texas Nationalist Movement presentó en 2024 más de 140.000 firmas para votar la secesión, y el Partido Republicano de Texas pidió un referéndum en su programa de 2022. No hay encuestas fiables recientes.',
+  'Hawái': 'Movimiento por la soberanía hawaiana, que cuestiona el derrocamiento del reino en 1893 y la anexión a EE. UU. Va de la autonomía indígena a la independencia; no hay encuestas fiables.',
+  'Ambazonia': 'Guerra separatista desde 2017 en las regiones anglófonas de Camerún; las milicias controlan zonas rurales. No hay encuestas.',
+  'Biafra': 'El IPOB pide la independencia de Biafra, que ya se proclamó entre 1967 y 1970. Su líder, Nnamdi Kanu, ha sido juzgado en Nigeria. No hay encuestas fiables.',
+  'Cabinda': 'El FLEC lucha desde 1975 por la independencia de este enclave petrolero, separado del resto de Angola. No hay encuestas.',
+  'Karakalpakistán': 'República autónoma. En 2022 hubo protestas con decenas de muertos cuando Uzbekistán intentó quitarle el derecho a separarse por referéndum. No se pueden hacer encuestas libres.',
+  'Patani': 'Insurgencia malaya musulmana desde 2004 en el sur de Tailandia, con miles de muertos. No hay encuestas sobre la independencia.',
+  'Kurdistán iraní': 'Partidos kurdos armados con bases en Irak y grandes protestas en 2022. No se pueden hacer encuestas libres.',
   'Norte de Malí (Azawad)': 'El FLA reclama la autodeterminación y combate en el norte; en 2012 se proclamó la independencia de Azawad. No hay encuestas.'
 }
 for (const [n, porque] of Object.entries(SIN)) APOYO[n] = { sin: true, porque }
