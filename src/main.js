@@ -88,7 +88,8 @@ const verNovedades = id => {
 
 $('fecha').textContent = `Cargos y cifras: ${new Date(info.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}. Frentes: aproximados, sin fecha` + (nNov ? ` · ${nNov} con novedades (!)` : '')
 
-let elegido = null, pintado = false
+// elegido: el país desde cuyo punto de vista se pinta el mundo (nulo: de facto). abierto: el país de la ficha abierta
+let elegido = null, abierto = null, actual = null, pintado = false
 const capas = { conflictos: true, provincias: true, globo: false }
 
 // Redibuja el mundo: de facto (v nulo) o según lo que reconoce el país v
@@ -114,7 +115,7 @@ function pintar(v) {
   pintado = true
 }
 function pintarRegiones() {
-  const r = regiones.features.filter(f => elegido ? f.properties.pais === elegido : f.properties.tipo === 'armado')
+  const r = regiones.features.filter(f => abierto ? f.properties.pais === abierto : f.properties.tipo === 'armado')
   mapa.getSource('regiones').setData(fc(capas.conflictos ? r : []))
 }
 // Encaja la pieza más grande, para no abrir el plano por islas lejanas
@@ -133,33 +134,37 @@ function volar(c, maxZoom) {
   })
 }
 
-function elegir(id) {
-  const reg = R[id]
-  // Al abrir una región se conserva la vista de su país si ya estaba elegido
-  const pais = reg ? (elegido === reg.pais ? elegido : null) : id && info.paises[id] ? id : U[id] && !DISPUTAS[id] ? elegido : null
-  if (pais !== elegido || !pintado) { elegido = pais; pintar(pais) }
+// Abrir un país no cambia el mapa; su punto de vista se activa con el interruptor de la ficha (v)
+function elegir(id, v) {
+  const reg = R[id], nuevo = id !== actual
+  actual = id
+  abierto = reg ? reg.pais : id && info.paises[id] ? id : null
+  const vista = v && info.paises[v] ? v : null
+  if (vista !== elegido || !pintado) { elegido = vista; pintar(vista) }
+  mapa.setFilter('elegido', ['==', ['get', 'id'], abierto || elegido || ''])
   pintarRegiones()
-  $('vista-txt').textContent = pais ? `El mundo según ${U[pais].nombre}` : 'Mundo de facto'
-  $('salir').hidden = !pais
+  $('vista-txt').textContent = vista ? `El mundo según ${U[vista].nombre}` : 'Mundo de facto'
+  $('salir').hidden = !vista
   $('ficha').hidden = !id
   document.body.classList.toggle('con-ficha', !!id)
   if (!id) return
+  const arriba = nuevo ? 0 : $('ficha').scrollTop
   if (reg) {
-    if (reg.tipo !== 'armado' && !pais && capas.conflictos) mapa.getSource('regiones').setData(fc(regiones.features.filter(f => f.properties.tipo === 'armado' || f.properties.nombre === reg.nombre)))
     $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre], U)
     verNovedades(id)
-    $('ficha').scrollTop = 0
-    return volar(reg.caja, 8)
+    $('ficha').scrollTop = arriba
+    if (nuevo) volar(reg.caja, 8)
+    return
   }
-  $('ficha').innerHTML = ficha(id, { U, info, regiones, facciones, partidos })
+  $('ficha').innerHTML = ficha(id, { U, info, regiones, facciones, partidos, vista })
   verNovedades(id)
-  $('ficha').scrollTop = 0
-  volar(caja(id), pais ? 6.5 : 7.5)
+  $('ficha').scrollTop = arriba
+  if (nuevo) volar(caja(id), 7)
 }
-// La selección vive en la dirección: así funciona el botón Atrás, también en Android
-const ir = id => { if (location.hash.slice(1) !== (id || '')) location.hash = id || ''; else elegir(id) }
-const deHash = () => { const h = location.hash.slice(1); return U[h] || R[h] ? h : null }
-addEventListener('hashchange', () => elegir(deHash()))
+// La selección vive en la dirección (#ESP, o #ESP~ESP con su punto de vista): así funciona el botón Atrás, también en Android
+const ir = (id, v = elegido) => { const h = (id || '') + (v ? '~' + v : ''); if (location.hash.slice(1) !== h) location.hash = h; else elegir(id, v) }
+const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] ? h : null, v] }
+addEventListener('hashchange', () => elegir(...deHash()))
 
 const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: ['regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
 const bajo = e => {
@@ -180,15 +185,16 @@ if (matchMedia('(hover: hover)').matches) {
   })
   mapa.on('mouseout', () => { $('pista').hidden = true })
 }
-$('salir').onclick = () => ir(null)
+$('salir').onclick = () => ir(actual, null)
 $('ficha').onclick = e => {
   const b = e.target.closest('button')
   if (!b) return
-  if (b.dataset.cerrar != null) ir(null)
+  if (b.dataset.vista) ir(actual, elegido === b.dataset.vista ? null : b.dataset.vista)
+  else if (b.dataset.cerrar != null) ir(null)
   else if (b.dataset.region && grupos[b.dataset.region]) ir(claveR(b.dataset.region))
   else if (b.dataset.region) volar(regiones.features.find(f => f.properties.nombre === b.dataset.region).properties.caja, 8)
   else if (b.dataset.ver) volar(caja(b.dataset.ver), 7.5)
-  else if (b.dataset.ir) ir(b.dataset.ir)
+  else if (b.dataset.ir) ir(b.dataset.ir, b.dataset.v != null ? b.dataset.ir : elegido)
 }
 const ver = (ids, on) => ids.forEach(c => mapa.setLayoutProperty(c, 'visibility', on ? 'visible' : 'none'))
 $('modos').onclick = e => {
@@ -215,4 +221,4 @@ $('q').onkeydown = e => {
   if (e.key === 'Enter' && b) { cerrarBusca(); ir(b.dataset.id) }
   if (e.key === 'Escape') cerrarBusca()
 }
-elegir(deHash())
+elegir(...deHash())

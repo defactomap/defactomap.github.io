@@ -109,3 +109,9 @@ figcaption em{font-style:normal;font-size:16px}
 #ficha a{color:var(--oro)}
 .novedades{border:1px solid #e0452f;background:#e0452f1a;padding:8px 10px;margin:10px 0}.novedades h3{color:#ff8a73}.novedades p{margin:6px 0;font-size:15px}.novedades small{color:var(--mu)}.novedades s{color:var(--mu)}
 .bd{width:22px;height:15px;object-fit:cover;vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px #0007}.fila em .bd{margin:0 6px 0 0}.cab .bds{display:flex;flex-direction:column;gap:5px;flex:none}.cab .bds img+img{width:60px}
+.interruptor{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:9px 10px;text-align:left;background:var(--ac2);border:1px solid var(--ln)}
+.interruptor span{display:flex;flex-direction:column}.interruptor small{color:var(--mu);font-size:14px}
+.interruptor i{flex:none;width:40px;height:22px;border-radius:11px;background:#151a1b;box-shadow:inset 0 0 0 1px var(--luz);position:relative;transition:background .2s}
+.interruptor i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mu);transition:transform .2s,background .2s}
+.interruptor[aria-checked=true] i{background:#6b5520}.interruptor[aria-checked=true] i::after{transform:translateX(18px);background:var(--oro)}
+@media(prefers-reduced-motion:reduce){.interruptor i,.interruptor i::after{transition:none}}

@@ -47,7 +47,7 @@ function estatus(id, d, U) {
     : d.pendiente ? `Territorio pendiente de descolonización, en gran parte bajo control de ${de}.`
     : d.de === id ? 'Estado con reconocimiento parcial.'
     : `Funciona como Estado propio. ${de} lo reclama.`)
-  return `<section><h3>Estatus</h3><p>${txt}</p>${d.de !== id ? `<button class="fila" data-ir="${d.de}"><span>Ver el mundo según ${de}</span></button>` : ''}${d.anexion || d.rebelde ? '<p class="aviso">Contorno aproximado, todavía sin fuente diaria.</p>' : ''}</section>`
+  return `<section><h3>Estatus</h3><p>${txt}</p>${d.de !== id && !d.amplio ? `<button class="fila" data-ir="${d.de}" data-v><span>Ver el mundo según ${de}</span></button>` : ''}${d.anexion || d.rebelde ? '<p class="aviso">Contorno aproximado, todavía sin fuente diaria.</p>' : ''}</section>`
 }
 
 function faccion(id, f, d, { U, info }) {
@@ -68,11 +68,11 @@ export function fichaRegion(r, d, U) {
   const grupo = g => `<section><h3>${esc(g.nombre)}</h3>${g.meta || g.apoyos || g.fuerza ? `<dl class="uno">${dato('Objetivo', g.meta)}${dato('Fuerza propia', g.fuerza)}${dato('Apoyo exterior', g.apoyos)}</dl>` : ''}${g.lideres.length ? `<div class="lideres">${g.lideres.map(l => persona(l, l.cargo)).join('')}</div>` : '<p class="sub">Sin un liderazgo confirmado.</p>'}</section>`
   return `${cerrar}<div class="cab">${cabB('region:' + r.nombre)}<div><h2>${esc(r.nombre)}</h2><p><i class="t ${r.tipo}"></i>${TIPO[r.tipo]} en ${esc(pais)}</p></div></div>
   ${d.situacion ? `<p class="situacion">${esc(d.situacion)}</p>` : ''}${bloqueApoyo(r.nombre)}${d.grupos.map(grupo).join('')}
-  <section><button class="fila" data-ir="${r.pais}"><span>Ver el mundo según ${esc(pais)}</span></button></section>
+  <section><button class="fila" data-ir="${r.pais}" data-v><span>Ver el mundo según ${esc(pais)}</span></button></section>
   <p class="aviso">${!d.grupos.length ? 'La zona marcada es la región entera.' : `La zona marcada es la región donde actúan, no el territorio exacto que controlan. Fotos: Wikidata. Cargos y apoyos exteriores: borrador pendiente de verificar.`}</p>`
 }
 
-export function ficha(id, { U, info, regiones, facciones, partidos }) {
+export function ficha(id, { U, info, regiones, facciones, partidos, vista }) {
   const p = info.paises[id], propia = DISPUTAS[id], est = propia ? estatus(id, propia, U) : ''
   if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
   if (!p && U[id].sov !== id) {
@@ -88,7 +88,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos }) {
   const poder = [...new Map([p.gobierno, p.estado, ...(p.estados || [])].filter(l => l?.partidoId && !/independiente/i.test(l.partido) && !enCamara.has(l.partidoId)).map(l => [l.partidoId, l.partido]))]
   const reclama = Object.keys(RECLAMADOS).filter(k => RECLAMADOS[k] === id)
   const otras = Object.entries(DISPUTAS).filter(([k, d]) => k !== id && !d.rebelde)
-  const perdidas = Object.entries(DISPUTAS).filter(([k, d]) => d.de === id && k !== id && d.facto !== id)
+  const perdidas = Object.entries(DISPUTAS).filter(([k, d]) => d.de === id && k !== id && d.facto !== id && !d.amplio)
   const val = (k, d) => {
     const r = reconoce(k, id)
     const parte = x => `${bd(x)}Parte de ${U[x].nombre}`
@@ -99,6 +99,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos }) {
   const fila = ([k, d]) => `<button class="fila" data-ver="${k}"><span>${bd(k)}${d.nombre}</span><em>${val(k, d)}</em></button>`
   const bloque = (t, xs) => xs.length ? `<section><h3>${t}</h3>${xs.map(fila).join('')}</section>` : ''
   return `${cerrar}<div class="cab">${cabB(id, p.bandera)}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(p.sistema || '')}</p></div></div>
+  <button class="interruptor" data-vista="${id}" role="switch" aria-checked="${vista === id}"><i></i><span>Ver el mundo según ${esc(U[id].nombre)}<small>${vista === id ? 'Fronteras según lo que reconoce' : 'Ahora ves el mundo de facto'}</small></span></button>
   <dl><div><dt>Capital</dt><dd>${esc(p.capital || 'Sin dato')}</dd></div><div><dt>Población</dt><dd>${p.poblacion ? gente(p.poblacion) : 'Sin dato'}</dd></div><div><dt>PIB</dt><dd>${p.pib ? dinero(p.pib) : 'Sin dato'}</dd></div></dl>
   ${lideres ? `<section class="lideres">${lideres}</section>` : ''}${est}
   ${poder.length ? `<section><h3>${poder.length > 1 ? 'Partidos' : 'Partido'} en la jefatura</h3><div class="partidos">${poder.map(([q, n]) => partido(n, q, partidos)).join('')}</div></section>` : ''}
