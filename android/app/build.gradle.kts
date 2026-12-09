@@ -1,3 +1,4 @@
+import java.util.Properties
 plugins { id("com.android.application") }
 android {
     namespace = "com.defactomap.app"
@@ -11,6 +12,13 @@ android {
         // Dirección de la web publicada: gradle assembleRelease -Pweb=https://usuario.github.io/defactomap/
         buildConfigField("String", "WEB", "\"" + (project.findProperty("web") ?: "") + "\"")
     }
+    // Clave de firma: android/keystore.properties, fuera del repositorio
+    val claves = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+    if (claves.isNotEmpty()) signingConfigs.create("release") {
+        storeFile = file(claves.getProperty("storeFile")); storePassword = claves.getProperty("storePassword")
+        keyAlias = claves.getProperty("keyAlias"); keyPassword = claves.getProperty("keyPassword")
+    }
+    buildTypes { getByName("release") { isMinifyEnabled = false; if (claves.isNotEmpty()) signingConfig = signingConfigs.getByName("release") } }
     buildFeatures { buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }

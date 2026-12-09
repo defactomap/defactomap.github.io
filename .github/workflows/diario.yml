@@ -37,7 +37,7 @@ jobs:
           git add public/data
           git diff --cached --quiet || (git commit -m "Datos del $(date +%F)" && git push)
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - id: web
