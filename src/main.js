@@ -7,7 +7,7 @@ import './estilo.css'
 import { feature, merge, mesh } from 'topojson-client'
 import { estilo, imagenes, ruta } from './estilo-mapa.js'
 import { colores } from './colores.js'
-import { DISPUTAS, dueno, rayada } from './reconocimiento.js'
+import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
 import { APOYO } from './apoyo.js'
 
@@ -56,6 +56,8 @@ const R = Object.fromEntries(regiones.features.map(f => f.properties).filter(r =
 // Novedades: datos que han cambiado en la última semana y que aún no se han mirado
 const novedades = await alDia('novedades').catch(() => ({}))
 ponerBanderas(await alDia('banderas').catch(() => ({})))
+// Parlamentos leídos de Wikipedia; los hechos a mano (reconocimiento.js) tienen prioridad
+for (const [k, v] of Object.entries(await alDia('parlamentos').catch(() => ({})))) PARLAMENTOS[k] ??= v
 const semana = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)
 const visto = JSON.parse(localStorage.getItem('visto') || '{}')
 const recientes = id => (novedades[id] || []).filter(c => c.fecha >= semana)

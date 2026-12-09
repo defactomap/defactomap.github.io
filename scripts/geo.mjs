@@ -77,7 +77,7 @@ escribir('provincias', ml)
 // Regiones internas en tensión. tipo: politico | autonomia | armado
 const nom = (...n) => p => n.includes(p.name), reg = (...n) => p => n.includes(p.region)
 const REG = [
-  ['ESP', 'Cataluña', 'politico', reg('Cataluña')], ['ESP', 'País Vasco', 'politico', reg('País Vasco')], ['ESP', 'Galicia', 'politico', reg('Galicia')],
+  ['ESP', 'Cataluña', 'politico', reg('Cataluña')], ['ESP', 'País Vasco', 'politico', reg('País Vasco')], ['ESP', 'Galicia', 'politico', reg('Galicia')], ['ESP', 'Canarias', 'politico', reg('Canary Is.')], ['ESP', 'Andalucía', 'politico', reg('Andalucía')],
   ['FRA', 'Córcega', 'politico', reg('Corse')], ['FRA', 'Bretaña', 'politico', reg('Bretagne')],
   ['GBR', 'Escocia', 'politico', p => p.geonunit === 'Scotland'], ['GBR', 'Irlanda del Norte', 'politico', p => p.geonunit === 'Northern Ireland'], ['GBR', 'Gales', 'politico', p => p.geonunit === 'Wales'],
   ['BEL', 'Flandes', 'politico', reg('Flemish')], ['ITA', 'Véneto', 'politico', reg('Veneto')], ['ITA', 'Tirol del Sur', 'autonomia', p => /Bozen|Bolzano/.test(p.name)],

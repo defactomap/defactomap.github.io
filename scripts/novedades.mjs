@@ -31,7 +31,8 @@ for (const [id, p] of Object.entries(paises)) {
 // Ideologías: cuentan para el país donde gobierna o tiene escaños el partido
 const ideo = q => partidos[q] && [...(partidos[q].pos || []), ...(partidos[q].ideo || [])].join(', ')
 for (const [id, p] of Object.entries(paises)) for (const l of [p.estado, p.gobierno, ...(p.estados || [])]) if (l?.partidoId && ideo(l.partidoId)) pon(id, `Ideología: ${l.partido}`, ideo(l.partidoId))
-for (const [id, par] of Object.entries(PARLAMENTOS)) {
+const auto = fs.existsSync(D + 'parlamentos.json') ? leer('parlamentos') : {}
+for (const [id, par] of Object.entries({ ...auto, ...PARLAMENTOS })) {
   pon(id, par.camara, par.g.map(([n, v]) => `${n} ${v}`).join(', '))
   pon(id, 'Elecciones', par.fecha)
   for (const [n, , , q] of par.g) if (q && ideo(q)) pon(id, `Ideología: ${n}`, ideo(q))
@@ -59,7 +60,9 @@ for (const f of regiones.features) pon(claveR(f.properties.nombre), 'Zona marcad
 const antes = fs.existsSync(D + 'huella.json') ? leer('huella') : null
 const nov = fs.existsSync(D + 'novedades.json') ? leer('novedades') : {}
 let n = 0
-if (antes) for (const id of new Set([...Object.keys(antes), ...Object.keys(huella)])) {
+// --sin-avisos: guarda la foto sin apuntar novedades (al añadir un tipo de dato nuevo a la web)
+const callar = process.argv.includes('--sin-avisos')
+if (antes && !callar) for (const id of new Set([...Object.keys(antes), ...Object.keys(huella)])) {
   const a = antes[id] || {}, b = huella[id] || {}
   for (const campo of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (a[campo] === b[campo]) continue

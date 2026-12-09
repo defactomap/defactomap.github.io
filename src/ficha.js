@@ -20,7 +20,7 @@ function partido(nombre, q, partidos, color, num) {
   return `<details><summary>${color ? `<i style="background:${color}"></i>` : ''}<span>${esc(nombre)}${d?.pos.length ? `<small>${frase(d.pos)}</small>` : ''}</span>${num ? `<b>${num}</b>` : ''}</summary><p>${d?.ideo.length ? frase(d.ideo) + '.' : 'Wikidata no recoge su ideología.'}</p></details>`
 }
 
-function hemiciclo({ camara, fecha, g }, partidos) {
+function hemiciclo({ camara, fecha, g, orden, fuente }, partidos) {
   const tot = g.reduce((s, x) => s + x[1], 0), filas = Math.max(5, Math.round(Math.sqrt(tot) / 2.2)), dr = 56 / (filas - 1)
   const R = Array.from({ length: filas }, (_, i) => 44 + i * dr), sr = R.reduce((a, b) => a + b, 0), s = []
   let q = tot
@@ -35,7 +35,7 @@ function hemiciclo({ camara, fecha, g }, partidos) {
   const c = g.map(([n, v, col]) => `<g fill="${col}"><title>${esc(n)}: ${v}</title>${s.slice(k, k += v).map(([a, r]) => `<circle cx="${(104 + Math.cos(a) * r).toFixed(1)}" cy="${(104 - Math.sin(a) * r).toFixed(1)}" r="${rad.toFixed(2)}"/>`).join('')}</g>`).join('')
   return `<section><h3>${camara}</h3><p class="sub">${fecha}</p>
   <svg viewBox="0 0 208 110" role="img" aria-label="${tot} escaños">${c}<text x="104" y="96" text-anchor="middle">${tot}</text><text class="p" x="104" y="106" text-anchor="middle">mayoría ${Math.floor(tot / 2) + 1}</text></svg>
-  <p class="sub">Pulsa un partido para ver su ideología, según Wikidata.</p><div class="partidos">${[...g].sort((a, b) => b[1] - a[1]).map(([n, v, col, q]) => partido(n, q, partidos, col, v)).join('')}</div></section>`
+  ${orden ? `<p class="sub">${esc(orden)}</p>` : ''}<p class="sub">Pulsa un partido para ver su ideología, según Wikidata.${fuente ? ` Escaños: <a href="${esc(fuente)}" target="_blank" rel="noopener">Wikipedia</a>.` : ''}</p><div class="partidos">${[...g].sort((a, b) => b[1] - a[1]).map(([n, v, col, q]) => partido(n, q, partidos, col, v)).join('')}</div></section>`
 }
 
 const persona = (p, cargo) => `<figure>${p.foto ? `<img src="${img(p.foto, 250)}" alt="">` : `<div class="sinfoto" aria-hidden="true">${esc(p.nombre.split(/[ -]/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase())}</div>`}<figcaption><span>${cargo}</span><b>${esc(p.nombre)}</b>${p.partido ? `<em>${esc(p.partido)}</em>` : ''}${p.desde ? `<small>Desde ${p.desde.slice(0, 4)}</small>` : ''}</figcaption></figure>`
@@ -104,7 +104,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista }) {
   ${lideres ? `<section class="lideres">${lideres}</section>` : ''}${est}
   ${poder.length ? `<section><h3>${poder.length > 1 ? 'Partidos' : 'Partido'} en la jefatura</h3><div class="partidos">${poder.map(([q, n]) => partido(n, q, partidos)).join('')}</div></section>` : ''}
   ${PARLAMENTOS[id] ? hemiciclo(PARLAMENTOS[id], partidos) : '<section><h3>Parlamento</h3><p class="sub">Composición pendiente de añadir.</p></section>'}
-  ${rs.length || perdidas.length || reclama.length ? `<section><h3>Tensiones territoriales</h3>${reclama.map(k => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>Lo reclama a ${esc(U[U[k].sov].nombre)}</em></button>`).join('')}${perdidas.map(([k, d]) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${d.nombre}</span><em>Fuera de su control</em></button>`).join('')}${rs.map(r => `<button class="fila" data-region="${esc(r.nombre)}"><span><i class="t ${r.tipo}"></i>${bd("region:" + r.nombre)}${esc(r.nombre)}</span><em>${TIPO[r.tipo]}${resumenApoyo(r.nombre) ? `<br>Apoyo: ${resumenApoyo(r.nombre)}` : ''}</em></button>`).join('')}</section>` : ''}
+  ${rs.length || perdidas.length || reclama.length ? `<section><h3>Tensiones territoriales</h3>${reclama.map(k => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>Lo reclama a ${esc(U[U[k].sov].nombre)}</em></button>`).join('')}${perdidas.map(([k, d]) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${d.nombre}</span><em>Fuera de su control</em></button>`).join('')}${rs.map(r => `<button class="fila" data-region="${esc(r.nombre)}"><span><i class="t ${r.tipo}"></i>${bd("region:" + r.nombre)}${esc(r.nombre)}</span><em>${TIPO[r.tipo]}${resumenApoyo(r.nombre) ? `<br>${resumenApoyo(r.nombre)}` : ''}</em></button>`).join('')}</section>` : ''}
   ${bloque('No reconoce', otras.filter(([k, d]) => !d.anexion && !reconoce(k, id)))}
   ${bloque('Sí reconoce', otras.filter(([k, d]) => !d.anexion && reconoce(k, id)))}
   ${bloque('Territorios ocupados o anexionados', otras.filter(([, d]) => d.anexion))}

@@ -18,13 +18,13 @@ async function wiki(q) {
   throw new Error('Wikipedia no responde')
 }
 
-// 1. Cámara: la baja si el parlamento tiene dos; si no, el propio parlamento
-const camara = {}
-for (const b of await sparql(`SELECT ?p ?t ?tb WHERE { VALUES ?p { ${us.map(u => 'wd:' + u.qid).join(' ')} }
-  ?p wdt:P194 ?l. ?a schema:about ?l; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t.
-  OPTIONAL { ?l wdt:P527 ?h. ?h wdt:P31 wd:Q375928. ?ab schema:about ?h; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?tb } }`)) {
+// 1. Cámara: la baja si el parlamento tiene dos; si no, el propio parlamento. Con su número de escaños en Wikidata
+const camara = {}, escanos = {}
+for (const b of await sparql(`SELECT ?p ?t ?tb ?nl ?nh WHERE { VALUES ?p { ${us.map(u => 'wd:' + u.qid).join(' ')} }
+  ?p wdt:P194 ?l. ?a schema:about ?l; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. OPTIONAL { ?l wdt:P1342 ?nl }
+  OPTIONAL { ?l wdt:P527 ?h. ?h wdt:P31 wd:Q375928. ?ab schema:about ?h; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?tb. OPTIONAL { ?h wdt:P1342 ?nh } } }`)) {
   const id = porQ[b.p.value.split('/').pop()]
-  if (!PARLAMENTOS[id] && (!camara[id] || b.tb)) camara[id] = (b.tb || b.t).value
+  if (!PARLAMENTOS[id] && (!camara[id] || b.tb)) { camara[id] = (b.tb || b.t).value; escanos[id] = +((b.tb ? b.nh : b.nl)?.value || 0) }
 }
 console.log(Object.keys(camara).length, 'cámaras')
 
@@ -44,19 +44,40 @@ const limpio = s => s.replace(/<ref[\s\S]*?(<\/ref>|\/>)/g, '').replace(/<!--[\s
 const enlace = s => { const m = s.match(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/); return m && { art: m[1].trim(), nombre: (m[2] || m[1]).replace(/'''?/g, '').trim() } }
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b/i
 
-function leer(w) {
-  const g = limpio(campo(w, 'political_groups1') || campo(w, 'political_groups'))
-  const total = +(limpio(campo(w, 'seats1') || campo(w, 'seats')).match(/\d[\d,]*/)?.[0].replace(/,/g, '') || 0)
+// Wikipedia expande las plantillas (colores de partido, sumas, notas) igual que al mostrar la página
+// Caché local (data-src, fuera del repositorio) para no repetir peticiones al probar
+const CACHE = 'data-src/expansiones.json', cache = fs.existsSync('data-src') && fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE)) : {}
+async function expandir(titulo, texto) {
+  const clave = titulo + ' | ' + texto
+  if (cache[clave] != null) return cache[clave]
+  const v = await expandirYa(titulo, texto)
+  cache[clave] = v
+  if (fs.existsSync('data-src')) fs.writeFileSync(CACHE, JSON.stringify(cache))
+  return v
+}
+async function expandirYa(titulo, texto) {
+  for (let k = 0; k < 4; k++) {
+    const r = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...H, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'expandtemplates', format: 'json', formatversion: 2, prop: 'wikitext', title: titulo, text: texto }) })
+    if (r.ok) { await espera(1200); return (await r.json()).expandtemplates?.wikitext || '' }
+    await espera(((+r.headers.get('retry-after') || 30) + 3) * 1000)
+  }
+  return ''
+}
+const SEP = '\n@@@CAMPO@@@\n'
+async function leer(titulo, w) {
+  const [g0, s0] = (await expandir(titulo, [campo(w, 'political_groups1') || campo(w, 'political_groups'), campo(w, 'seats1') || campo(w, 'seats')].join(SEP))).split(SEP)
+  const g = limpio(g0 || '').replace(/<\/?(span|div|sup|small|b|i)[^>]*>/gi, m => /background(-color)?:\s*#/i.test(m) ? m : '')
+  const total = +(limpio(s0 || '').replace(/<[^>]+>/g, '').match(/\d[\d,]*/)?.[0].replace(/,/g, '') || 0)
   const eleccion = limpio(campo(w, 'last_election1') || campo(w, 'last_election')).replace(/\{\{[^|}]*\|([^}]*)}}/g, (_, x) => x.split('|').filter(v => /^\d+$/.test(v)).join('-')).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '').trim()
   const grupos = []
   for (const linea of g.split(/\n|<br\s*\/?>/i)) {
     if (!/\[\[/.test(linea)) continue
-    const n = [...linea.replace(/\[\[[^\]]*\]\]/g, '').matchAll(/(?:\(|:\s*|–\s*|-\s*)(\d{1,4})\s*(?:\)|seats?|$)/gi)].pop()
+    const n = [...linea.replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').matchAll(/(?:\(|:\s*|–\s*|-\s*)(\d{1,4})\s*(?:\)|seats?|$)/gi)].pop()
     const e = enlace(linea.replace(/\[\[(File|Image):[^\]]*\]\]/gi, ''))
     if (!n || !e || /^(File|Image|Category):/i.test(e.art)) continue
     // Las líneas de bloque (Gobierno, Oposición) no llevan color y suman a los suyos: se descartan si no tienen color
     const color = linea.match(COLOR)?.[0]
-    if (!color && /government|opposition|coalition|confidence|supported/i.test(linea)) continue
+    if (!color && /government|opposition|coalition|confidence|supported|majority|minority/i.test(linea)) continue
     grupos.push({ nombre: e.nombre, art: e.art, n: +n[1], color: color ? '#' + color.slice(1).toLowerCase() : null })
   }
   return { grupos, total, eleccion }
@@ -66,12 +87,15 @@ const sal = {}, fallos = []
 for (const [id, t] of Object.entries(camara)) {
   const w = texto[t]
   if (!w) { fallos.push(id + ' (sin artículo)'); continue }
-  const { grupos, total, eleccion } = leer(w)
+  const { grupos, eleccion, ...r } = await leer(t, w)
+  const total = r.total || escanos[id]
   const suma = grupos.reduce((s, g) => s + g.n, 0)
-  // Se acepta si cuadra con el total de escaños, o si faltan pocos (vacantes)
   // Solo se acepta si cuadra (con un margen mínimo de vacantes) y no hay partidos repetidos, señal de dos cámaras mezcladas
-  const repes = new Set(grupos.map(g => g.nombre)).size !== grupos.length
-  if (!grupos.length || !total || repes || suma > total || total - suma > Math.max(2, total * 0.02)) { fallos.push(`${id} (${suma}/${total})`); continue }
+  // Un partido repetido se suma en uno solo, salvo que el total se pase (señal de dos cámaras mezcladas)
+  const unidos = []
+  for (const g of grupos) { const x = unidos.find(u => u.nombre === g.nombre); if (x) x.n += g.n; else unidos.push({ ...g }) }
+  grupos.splice(0, grupos.length, ...unidos)
+  if (!grupos.length || !total || suma > total || total - suma > Math.max(2, total * 0.02)) { fallos.push(`${id} (${suma}/${total})`); continue }
   sal[id] = { camara: t, fecha: eleccion ? 'Elecciones: ' + eleccion : '', total, grupos }
 }
 
@@ -85,21 +109,53 @@ for (let i = 0; i < arts.length; i += 50) {
 }
 // Posición política, por su nombre en inglés en Wikidata
 const ESCALA = { 'far-left': 0, 'left-wing': 1, 'left-wing politics': 1, 'centre-left': 2, 'centre-left politics': 2, 'centre': 3, 'centrism': 3, 'big tent': 3, 'syncretic politics': 3, 'centre-right': 4, 'centre-right politics': 4, 'right-wing': 5, 'right-wing politics': 5, 'far-right': 6, 'far-right politics': 6, 'radical right': 6 }
-const pos = {}
+// Si un partido no tiene posición, se deduce de sus ideologías cuando estas la indican sin ambigüedad
+const IDEO = {
+  'communism': 0, 'marxism–leninism': 0, 'marxism-leninism': 0, 'anti-capitalism': 0, 'trotskyism': 0, 'maoism': 0,
+  'socialism': 1, 'democratic socialism': 1, 'eco-socialism': 1, 'left-wing nationalism': 1, 'left-wing populism': 1, 'socialism of the 21st century': 1,
+  'social democracy': 2, 'progressivism': 2, 'green politics': 2, 'labourism': 2, 'social liberalism': 2.5,
+  'liberalism': 3, 'centrism': 3, 'radical centrism': 3,
+  'christian democracy': 4, 'liberal conservatism': 4, 'conservative liberalism': 4, 'economic liberalism': 4, 'islamic democracy': 4, 'conservatism': 4.5,
+  'national conservatism': 5, 'social conservatism': 5, 'religious conservatism': 5, 'christian right': 5, 'right-wing populism': 5.5,
+  'far-right politics': 6, 'neo-fascism': 6, 'ultranationalism': 6, 'fascism': 6
+}
+const pos = {}, ideo = {}, color = {}
 const qs = [...new Set(Object.values(qid))]
-for (let i = 0; i < qs.length; i += 400)
-  for (const b of await sparql(`SELECT ?x ?e WHERE { VALUES ?x { ${qs.slice(i, i + 400).map(q => 'wd:' + q).join(' ')} } ?x wdt:P1387 ?p. ?p rdfs:label ?e FILTER(lang(?e) = 'en') }`)) {
-    const v = ESCALA[b.e.value.toLowerCase()]
-    if (v != null) (pos[b.x.value.split('/').pop()] ??= []).push(v)
-  }
-const lugar = q => pos[q] ? pos[q].reduce((a, b) => a + b, 0) / pos[q].length : 3
+const lbl = 'rdfs:label ?e FILTER(lang(?e) = "en")'
+for (let i = 0; i < qs.length; i += 300) {
+  const V = `VALUES ?x { ${qs.slice(i, i + 300).map(q => 'wd:' + q).join(' ')} }`
+  for (const b of await sparql(`SELECT ?x ?e WHERE { ${V} ?x wdt:P1387 ?p. ?p ${lbl} }`)) { const v = ESCALA[b.e.value.toLowerCase()]; if (v != null) (pos[b.x.value.split('/').pop()] ??= []).push(v) }
+  for (const b of await sparql(`SELECT ?x ?e WHERE { ${V} ?x wdt:P1142 ?p. ?p ${lbl} }`)) { const v = IDEO[b.e.value.toLowerCase()]; if (v != null) (ideo[b.x.value.split('/').pop()] ??= []).push(v) }
+  for (const b of await sparql(`SELECT ?x ?c WHERE { ${V} ?x wdt:P465 ?c }`)) color[b.x.value.split('/').pop()] ??= '#' + b.c.value.toLowerCase()
+}
+const media = l => l.reduce((a, b) => a + b, 0) / l.length
+// devuelve [lugar en el eje, cómo se sabe]: 'p' posición declarada, 'i' deducida de la ideología, null desconocida
+const lugar = q => pos[q] ? [media(pos[q]), 'p'] : ideo[q] ? [media(ideo[q]), 'i'] : [null, null]
 
+// Nombre de la cámara en español (Wikidata) y fecha con meses en español
+const nombreEs = {}
+const tits = [...new Set(Object.values(sal).map(p => p.camara))]
+for (const b of await sparql(`SELECT ?t ?l WHERE { VALUES ?t { ${tits.map(t => JSON.stringify(t) + '@en').join(' ')} } ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. ?x rdfs:label ?l FILTER(lang(?l) = 'es') }`)) nombreEs[b.t.value] = b.l.value
+const MESES = { January: 'enero', February: 'febrero', March: 'marzo', April: 'abril', May: 'mayo', June: 'junio', July: 'julio', August: 'agosto', September: 'septiembre', October: 'octubre', November: 'noviembre', December: 'diciembre' }
+const mes = m => MESES[m] || m
+const fechaEs = t => t
+  .replace(/\b([A-Z][a-z]+) (\d{1,2}), (\d{4})/g, (x, m, d, y) => MESES[m] ? `${d} ${m} ${y}` : x)
+  .replace(/\b(\d{1,2})(?:[–-](\d{1,2}))? ([A-Z][a-z]+) (\d{4})/g, (x, d, d2, m, y) => MESES[m] ? `${d2 ? d + '–' + d2 : d} de ${mes(m)} de ${y}` : x)
+  .replace(/\b([A-Z][a-z]+) (\d{4})\b/g, (x, m, y) => MESES[m] ? `${mes(m)} de ${y}` : x)
+  .replace(/\b(\d{1,2})[–-](\d{1,2}) and (\d{1,2})[–-](\d{1,2}) de/g, '$1–$2 y $3–$4 de')
+  .replace(/\(partial recognition\)/, '(reconocimiento parcial)').replace(/ and /g, ' y ').replace(/\s*\((?!reconocimiento)[^)]*\)/g, '')
 const PALETA = ['#8a8f87', '#a39a7d', '#7d8fa3', '#9a7da3', '#7da39a']
 const out = {}
 for (const [id, p] of Object.entries(sal)) {
-  const g = p.grupos.map((x, i) => ({ ...x, q: qid[x.art], k: i }))
-  g.sort((a, b) => lugar(a.q) - lugar(b.q) || a.k - b.k)
-  out[id] = { camara: p.camara, fecha: p.fecha, fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.camara.replace(/ /g, '_')), g: g.map((x, i) => [x.nombre, x.n, x.color || PALETA[i % PALETA.length], x.q].filter(v => v != null)) }
+  let g = p.grupos.map((x, k) => ({ ...x, q: qid[x.art], k, l: lugar(qid[x.art]) }))
+  // Los de posición desconocida van al centro, en el orden del recuadro de Wikipedia
+  g.sort((a, b) => (a.l[0] ?? 3) - (b.l[0] ?? 3) || a.k - b.k)
+  const sin = g.filter(x => !x.l[1]).reduce((s, x) => s + x.n, 0), ded = g.filter(x => x.l[1] === 'i').reduce((s, x) => s + x.n, 0)
+  out[id] = {
+    camara: nombreEs[p.camara] ? nombreEs[p.camara][0].toUpperCase() + nombreEs[p.camara].slice(1) : p.camara, fecha: fechaEs(p.fecha.split(/\||}}|\n/)[0].trim()), fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.camara.replace(/ /g, '_')),
+    orden: sin ? `Orden aproximado: no se conoce la posición política de ${sin} de ${p.total} escaños${ded ? `, y la de otros ${ded} se deduce de su ideología` : ''}.` : ded ? `Orden aproximado: la posición de ${ded} de ${p.total} escaños se deduce de su ideología.` : '',
+    g: g.map((x, i) => [x.nombre, x.n, x.color || color[x.q] || PALETA[i % PALETA.length], x.q].filter(v => v != null))
+  }
 }
 fs.writeFileSync('public/data/parlamentos.json', JSON.stringify(out))
 console.log(Object.keys(out).length, 'parlamentos; sin poder leer:', fallos.length)
