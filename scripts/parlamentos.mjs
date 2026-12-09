@@ -19,12 +19,14 @@ async function wiki(q) {
 }
 
 // 1. Cámara: la baja si el parlamento tiene dos; si no, el propio parlamento. Con su número de escaños en Wikidata
-const camara = {}, escanos = {}
-for (const b of await sparql(`SELECT ?p ?t ?tb ?nl ?nh WHERE { VALUES ?p { ${us.map(u => 'wd:' + u.qid).join(' ')} }
+const camara = {}, escanos = {}, nivel = {}
+for (const b of await sparql(`SELECT ?p ?t ?tb ?nl ?nh ?baja WHERE { VALUES ?p { ${us.map(u => 'wd:' + u.qid).join(' ')} }
   ?p wdt:P194 ?l. ?a schema:about ?l; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. OPTIONAL { ?l wdt:P1342 ?nl }
-  OPTIONAL { ?l wdt:P527 ?h. ?h wdt:P31 wd:Q375928. ?ab schema:about ?h; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?tb. OPTIONAL { ?h wdt:P1342 ?nh } } }`)) {
+  OPTIONAL { ?l wdt:P527 ?h. OPTIONAL { ?h wdt:P31 ?baja FILTER(?baja = wd:Q375928) } ?ab schema:about ?h; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?tb. OPTIONAL { ?h wdt:P1342 ?nh } } }`)) {
   const id = porQ[b.p.value.split('/').pop()]
-  if (!PARLAMENTOS[id] && (!camara[id] || b.tb)) { camara[id] = (b.tb || b.t).value; escanos[id] = +((b.tb ? b.nh : b.nl)?.value || 0) }
+  // Puntúa cada parte: cámara baja declarada, o nombre típico de cámara baja; nunca el Senado
+  const nota = !b.tb ? 0 : /senate|senat|federal council|council of states|lords|upper|bundesrat/i.test(b.tb.value) ? -1 : b.baja ? 3 : /chamber of deputies|house of (representatives|commons|assembly)|national (assembly|council)|assembly|sejm|duma|congress of deputies/i.test(b.tb.value) ? 2 : -1
+  if (!PARLAMENTOS[id] && (!(id in camara) || nota > nivel[id])) { nivel[id] = nota; camara[id] = (nota > 0 ? b.tb : b.t).value; escanos[id] = +((nota > 0 ? b.nh : b.nl)?.value || 0) }
 }
 console.log(Object.keys(camara).length, 'cámaras')
 
@@ -40,7 +42,7 @@ const campo = (w, n) => {
   const m = w.match(new RegExp(`\\n\\s*\\|\\s*${n}\\s*=([\\s\\S]*?)(?=\\n\\s*\\|\\s*[a-z_0-9]+\\s*=|\\n}})`))
   return m ? m[1] : ''
 }
-const limpio = s => s.replace(/<ref[\s\S]*?(<\/ref>|\/>)/g, '').replace(/<!--[\s\S]*?-->/g, '')
+const limpio = s => s.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '').replace(/<!--[\s\S]*?-->/g, '')
 const enlace = s => { const m = s.match(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/); return m && { art: m[1].trim(), nombre: (m[2] || m[1]).replace(/'''?/g, '').trim() } }
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b/i
 
@@ -65,31 +67,41 @@ async function expandirYa(titulo, texto) {
 }
 const SEP = '\n@@@CAMPO@@@\n'
 async function leer(titulo, w) {
-  const [g0, s0] = (await expandir(titulo, [campo(w, 'political_groups1') || campo(w, 'political_groups'), campo(w, 'seats1') || campo(w, 'seats')].join(SEP))).split(SEP)
+  // El recuadro numera las cámaras (1, 2) o no las numera: se usa la primera con partidos
+  const k = ['1', '', '2', '3'].find(x => campo(w, 'political_groups' + x).trim()) ?? '1'
+  const [g0, s0] = (await expandir(titulo, [campo(w, 'political_groups' + k), campo(w, 'seats' + k) || campo(w, 'seats')].join(SEP))).split(SEP)
   const g = limpio(g0 || '').replace(/<\/?(span|div|sup|small|b|i)[^>]*>/gi, m => /background(-color)?:\s*#/i.test(m) ? m : '')
   const total = +(limpio(s0 || '').replace(/<[^>]+>/g, '').match(/\d[\d,]*/)?.[0].replace(/,/g, '') || 0)
   const eleccion = limpio(campo(w, 'last_election1') || campo(w, 'last_election')).replace(/\{\{[^|}]*\|([^}]*)}}/g, (_, x) => x.split('|').filter(v => /^\d+$/.test(v)).join('-')).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '').trim()
   const grupos = []
   for (const linea of g.split(/\n|<br\s*\/?>/i)) {
-    if (!/\[\[/.test(linea)) continue
-    const n = [...linea.replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').matchAll(/(?:\(|:\s*|–\s*|-\s*)(\d{1,4})\s*(?:\)|seats?|$)/gi)].pop()
-    const e = enlace(linea.replace(/\[\[(File|Image):[^\]]*\]\]/gi, ''))
-    if (!n || !e || /^(File|Image|Category):/i.test(e.art)) continue
+    const sinEnlace = !/\[\[/.test(linea)
+    if (sinEnlace && (!/Legend\/styles|^\s*[*:]/.test(linea) || /'''/.test(linea))) continue
+    const n = [...linea.replace(/\(\[\[[^\]|]*\|(\d+)\]\]\)/g, '($1)').replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').matchAll(/(?:\(|:\s*|–\s*|-\s*)(\d{1,4})\s*(?:\)|seats?|$)/gi)].pop()
+    const e = sinEnlace ? { art: '', nombre: linea.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/^[\s*:]+/, '').split(/\s*\(/)[0].trim() } : enlace(linea.replace(/\[\[(File|Image):[^\]]*\]\]/gi, ''))
+    if (!n || !e?.nombre || /^(File|Image|Category):/i.test(e.art)) continue
     // Las líneas de bloque (Gobierno, Oposición) no llevan color y suman a los suyos: se descartan si no tienen color
     const color = linea.match(COLOR)?.[0]
-    if (!color && /government|opposition|coalition|confidence|supported|majority|minority/i.test(linea)) continue
+    // (las palabras se buscan fuera de los enlaces: «Civic Coalition» es un partido, no una cabecera)
+    if (/'''/.test(linea) || (!color && /government|opposition|coalition|confidence|supported|majority|minority/i.test(linea.replace(/\[\[[^\]]*\]\]/g, '')))) continue
+    if (/^\d+$/.test(e.nombre)) e.nombre = linea.replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/^[\s*:]+/, '').split(/\s*\(/)[0].trim()
+    if (!e.nombre) continue
     grupos.push({ nombre: e.nombre, art: e.art, n: +n[1], color: color ? '#' + color.slice(1).toLowerCase() : null })
   }
+  if (process.env.VER) console.log('\n#####', titulo, total, '\n' + g.slice(0, 2500), '\n=>', JSON.stringify(grupos.map(x => [x.nombre, x.n])))
   return { grupos, total, eleccion }
 }
 
 const sal = {}, fallos = []
 for (const [id, t] of Object.entries(camara)) {
+  if (process.env.VER && !process.env.VER.split(',').includes(id)) continue
   const w = texto[t]
   if (!w) { fallos.push(id + ' (sin artículo)'); continue }
   const { grupos, eleccion, ...r } = await leer(t, w)
-  const total = r.total || escanos[id]
-  const suma = grupos.reduce((s, g) => s + g.n, 0)
+  const suma0 = grupos.reduce((s, g) => s + g.n, 0)
+  // El total del recuadro a veces es de otra cámara: vale también el de Wikidata si cuadra mejor
+  const total = [r.total, escanos[id]].filter(Boolean).sort((a, b) => Math.abs(a - suma0) - Math.abs(b - suma0))[0]
+  const suma = suma0
   // Solo se acepta si cuadra (con un margen mínimo de vacantes) y no hay partidos repetidos, señal de dos cámaras mezcladas
   // Un partido repetido se suma en uno solo, salvo que el total se pase (señal de dos cámaras mezcladas)
   const unidos = []
@@ -99,6 +111,7 @@ for (const [id, t] of Object.entries(camara)) {
   sal[id] = { camara: t, fecha: eleccion ? 'Elecciones: ' + eleccion : '', total, grupos }
 }
 
+if (process.env.VER) process.exit()
 // 3. Partidos: QID y posición política para ordenarlos de izquierda a derecha
 const arts = [...new Set(Object.values(sal).flatMap(p => p.grupos.map(g => g.art)))]
 const qid = {}
