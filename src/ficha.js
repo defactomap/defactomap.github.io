@@ -17,7 +17,7 @@ const cerrar = '<button class="x" data-cerrar aria-label="Cerrar ficha">✕</but
 const frase = l => { const t = l.join(', '); return esc(t[0].toUpperCase() + t.slice(1)) }
 function partido(nombre, q, partidos, color, num) {
   const d = partidos[q]
-  return `<details><summary>${color ? `<i style="background:${color}"></i>` : ''}<span>${esc(nombre)}${d?.pos.length ? `<small>${frase(d.pos)}</small>` : ''}</span>${num ? `<b>${num}</b>` : ''}</summary><p>${d?.ideo.length ? frase(d.ideo) + '.' : 'Wikidata no recoge su ideología.'}</p></details>`
+  return `<details><summary>${color ? `<i style="background:${color}"></i>` : ''}<span>${esc(nombre)}${d?.pos.length ? `<small>${frase(d.pos)}</small>` : ''}</span>${num ? `<b>${num}</b>` : ''}</summary><p>${d?.ideo.length ? frase(d.ideo) + '.' : 'Ni Wikidata ni Wikipedia recogen su ideología.'}</p></details>`
 }
 
 function hemiciclo({ camara, fecha, g, orden, fuente }, partidos) {
@@ -35,7 +35,7 @@ function hemiciclo({ camara, fecha, g, orden, fuente }, partidos) {
   const c = g.map(([n, v, col]) => `<g fill="${col}"><title>${esc(n)}: ${v}</title>${s.slice(k, k += v).map(([a, r]) => `<circle cx="${(104 + Math.cos(a) * r).toFixed(1)}" cy="${(104 - Math.sin(a) * r).toFixed(1)}" r="${rad.toFixed(2)}"/>`).join('')}</g>`).join('')
   return `<section><h3>${camara}</h3><p class="sub">${fecha}</p>
   <svg viewBox="0 0 208 110" role="img" aria-label="${tot} escaños">${c}<text x="104" y="96" text-anchor="middle">${tot}</text><text class="p" x="104" y="106" text-anchor="middle">mayoría ${Math.floor(tot / 2) + 1}</text></svg>
-  ${orden ? `<p class="sub">${esc(orden)}</p>` : ''}<p class="sub">Pulsa un partido para ver su ideología, según Wikidata.${fuente ? ` Escaños: <a href="${esc(fuente)}" target="_blank" rel="noopener">Wikipedia</a>.` : ''}</p><div class="partidos">${[...g].sort((a, b) => b[1] - a[1]).map(([n, v, col, q]) => partido(n, q, partidos, col, v)).join('')}</div></section>`
+  ${orden ? `<p class="sub">${esc(orden)}</p>` : ''}<p class="sub">Pulsa un partido para ver su ideología, según Wikidata o, si falta, Wikipedia.${fuente ? ` Escaños: <a href="${esc(fuente)}" target="_blank" rel="noopener">Wikipedia</a>.` : ''}</p><div class="partidos">${[...g].sort((a, b) => b[1] - a[1]).map(([n, v, col, q]) => partido(n, q, partidos, col, v)).join('')}</div></section>`
 }
 
 const persona = (p, cargo) => `<figure>${p.foto ? `<img src="${img(p.foto, 250)}" alt="">` : `<div class="sinfoto" aria-hidden="true">${esc(p.nombre.split(/[ -]/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase())}</div>`}<figcaption><span>${cargo}</span><b>${esc(p.nombre)}</b>${p.partido ? `<em>${esc(p.partido)}</em>` : ''}${p.desde ? `<small>Desde ${p.desde.slice(0, 4)}</small>` : ''}</figcaption></figure>`

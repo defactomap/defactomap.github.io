@@ -7,6 +7,7 @@ import './estilo.css'
 import { feature, merge, mesh } from 'topojson-client'
 import { estilo, imagenes, ruta } from './estilo-mapa.js'
 import { colores } from './colores.js'
+import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
 import { APOYO } from './apoyo.js'
@@ -63,6 +64,24 @@ const visto = JSON.parse(localStorage.getItem('visto') || '{}')
 const recientes = id => (novedades[id] || []).filter(c => c.fecha >= semana)
 const pendiente = id => recientes(id).some(c => c.fecha > (visto[id] || ''))
 const rotulos = await json(ruta('rotulos'))
+// Vistas temáticas (barra superior): cambian los colores del mapa y muestran una leyenda
+const indicadores = await alDia('indicadores').catch(() => ({}))
+const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
+let modo = localStorage.getItem('modo') || 'facto', indicador = null, tema = null
+$('vistas').innerHTML = VISTAS.map(([k, ic, t]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t}"><span aria-hidden="true">${ic}</span>${t}</button>`).join('')
+function ponerModo(m) {
+  modo = m; localStorage.setItem('modo', m)
+  tema = hacerVista(m, indicadores, { info, partidos, armados }, indicador)
+  indicador = tema?.indicador || indicador
+  for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.vistaM === m)
+  $('leyenda').hidden = !tema && m !== 'ficcion'
+  $('leyenda').innerHTML = m === 'ficcion' ? '<b>Política ficción</b><p class="sub">En diseño: aquí podrás crear escenarios y «qué pasaría si» sin tocar el mapa real.</p>' : tema?.leyenda || ''
+  mapa.setLayoutProperty('regiones', 'visibility', m === 'separatismos' ? 'none' : 'visible')
+  if (pintado) { pintar(elegido); pintarRegiones() }
+}
+$('vistas').onclick = e => { const b = e.target.closest('button'); if (b) ponerModo(b.dataset.vistaM) }
+$('leyenda').onchange = e => { if (e.target.id === 'indicador') { indicador = e.target.value; ponerModo(modo) } }
+mapa.addLayer({ id: 'apoyo', type: 'fill', source: 'regiones', paint: { 'fill-color': ['coalesce', ['get', 'tono'], 'rgba(0,0,0,0)'], 'fill-opacity': 0.88 } }, 'regiones')
 const puntoDe = id => {
   const ls = rotulos.features.filter(f => f.properties.id === id)
   if (ls.length) return ls[ls.length >> 1].geometry.coordinates
@@ -103,7 +122,7 @@ function pintar(v) {
     else grupos.set(d, [g])
   }
   mapa.getSource('estados').setData(fc([...grupos].map(([id, gs]) => ({
-    type: 'Feature', properties: { id, color: color[id], borde: oscuro(color[id]) },
+    type: 'Feature', properties: { id, color: tema ? tema.tono(id, U[id]) : color[id], borde: oscuro(tema ? tema.tono(id, U[id]) : color[id]) },
     geometry: gs.length > 1 ? merge(topo, gs) : porId[gs[0].id].geometry
   }))))
   mapa.getSource('rayas').setData(fc(geos.filter(g => rayada(g.properties, v)).map(g => porId[g.id])))
@@ -117,8 +136,9 @@ function pintar(v) {
   pintado = true
 }
 function pintarRegiones() {
+  if (tema?.region) return mapa.getSource('regiones').setData(fc(regiones.features.filter(f => tema.region(f.properties.nombre)).map(f => ({ ...f, properties: { ...f.properties, tono: tema.region(f.properties.nombre) } }))))
   const r = regiones.features.filter(f => abierto ? f.properties.pais === abierto : f.properties.tipo === 'armado')
-  mapa.getSource('regiones').setData(fc(capas.conflictos ? r : []))
+  mapa.getSource('regiones').setData(fc(capas.conflictos || modo === 'conflictos' ? r : []))
 }
 // Encaja la pieza más grande, para no abrir el plano por islas lejanas
 function caja(id) {
@@ -223,4 +243,5 @@ $('q').onkeydown = e => {
   if (e.key === 'Enter' && b) { cerrarBusca(); ir(b.dataset.id) }
   if (e.key === 'Escape') cerrarBusca()
 }
+ponerModo(modo)
 elegir(...deHash())
