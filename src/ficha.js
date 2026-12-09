@@ -7,6 +7,11 @@ const gente = n => n >= 1e6 ? num(n / 1e6) + ' M' : num(n)
 const dinero = n => n >= 1e12 ? num(n / 1e12) + ' billones $' : num(Math.round(n / 1e9)) + ' mil M $'
 const img = (u, w) => esc(u) + '?width=' + w
 const TIPO = { politico: 'Movimiento político', autonomia: 'Autonomía en disputa', armado: 'Conflicto armado' }
+// Banderas de cada territorio (banderas.json): una o varias
+let B = {}
+export const ponerBanderas = b => { B = b }
+const bd = k => (B[k] || []).map(u => `<img class="bd" src="${img(u, 60)}" alt="" loading="lazy">`).join('')
+const cabB = (k, propia) => { const l = propia ? [propia] : B[k] || []; return l.length ? `<span class="bds">${l.map(u => `<img src="${img(u, 250)}" alt="">`).join('')}</span>` : '' }
 const cerrar = '<button class="x" data-cerrar aria-label="Cerrar ficha">✕</button>'
 
 const frase = l => { const t = l.join(', '); return esc(t[0].toUpperCase() + t.slice(1)) }
@@ -49,7 +54,7 @@ function faccion(id, f, d, { U, info }) {
   const dato = (t, v) => v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : ''
   const of = info.paises[d.facto !== id ? d.facto : d.de], quien = U[d.facto !== id ? d.facto : d.de].nombre
   const jefe = of?.gobierno || of?.estado
-  return `${cerrar}<div class="cab"><div><h2>${esc(d.nombre)}</h2><p>${esc(f.tipo)}</p></div></div>
+  return `${cerrar}<div class="cab">${cabB(id)}<div><h2>${esc(d.nombre)}</h2><p>${esc(f.tipo)}</p></div></div>
   <dl class="largo">${dato('Sede', f.sede)}${dato('Fuerza dominante', f.fuerza)}${dato('Apoyo exterior', f.apoyos)}${dato('Enfrente', f.rival)}</dl>
   ${f.lideres.length ? `<section class="lideres">${f.lideres.map(l => persona(l, l.cargo)).join('')}</section>` : ''}
   ${estatus(id, d, U)}
@@ -61,7 +66,7 @@ export function fichaRegion(r, d, U) {
   const pais = U[r.pais].nombre
   const dato = (t, v) => v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : ''
   const grupo = g => `<section><h3>${esc(g.nombre)}</h3>${g.meta || g.apoyos || g.fuerza ? `<dl class="uno">${dato('Objetivo', g.meta)}${dato('Fuerza propia', g.fuerza)}${dato('Apoyo exterior', g.apoyos)}</dl>` : ''}${g.lideres.length ? `<div class="lideres">${g.lideres.map(l => persona(l, l.cargo)).join('')}</div>` : '<p class="sub">Sin un liderazgo confirmado.</p>'}</section>`
-  return `${cerrar}<div class="cab"><div><h2>${esc(r.nombre)}</h2><p><i class="t ${r.tipo}"></i>${TIPO[r.tipo]} en ${esc(pais)}</p></div></div>
+  return `${cerrar}<div class="cab">${cabB('region:' + r.nombre)}<div><h2>${esc(r.nombre)}</h2><p><i class="t ${r.tipo}"></i>${TIPO[r.tipo]} en ${esc(pais)}</p></div></div>
   ${d.situacion ? `<p class="situacion">${esc(d.situacion)}</p>` : ''}${bloqueApoyo(r.nombre)}${d.grupos.map(grupo).join('')}
   <section><button class="fila" data-ir="${r.pais}"><span>Ver el mundo según ${esc(pais)}</span></button></section>
   <p class="aviso">${!d.grupos.length ? 'La zona marcada es la región entera.' : `La zona marcada es la región donde actúan, no el territorio exacto que controlan. Fotos: Wikidata. Cargos y apoyos exteriores: borrador pendiente de verificar.`}</p>`
@@ -71,10 +76,10 @@ export function ficha(id, { U, info, regiones, facciones, partidos }) {
   const p = info.paises[id], propia = DISPUTAS[id], est = propia ? estatus(id, propia, U) : ''
   if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
   if (!p && U[id].sov !== id) {
-    const rec = RECLAMADOS[id], fila = (k, t) => `<button class="fila" data-ir="${k}"><span>${esc(U[k].nombre)}</span><em>${t}</em></button>`
-    return `${cerrar}<div class="cab"><div><h2>${esc(U[id].nombre)}</h2><p>Territorio de ${esc(U[U[id].sov].nombre)}</p></div></div><section>${fila(U[id].sov, 'Lo administra')}${rec ? fila(rec, 'Lo reclama') : ''}</section>`
+    const rec = RECLAMADOS[id], fila = (k, t) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>${t}</em></button>`
+    return `${cerrar}<div class="cab">${cabB(id)}<div><h2>${esc(U[id].nombre)}</h2><p>Territorio de ${esc(U[U[id].sov].nombre)}</p></div></div><section>${fila(U[id].sov, 'Lo administra')}${rec ? fila(rec, 'Lo reclama') : ''}</section>`
   }
-  if (!p) return `${cerrar}<div class="cab"><h2>${esc(propia?.nombre || U[id].nombre)}</h2></div>${est}`
+  if (!p) return `${cerrar}<div class="cab">${cabB(id)}<h2>${esc(propia?.nombre || U[id].nombre)}</h2></div>${est}`
   const mismo = p.estado && p.gobierno && p.estado.nombre === p.gobierno.nombre
   const lideres = [p.gobierno && persona(p.gobierno, (mismo ? 'Jefatura de Estado y Gobierno' : 'Jefatura de Gobierno') + (PARLAMENTOS[id]?.saliente === p.gobierno.nombre ? ', en funciones' : '')), ...(p.estados ? p.estados.map(e => persona(e, e.cargo || 'Jefatura de Estado compartida')) : [!mismo && p.estado && persona(p.estado, 'Jefatura de Estado')])].filter(Boolean).join('')
   const rs = regiones.features.map(f => f.properties).filter(r => r.pais === id)
@@ -86,18 +91,19 @@ export function ficha(id, { U, info, regiones, facciones, partidos }) {
   const perdidas = Object.entries(DISPUTAS).filter(([k, d]) => d.de === id && k !== id && d.facto !== id)
   const val = (k, d) => {
     const r = reconoce(k, id)
-    if (d.pendiente) return r ? 'Estatus pendiente' : `Parte de ${U[d.de].nombre}`
-    if (d.anexion) return `Parte de ${U[r ? d.facto : d.de].nombre}`
-    return r ? 'Estado' : d.de === k ? 'No reconocido' : `Parte de ${U[d.de].nombre}`
+    const parte = x => `${bd(x)}Parte de ${U[x].nombre}`
+    if (d.pendiente) return r ? 'Estatus pendiente' : parte(d.de)
+    if (d.anexion) return parte(r ? d.facto : d.de)
+    return r ? 'Estado' : d.de === k ? 'No reconocido' : parte(d.de)
   }
-  const fila = ([k, d]) => `<button class="fila" data-ver="${k}"><span>${d.nombre}</span><em>${val(k, d)}</em></button>`
+  const fila = ([k, d]) => `<button class="fila" data-ver="${k}"><span>${bd(k)}${d.nombre}</span><em>${val(k, d)}</em></button>`
   const bloque = (t, xs) => xs.length ? `<section><h3>${t}</h3>${xs.map(fila).join('')}</section>` : ''
-  return `${cerrar}<div class="cab">${p.bandera ? `<img src="${img(p.bandera, 250)}" alt="">` : ''}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(p.sistema || '')}</p></div></div>
+  return `${cerrar}<div class="cab">${cabB(id, p.bandera)}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(p.sistema || '')}</p></div></div>
   <dl><div><dt>Capital</dt><dd>${esc(p.capital || 'Sin dato')}</dd></div><div><dt>Población</dt><dd>${p.poblacion ? gente(p.poblacion) : 'Sin dato'}</dd></div><div><dt>PIB</dt><dd>${p.pib ? dinero(p.pib) : 'Sin dato'}</dd></div></dl>
   ${lideres ? `<section class="lideres">${lideres}</section>` : ''}${est}
   ${poder.length ? `<section><h3>${poder.length > 1 ? 'Partidos' : 'Partido'} en la jefatura</h3><div class="partidos">${poder.map(([q, n]) => partido(n, q, partidos)).join('')}</div></section>` : ''}
   ${PARLAMENTOS[id] ? hemiciclo(PARLAMENTOS[id], partidos) : '<section><h3>Parlamento</h3><p class="sub">Composición pendiente de añadir.</p></section>'}
-  ${rs.length || perdidas.length || reclama.length ? `<section><h3>Tensiones territoriales</h3>${reclama.map(k => `<button class="fila" data-ir="${k}"><span><i class="t control"></i>${esc(U[k].nombre)}</span><em>Lo reclama a ${esc(U[U[k].sov].nombre)}</em></button>`).join('')}${perdidas.map(([k, d]) => `<button class="fila" data-ir="${k}"><span><i class="t control"></i>${d.nombre}</span><em>Fuera de su control</em></button>`).join('')}${rs.map(r => `<button class="fila" data-region="${esc(r.nombre)}"><span><i class="t ${r.tipo}"></i>${esc(r.nombre)}</span><em>${TIPO[r.tipo]}${resumenApoyo(r.nombre) ? `<br>Apoyo: ${resumenApoyo(r.nombre)}` : ''}</em></button>`).join('')}</section>` : ''}
+  ${rs.length || perdidas.length || reclama.length ? `<section><h3>Tensiones territoriales</h3>${reclama.map(k => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>Lo reclama a ${esc(U[U[k].sov].nombre)}</em></button>`).join('')}${perdidas.map(([k, d]) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${d.nombre}</span><em>Fuera de su control</em></button>`).join('')}${rs.map(r => `<button class="fila" data-region="${esc(r.nombre)}"><span><i class="t ${r.tipo}"></i>${bd("region:" + r.nombre)}${esc(r.nombre)}</span><em>${TIPO[r.tipo]}${resumenApoyo(r.nombre) ? `<br>Apoyo: ${resumenApoyo(r.nombre)}` : ''}</em></button>`).join('')}</section>` : ''}
   ${bloque('No reconoce', otras.filter(([k, d]) => !d.anexion && !reconoce(k, id)))}
   ${bloque('Sí reconoce', otras.filter(([k, d]) => !d.anexion && reconoce(k, id)))}
   ${bloque('Territorios ocupados o anexionados', otras.filter(([, d]) => d.anexion))}

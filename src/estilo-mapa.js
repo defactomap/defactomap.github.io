@@ -36,7 +36,7 @@ export const estilo = {
     { id: 'fondo', type: 'background', paint: { 'background-color': '#2a4a57' } },
     { id: 'altura', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], -8000, '#122733', -4500, '#1b3845', -2000, '#244855', -200, '#356270', -5, '#42727d', 2, '#84815f', 1500, '#9c8f6c', 4000, '#d5cdbb'] } },
     { id: 'unidades', type: 'fill', source: 'unidades', paint: { 'fill-opacity': 0 } },
-    { id: 'estados', type: 'fill', source: 'estados', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': z(2, 0.86, 7, 0.72, 10, 0.4, 14, 0.22), 'fill-antialias': false } },
+    { id: 'estados', type: 'fill', source: 'estados', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': z(2, 0.86, 6.5, 0.72, 8.5, 0.3, 10, 0.1, 14, 0.06), 'fill-antialias': false } },
     { id: 'rayas', type: 'fill', source: 'rayas', paint: { 'fill-pattern': 'raya', 'fill-opacity': z(8, 0.75, 12, 0.25) } },
     { id: 'regiones', type: 'fill', source: 'regiones', paint: { 'fill-pattern': ['match', ['get', 'tipo'], 'armado', 'r-armado', 'autonomia', 'r-autonomia', 'r-politico'], 'fill-opacity': z(8, 0.85, 12, 0.25) } },
     { id: 'sombra', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': z(2, 0.55, 8, 0.42, 13, 0.25), 'hillshade-shadow-color': '#1a1c18', 'hillshade-highlight-color': '#fff6dc', 'hillshade-accent-color': '#3a3a2c', 'hillshade-illumination-direction': 315 } },

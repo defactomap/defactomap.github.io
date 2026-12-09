@@ -8,7 +8,7 @@ import { feature, merge, mesh } from 'topojson-client'
 import { estilo, imagenes, ruta } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { DISPUTAS, dueno, rayada } from './reconocimiento.js'
-import { ficha, fichaRegion } from './ficha.js'
+import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
 import { APOYO } from './apoyo.js'
 
 maplibregl.setWorkerUrl(workerUrl)
@@ -55,6 +55,7 @@ const R = Object.fromEntries(regiones.features.map(f => f.properties).filter(r =
 
 // Novedades: datos que han cambiado en la última semana y que aún no se han mirado
 const novedades = await alDia('novedades').catch(() => ({}))
+ponerBanderas(await alDia('banderas').catch(() => ({})))
 const semana = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)
 const visto = JSON.parse(localStorage.getItem('visto') || '{}')
 const recientes = id => (novedades[id] || []).filter(c => c.fecha >= semana)
@@ -88,7 +89,7 @@ const verNovedades = id => {
 $('fecha').textContent = `Cargos y cifras: ${new Date(info.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}. Frentes: aproximados, sin fecha` + (nNov ? ` · ${nNov} con novedades (!)` : '')
 
 let elegido = null, pintado = false
-const capas = { conflictos: true, provincias: true, relieve: false, globo: false }
+const capas = { conflictos: true, provincias: true, globo: false }
 
 // Redibuja el mundo: de facto (v nulo) o según lo que reconoce el país v
 function pintar(v) {
@@ -197,7 +198,6 @@ $('modos').onclick = e => {
   b.setAttribute('aria-pressed', on)
   if (m === 'conflictos') { pintarRegiones(); ver(['frentes', 'frentes-b'], on) }
   if (m === 'provincias') ver(['provincias', 'osm-prov'], on)
-  if (m === 'relieve') { mapa.setTerrain(on ? { source: 'dem3d', exaggeration: 1.6 } : null); mapa.easeTo({ pitch: on ? 55 : 0, duration: 900 }) }
   if (m === 'globo') { mapa.setProjection({ type: on ? 'globe' : 'mercator' }); if (on && mapa.getZoom() > 3) mapa.easeTo({ zoom: 2.2, pitch: 0, duration: 1200 }) }
 }
 

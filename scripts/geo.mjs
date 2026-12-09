@@ -13,7 +13,7 @@ const escribir = (n, d) => {
 const multi = g => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
 const paises = leer('admin_0_countries'), disputas = leer('admin_0_disputed_areas'), prov = leer('admin_1_states_provinces')
 
-const SOV = { DN1: 'DNK', FR1: 'FRA', GB1: 'GBR', US1: 'USA', NL1: 'NLD', AU1: 'AUS', NZ1: 'NZL', FI1: 'FIN', CH1: 'CHN', CU1: 'USA', KA1: 'KAZ', IS1: 'ISR' }
+const SOV = { DN1: 'DNK', FR1: 'FRA', GB1: 'GBR', US1: 'USA', NL1: 'NLD', AU1: 'AUS', NZ1: 'NZL', FI1: 'FIN', CH1: 'CHN', CU1: 'CUB', KA1: 'KAZ', IS1: 'ISR' }
 const FIJOS = { CNM: 'CYP', WSB: 'GBR', ESB: 'GBR', KAB: 'KAZ', KAS: 'IND', BRI: 'BRA', USG: 'USA', SOL: 'SOL', CYN: 'CYN', KOS: 'KOS', SAH: 'SAH', PSX: 'PSX', TWN: 'TWN' }
 const NOMBRES = { SAH: 'Sáhara Occidental', MMR: 'Myanmar (Birmania)' }
 const unidades = new Map()
