@@ -15,6 +15,8 @@ h2,h3,p,dl,dd,ul,figure{margin:0;padding:0;list-style:none}
 #vista-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #salir{border:1px solid var(--luz);padding:4px 11px;font-size:16px;white-space:nowrap;background:var(--ac2)}
 #busca{position:relative;width:230px}
+#lengua{order:3;background:transparent;color:var(--mu);border:1px solid var(--ln);font:inherit;font-size:15px;padding:3px 4px;cursor:pointer}
+#lengua option{background:#1e2426;color:var(--tx)}
 #q{width:100%;height:36px;background:#151a1b;border:1px solid var(--ln);padding:0 10px;border-radius:0}
 #q::placeholder{color:var(--mu)}
 #res{position:absolute;top:40px;left:0;right:0;background:var(--ac);border:1px solid var(--ln)}

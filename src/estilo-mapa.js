@@ -1,8 +1,10 @@
+import { lengua } from './idioma.js'
+export const ROTULOS = lengua === 'es' ? 'rotulos' : 'rotulos-' + lengua
 export const ruta = n => new URL(`data/${n}.json`, document.baseURI).href
 const vacio = { type: 'FeatureCollection', features: [] }
 const z = (...p) => ['interpolate', ['linear'], ['zoom'], ...p]
 const DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: 'Relieve: Terrain Tiles (AWS)' }
-const nombre = ['coalesce', ['get', 'name:es'], ['get', 'name:latin'], ['get', 'name']]
+const nombre = ['coalesce', ['get', 'name:' + lengua], ['get', 'name:latin'], ['get', 'name']]
 const rango = ['coalesce', ['get', 'rank'], 20]
 
 // Los rótulos crecen con el mapa, como pintados sobre el terreno
@@ -29,7 +31,7 @@ export const estilo = {
     frentes: { type: 'geojson', data: vacio },
     provincias: { type: 'geojson', data: ruta('provincias') },
     regiones: { type: 'geojson', data: vacio },
-    rotulos: { type: 'geojson', data: ruta('rotulos') }
+    rotulos: { type: 'geojson', data: ruta(ROTULOS) }
   },
   sky: { 'sky-color': '#16242c', 'horizon-color': '#49626a', 'fog-color': '#2c434c', 'atmosphere-blend': z(0, 0.7, 5, 0) },
   layers: [
