@@ -2,7 +2,7 @@
 const W = 'https://en.wikipedia.org/wiki/'
 export const APOYO = {
   'Cataluña': { si: 45, no: 51, fecha: 'junio de 2026', quien: 'Centre d\'Estudis d\'Opinió', url: W + 'Opinion_polling_on_Catalan_independence' },
-  'País Vasco': { si: 19, no: 43, fecha: 'noviembre de 2024', quien: 'Gobierno Vasco (Sociómetro)', nota: 'Otro 33 % dice que depende de las circunstancias. Las encuestas de Naziometroa (2021) daban cifras mucho más altas, en torno al 40 %.', url: W + 'Basque_Country_independence' },
+  'País Vasco': { si: 24, no: 37, fecha: '2026', quien: 'Gobierno Vasco (Sociómetro)', nota: 'El resto dice que depende de las circunstancias o no contesta. En noviembre de 2024 la misma encuesta daba un 19 % a favor y un 43 % en contra. El 39 % se siente tan vasco como español y el 18 %, solo vasco.', url: W + 'Basque_nationalism' },
   'Galicia': { tema: 'Preferencia por seguir en España', si: 80.2, etiqueta: 'prefieren seguir en España', contra: true, corto: 'Seguir en España: 80,2 % (2020)', fecha: '2020', quien: 'Centro de Investigaciones Sociológicas (CIS)', nota: 'Es el porcentaje que prefiere seguir formando parte de España; no hay una cifra publicada de apoyo a la independencia. El BNG, donde conviven partidarios de la independencia y de una confederación, obtuvo el 31,3 % en las elecciones de 2024, pero su voto no equivale a apoyo a la independencia.', url: W + 'Galician_nationalism' },
   'Canarias': { si: 3.4, fecha: '2021', quien: 'UNED', nota: 'Coalición Canaria y Nueva Canarias son nacionalistas, no independentistas. Hubo una organización armada independentista, el MPAIAC, en los años setenta.', url: W + 'Canarian_nationalism' },
   'Córcega': { si: 10, hasta: 15, fecha: '2012', quien: 'Varias encuestas', nota: 'El apoyo a más autonomía llegaba al 51 %.', url: W + 'Corsican_nationalism' },
@@ -23,7 +23,9 @@ export const APOYO = {
   'Groenlandia': { si: 84, no: 9, fecha: '2025', quien: 'Encuesta citada por Wikipedia', nota: 'En 2017, el 78 % se oponía si la independencia suponía perder nivel de vida.', url: W + 'Greenlandic_independence' },
   'Nueva Caledonia': { si: 46.7, no: 53.3, fecha: 'octubre de 2020', quien: 'Referéndum', nota: 'En 2018 el sí obtuvo el 43,3 %. En el tercer referéndum (2021), boicoteado por los independentistas, bajó al 3,5 %. En 2024 hubo graves disturbios.', url: W + 'New_Caledonia' },
   'Puerto Rico': { tema: 'Independencia en el referéndum de estatus', si: 11.8, fecha: 'noviembre de 2024', quien: 'Referéndum no vinculante', etiqueta: 'votó independencia', nota: 'Ganó la opción de ser un estado de EE. UU. (58,6 %); la libre asociación obtuvo el 29,6 %.', url: W + 'Puerto_Rico_status_referendums' },
-  'Kurdistán iraquí': { si: 92.7, no: 7.3, fecha: 'septiembre de 2017', quien: 'Referéndum', nota: 'No es una encuesta: votó el 72 % del censo y Bagdad no reconoció el resultado.', url: W + '2017_Kurdistan_Region_independence_referendum' }
+  'Kurdistán iraquí': { si: 92.7, no: 7.3, fecha: 'septiembre de 2017', quien: 'Referéndum', nota: 'No es una encuesta: votó el 72 % del censo y Bagdad no reconoció el resultado.', url: W + '2017_Kurdistan_Region_independence_referendum' },
+  'Baviera': { si: 32, fecha: '2017', quien: 'YouGov', nota: 'El Partido de Baviera, que defiende la independencia, no tiene escaños en el parlamento regional desde 1966.', url: W + 'Bavarian_nationalism' },
+  'Texas': { si: 33, no: 39, fecha: 'febrero de 2024', quien: 'Redfield & Wilton Strategies', nota: 'El Texas Nationalist Movement presentó en 2024 más de 140.000 firmas para votar la secesión. En 2016, Public Policy Polling daba un 26 % a favor y un 59 % en contra.', url: W + 'Texas_secession_movements' }
 }
 // Lugares con un movimiento separatista o autonomista del que no tengo ninguna encuesta fiable
 // Lugares con un movimiento activo del que no hay encuestas fiables: se explica por qué se incluyen
@@ -42,8 +44,6 @@ const SIN = {
   'Shan': 'Varios ejércitos étnicos controlan territorio. La mayoría pide autonomía en un Myanmar federal; no hay encuestas.',
   'Kayin y Kayah': 'Guerrillas karen y karenni que controlan territorio. Piden autonomía en un Myanmar federal; no hay encuestas.',
   'Islas Feroe': 'El gobierno feroés busca la independencia de Dinamarca, pero los partidos unionistas ganaron el 52 % de los escaños en 2019. No he encontrado encuestas recientes fiables.',
-  'Baviera': 'El Partido de Baviera defiende la independencia y la región tiene un fuerte regionalismo. No he encontrado encuestas recientes verificadas.',
-  'Texas': 'El Texas Nationalist Movement presentó en 2024 más de 140.000 firmas para votar la secesión, y el Partido Republicano de Texas pidió un referéndum en su programa de 2022. No hay encuestas fiables recientes.',
   'Hawái': 'Movimiento por la soberanía hawaiana, que cuestiona el derrocamiento del reino en 1893 y la anexión a EE. UU. Va de la autonomía indígena a la independencia; no hay encuestas fiables.',
   'Ambazonia': 'Guerra separatista desde 2017 en las regiones anglófonas de Camerún; las milicias controlan zonas rurales. No hay encuestas.',
   'Biafra': 'El IPOB pide la independencia de Biafra, que ya se proclamó entre 1967 y 1970. Su líder, Nnamdi Kanu, ha sido juzgado en Nigeria. No hay encuestas fiables.',
