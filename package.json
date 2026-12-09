@@ -1,0 +1,27 @@
+{
+  "name": "defactomap",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite --port 5180",
+    "build": "vite build",
+    "datos": "node scripts/geo.mjs && node scripts/wikidata.mjs && node scripts/partidos.mjs && node scripts/facciones.mjs && node scripts/grupos.mjs && node scripts/novedades.mjs",
+    "datos:diario": "node scripts/wikidata.mjs && node scripts/partidos.mjs && node scripts/facciones.mjs && node scripts/grupos.mjs && node scripts/novedades.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "maplibre-gl": "^6.21.0",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "polygon-clipping": "^0.15.7",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3",
+    "vite": "^8.4.2"
+  }
+}

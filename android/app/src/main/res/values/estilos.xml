@@ -1,0 +1,8 @@
+<resources>
+    <color name="acero">#23292B</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/acero</item>
+        <item name="android:navigationBarColor">@color/acero</item>
+        <item name="android:windowBackground">@color/acero</item>
+    </style>
+</resources>

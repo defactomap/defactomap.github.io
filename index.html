@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2224">
+<link rel="icon" href="data:,">
+<title>Defactomap</title>
+</head>
+<body>
+<div id="mapa"></div>
+<header id="barra">
+  <strong id="marca">Defactomap</strong>
+  <div id="vista"><div id="vista-caja"><span id="vista-txt">Mundo de facto</span><small id="fecha"></small></div><button id="salir" hidden>Volver a de facto</button></div>
+  <div id="busca"><input id="q" type="search" placeholder="Buscar país" aria-label="Buscar país" autocomplete="off"><ul id="res" hidden></ul></div>
+</header>
+<aside id="ficha" hidden></aside>
+<nav id="modos" aria-label="Capas del mapa">
+  <button data-m="conflictos" aria-pressed="true">Conflictos</button>
+  <button data-m="provincias" aria-pressed="true">Provincias</button>
+  <button data-m="relieve" aria-pressed="false">Relieve 3D</button>
+  <button data-m="globo" aria-pressed="false">Globo</button>
+</nav>
+<div id="pista" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

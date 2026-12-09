@@ -1,0 +1,12 @@
+node_modules
+dist
+data-src
+android/.gradle
+android/local.properties
+android/app/build
+android/build
+android/app/src/main/assets
+*.apk
+.claude/settings.local.json
+*.jks
+keystore.properties
