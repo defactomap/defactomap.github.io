@@ -5,10 +5,12 @@
 export const ENCUESTAS = {
   'Catalanes': [
     { donde: 'Cataluña', partes: [['solo catalán', 18]], fuente: 'CEO, vía Ebre Digital', ano: 2024, url: 'https://ebredigital.cat/?p=283844' },
-    { donde: 'Cataluña', partes: [['tan catalán como español', 44]], fuente: 'CEO, vía NacióDigital', ano: 2025, url: 'https://naciodigital.cat/politica/el-sentiment-didentificacio-catalana-entre-els-joves-cau-del-57-al-36-en-deu-anys.html' }
+    { donde: 'Cataluña', partes: [['tan catalán como español', 44]], fuente: 'CEO, vía NacióDigital', ano: 2025, url: 'https://naciodigital.cat/politica/el-sentiment-didentificacio-catalana-entre-els-joves-cau-del-57-al-36-en-deu-anys.html' },
+    { donde: 'Cataluña', partes: [['solo catalán', 22.1], ['más catalán que español', 21.7], ['tan catalán como español', 35.8], ['más español que catalán', 5.9, true], ['solo español', 6.0, true]], fuente: 'CIS, estudio 3085 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3085mar_a' }
   ],
   'Vascos': [
-    { donde: 'Euskadi', partes: [['solo vasco', 19], ['más vasco que español', 25], ['tan vasco como español', 40]], fuente: 'Sociómetro Vasco 85', ano: 2025, url: 'https://bideoak2.euskadi.eus/2025/02/14/news_99291/85_Euskal_Soziometroa.pdf' }
+    { donde: 'Euskadi', partes: [['solo vasco', 19], ['más vasco que español', 25], ['tan vasco como español', 40]], fuente: 'Sociómetro Vasco 85', ano: 2025, url: 'https://bideoak2.euskadi.eus/2025/02/14/news_99291/85_Euskal_Soziometroa.pdf' },
+    { donde: 'Navarra (identidad navarra)', partes: [['solo navarro', 18.1], ['más navarro que español', 21.6], ['tan navarro como español', 44.0], ['más español que navarro', 1.8, true], ['solo español', 4.4, true]], fuente: 'CIS, estudio 3097 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3097mar_a' }
   ],
   'Gallegos': [
     { donde: 'Galicia', partes: [['solo gallego', 7], ['más gallego que español', 19.5], ['tan gallego como español', 65.3], ['más español que gallego', 2.7, true], ['solo español', 3.9, true]], fuente: 'CIS, estudio 3437 (preelectoral)', ano: 2024, url: 'https://cis.es/documents/d/cis/es3437mar_a' }
@@ -17,17 +19,25 @@ export const ENCUESTAS = {
     { donde: 'Comunidad Valenciana', partes: [['solo valenciano', 1.7], ['más valenciano que español', 5.7], ['tan valenciano como español', 57.7], ['más español que valenciano', 9.4, true], ['solo español', 21.1, true]], fuente: 'CIS, estudio 3088 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3088mar_a' }
   ],
   'Andaluces': [
-    { donde: 'Andalucía', partes: [['más andaluz que español', 10.7], ['tan andaluz como español', 75.2], ['más español que andaluz', 8.1, true], ['solo español', 5.3, true]], fuente: 'Encuesta ERSA, vía Universidad de La Rioja', ano: 2013, url: 'https://documat.unirioja.es/descarga/articulo/6012861.pdf' }
+    { donde: 'Andalucía', partes: [['solo andaluz', 1.9], ['más andaluz que español', 13.6], ['tan andaluz como español', 70.4], ['más español que andaluz', 4.6, true], ['solo español', 7.9, true]], fuente: 'CIS, estudio 3079 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3079mar_a' }
   ],
   'Canarios': [
     { donde: 'Canarias', partes: [['solo canario', 11.1], ['más canario que español', 41.3], ['más español que canario', 3.1, true], ['solo español', 0.5, true]], resto: 'tan canario como español, otros o no sabe', fuente: 'Gobierno de Canarias, estudio sobre identidad y patrimonio', ano: 2025, url: 'https://rtvc.es/canarias-presenta-mayor-estudio-identidad-patrimonio-2-diciembre-2025/' },
     { donde: 'Canarias', partes: [['solo canario', 5], ['más canario que español', 37.2], ['tan canario como español', 52.1]], fuente: 'Sociobarómetro de Canarias, vía La Voz de Lanzarote', ano: 2021, url: 'https://www.lavozdelanzarote.com/en/canary-islands/52-1-of-islanders-feel-as-canarian-as-they-do-spanish_204466_102.html' }
   ],
   'Baleares': [
-    { donde: 'Islas Baleares', partes: [['más balear que español', 12.1], ['tan balear como español', 39.4]], fuente: 'CIS, vía Majorca Daily Bulletin', ano: 2018, url: 'https://majorcadailybulletin.com/news/local/2018/12/26/54155/increased-public-support-for-eliminating-regional-government.html' }
+    { donde: 'Islas Baleares', partes: [['más balear que español', 12.1], ['tan balear como español', 39.4]], fuente: 'CIS, vía Majorca Daily Bulletin', ano: 2018, url: 'https://majorcadailybulletin.com/news/local/2018/12/26/54155/increased-public-support-for-eliminating-regional-government.html' },
+    { donde: 'Islas Baleares', partes: [['solo balear', 8.9], ['más balear que español', 13.4], ['tan balear como español', 49.3], ['más español que balear', 3.4, true], ['solo español', 22.3, true]], fuente: 'CIS, estudio 3090 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3090mar_a' }
   ],
   'Aragoneses': [
-    { donde: 'Aragón', partes: [['más aragonés que español', 4], ['tan aragonés como español', 72.7], ['más español que aragonés', 2, true], ['solo español', 16, true]], fuente: 'CIS, vía Heraldo de Aragón', ano: 2015, url: 'https://www.heraldo.es/noticias/aragon/2015/10/07/tan-espanoles-como-aragoneses-373255.html' }
+    { donde: 'Aragón', partes: [['solo aragonés', 0.6], ['más aragonés que español', 4.0], ['tan aragonés como español', 72.7], ['más español que aragonés', 2.0, true], ['solo español', 16.0, true]], fuente: 'CIS, estudio 3086 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3086mar_a' }
+  ],
+  'Asturleoneses': [
+    { donde: 'Asturias', partes: [['solo asturiano', 2.1], ['más asturiano que español', 8.1], ['tan asturiano como español', 74.1], ['más español que asturiano', 4.1, true], ['solo español', 8.4, true]], fuente: 'CIS, estudio 3089 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3089mar_a' }
+  ],
+  'Castellanos': [
+    { donde: 'Castilla y León', partes: [['solo castellanoleonés', 0.2], ['más castellanoleonés que español', 1.4], ['tan castellanoleonés como español', 56.2], ['más español que castellanoleonés', 10.9, true], ['solo español', 26.9, true]], fuente: 'CIS, estudio 3094 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3094mar_a' },
+    { donde: 'Castilla-La Mancha', partes: [['solo castellanomanchego', 0.3], ['más castellanomanchego que español', 1.9], ['tan castellanomanchego como español', 60.8], ['más español que castellanomanchego', 5.5, true], ['solo español', 27.8, true]], fuente: 'CIS, estudio 3093 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3093mar_a' }
   ],
   'Escoceses': [
     { donde: 'Escocia', partes: [['solo escocés', 65.5]], fuente: 'Censo de Escocia (NRS)', ano: 2022, url: 'https://www.scotlandscensus.gov.uk/census-results/at-a-glance/national-identity' }
