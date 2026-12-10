@@ -188,3 +188,8 @@ figcaption em{font-style:normal;font-size:16px}
 .opciones b{display:block;font-weight:600;font-size:16px}
 .opciones span{font-size:13px;color:var(--mu)}
 .reiniciar{margin-top:8px;padding:6px 10px;border:1px solid var(--ln);color:var(--oro)}
+/* Banderas independentistas sobre el mapa (vista de secesionismo) */
+.bandera-sec{display:block;line-height:0;border:1px solid #0c0f10;box-shadow:0 2px 6px #0009;background:#fff}
+.bandera-sec img{width:30px;height:auto;max-height:22px;object-fit:cover;display:block}
+.bandera-sec:hover{transform:scale(1.25)}
+@media(max-width:760px){.bandera-sec img{width:24px;max-height:17px}}

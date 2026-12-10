@@ -11,6 +11,7 @@ import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas, ponerMovimientos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
+import { banderaIndep } from './banderas-indep.js'
 import { t, cargarIdioma, nombrePais, LENGUAS, lengua, locale } from './idioma.js'
 import { ponerConflictos } from './conflictos.js'
 import { colorear, fichaPueblo } from './pueblos.js'
@@ -79,7 +80,8 @@ const pueblo = e => modo === 'pueblos' ? mapa.queryRenderedFeatures(e.point, { l
 
 // Novedades: datos que han cambiado en la última semana y que aún no se han mirado
 const novedades = await alDia('novedades').catch(() => ({}))
-ponerBanderas(await alDia('banderas').catch(() => ({})))
+const banderasJson = await alDia('banderas').catch(() => ({}))
+ponerBanderas(banderasJson)
 ponerMovimientos(await alDia('movimientos').catch(() => ({})))
 // Parlamentos leídos de Wikipedia; los hechos a mano (reconocimiento.js) tienen prioridad
 for (const [k, v] of Object.entries(await alDia('parlamentos').catch(() => ({})))) PARLAMENTOS[k] ??= v
@@ -113,6 +115,7 @@ function ponerModo(m) {
   mapa.setLayoutProperty('rotulos', 'visibility', m === 'pueblos' ? 'none' : 'visible')
   if (pintado) { pintar(elegido); pintarRegiones() }
   // La ficha abierta cambia con la vista (en conflictos muestra guerras, bandos y tropas)
+  ponerBanderasSec(m === 'secesionismos')
   if (pintado && actual) elegir(actual, elegido)
 }
 // En móvil las vistas son un menú desplegable dentro de la barra
@@ -136,6 +139,28 @@ const puntoDe = id => {
   if (ls.length) return ls[ls.length >> 1].geometry.coordinates
   const c = R[id]?.caja || (porId[id] && caja(id))
   return c && [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2]
+}
+// Vista de secesionismo: la bandera independentista (o la propia, si el movimiento usa la oficial) sobre cada territorio
+const centro = g => {
+  const ps = g.type === 'Polygon' ? [g.coordinates] : g.coordinates
+  const anillo = ps.map(p => p[0]).sort((a, b) => b.length - a.length)[0]
+  return [anillo.reduce((s, c) => s + c[0], 0) / anillo.length, anillo.reduce((s, c) => s + c[1], 0) / anillo.length]
+}
+let banderasSec = null
+function ponerBanderasSec(on) {
+  if (!banderasSec) {
+    banderasSec = []
+    const pon = (nombre, punto, url, ir) => {
+      if (!url || !punto) return
+      const el = document.createElement('button')
+      el.className = 'bandera-sec'; el.title = t(nombre); el.innerHTML = `<img src="${url}?width=60" alt="">`
+      el.onclick = e => { e.stopPropagation(); ir() }
+      banderasSec.push(new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -10] }).setLngLat(punto))
+    }
+    for (const f of regiones.features) if (APOYO[f.properties.nombre]) pon(f.properties.nombre, centro(f.geometry), banderaIndep(f.properties.nombre) || banderasJson['region:' + f.properties.nombre]?.[0], () => grupos[f.properties.nombre] && ir(claveR(f.properties.nombre)))
+    for (const u of Object.values(U)) if (u.sov !== u.id && APOYO[u.es]) pon(u.es, puntoDe(u.id), banderaIndep(u.es) || banderasJson[u.id]?.[0], () => ir(u.id))
+  }
+  for (const m of banderasSec) on ? m.addTo(mapa) : m.remove()
 }
 const marcarNovedades = () => mapa.getSource('novedades').setData(fc(Object.keys(novedades).filter(pendiente).map(id => [id, puntoDe(id)]).filter(([, p]) => p).map(([id, p]) => ({ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: p } }))))
 mapa.addSource('novedades', { type: 'geojson', data: fc([]) })
@@ -238,7 +263,7 @@ function elegir(id, v) {
     return
   }
   if (reg) {
-    $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre], U)
+    $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre], U, modo)
     if (modo === 'ficcion') $('ficha').querySelector('.cab')?.insertAdjacentHTML('afterend', bloqueFiccion(reg.pais, resultado, reg.nombre))
     verNovedades(id)
     $('ficha').scrollTop = arriba
