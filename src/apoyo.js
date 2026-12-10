@@ -55,16 +55,17 @@ const SIN = {
 }
 for (const [n, porque] of Object.entries(SIN)) APOYO[n] = { sin: true, porque }
 
+import { t, lengua } from './idioma.js'
 const antiguo = f => new Date().getFullYear() - +f.match(/\d{4}/)[0] >= 4
-const n = v => String(v).replace('.', ',')
-export const resumenApoyo = nombre => { const a = APOYO[nombre]; return a?.sin ? 'sin encuestas fiables' : a?.corto ? a.corto : a?.si ? `${n(a.si)}${a.hasta ? '-' + a.hasta : ''} % ${a.etiqueta || 'a favor'} (${a.quien}, ${a.fecha.match(/\d{4}/)[0]})` : '' }
+const n = v => ['en'].includes(lengua) ? String(v) : String(v).replace('.', ',')
+export const resumenApoyo = nombre => { const a = APOYO[nombre]; return a?.sin ? t('sin encuestas fiables') : a?.corto ? a.corto : a?.si ? `${n(a.si)}${a.hasta ? '-' + a.hasta : ''} % ${a.etiqueta || t('a favor')} (${a.quien}, ${a.fecha.match(/\d{4}/)[0]})` : '' }
 export function bloqueApoyo(nombre) {
   const a = APOYO[nombre]
   if (!a) return ''
-  if (a.sin) return '<section><h3>Apoyo a la independencia</h3><p class="sub">Sin encuestas fiables que pueda citar.</p>' + (a.porque ? `<p class="porque"><b>Por qué se incluye:</b> ${a.porque}</p>` : '') + '</section>'
+  if (a.sin) return `<section><h3>${t('Apoyo a la independencia')}</h3><p class="sub">${t('Sin encuestas fiables que pueda citar.')}</p>` + (a.porque ? `<p class="porque"><b>${t('Por qué se incluye:')}</b> ${a.porque}</p>` : '') + '</section>'
   const resto = a.no ? Math.max(0, +(100 - a.si - a.no).toFixed(1)) : 0
-  return `<section><h3>${a.tema || 'Apoyo a la independencia'}</h3>
+  return `<section><h3>${a.tema || t('Apoyo a la independencia')}</h3>
   <div class="apoyo" aria-hidden="true"><i class="${a.contra ? "no" : "si"}" style="width:${a.si}%"></i>${a.hasta ? `<i class="duda" style="width:${a.hasta - a.si}%"></i>` : ''}${a.no ? `<i class="ns" style="width:${resto}%"></i><i class="no" style="width:${a.no}%"></i>` : ''}</div>
-  <p class="cifras"><span><b>${n(a.si)}${a.hasta ? "-" + a.hasta : ""} %</b> ${a.etiqueta || "a favor"}</span>${resto ? `<span><b>${n(resto)} %</b> otros o no sabe</span>` : ''}${a.no ? `<span><b>${n(a.no)} %</b> en contra</span>` : ''}</p>
-  <p class="fuente"><span>${/referéndum/i.test(a.quien) ? 'Dónde se votó' : 'Dónde lo he visto'}</span><b>${a.quien}</b>, ${a.fecha} · <a href="${a.url}" target="_blank" rel="noopener">${/wikipedia\.org/.test(a.url) ? 'ver en Wikipedia, que cita la encuesta' : 'ver la fuente'}</a></p>${antiguo(a.fecha) ? '<p class="viejo">Dato antiguo: puede no reflejar la opinión actual.</p>' : ''}${a.nota ? `<p class="sub"><b>Otras encuestas y contexto:</b> ${a.nota}</p>` : ''}</section>`
+  <p class="cifras"><span><b>${n(a.si)}${a.hasta ? "-" + a.hasta : ""} %</b> ${a.etiqueta || t('a favor')}</span>${resto ? `<span><b>${n(resto)} %</b> ${t('otros o no sabe')}</span>` : ''}${a.no ? `<span><b>${n(a.no)} %</b> ${t('en contra')}</span>` : ''}</p>
+  <p class="fuente"><span>${t(/referéndum|referendum|référendum|referèndum/i.test(a.quien) ? 'Dónde se votó' : 'Dónde lo he visto')}</span><b>${a.quien}</b>, ${a.fecha} · <a href="${a.url}" target="_blank" rel="noopener">${t(/wikipedia\.org/.test(a.url) ? 'ver en Wikipedia, que cita la encuesta' : 'ver la fuente')}</a></p>${antiguo(a.fecha) ? `<p class="viejo">${t('Dato antiguo: puede no reflejar la opinión actual.')}</p>` : ''}${a.nota ? `<p class="sub"><b>${t('Otras encuestas y contexto:')}</b> ${a.nota}</p>` : ''}</section>`
 }

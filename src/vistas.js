@@ -3,11 +3,12 @@ import { APOYO } from './apoyo.js'
 import { PARLAMENTOS } from './reconocimiento.js'
 import { colorConflicto, leyendaConflictos } from './conflictos.js'
 import { leyendaPueblos } from './pueblos.js'
+import { t, locale } from './idioma.js'
 
 export const VISTAS = [
   ['facto', '◩', 'De facto'],
   ['conflictos', '⚔', 'Conflictos'],
-  ['secesionismos', '✊', 'Secesionismos'],
+  ['secesionismos', '✊', 'Secesionismo'],
   ['pueblos', '❖', 'Pueblos'],
   ['politica', '⚖', 'Política'],
   ['demografia', '👥', 'Demografía'],
@@ -47,11 +48,11 @@ export function colorEje(v) {
 export const nombreEje = v => POS[Math.round(v)][0]
 const BLOQ = [['OTAN', '#4f86d4'], ['OTSC', '#c8372d'], ['OCS (sin alianza militar)', '#e3bd5b']]
 
-const n = (v, d = 1) => v.toLocaleString('es', { maximumFractionDigits: d })
+const n = (v, d = 1) => v.toLocaleString(locale, { maximumFractionDigits: d })
 export function cifra(v, u) {
-  if (u === '$') return v >= 1e9 ? `${n(v / 1e9)} mil millones $` : v >= 1e6 ? `${n(v / 1e6)} millones $` : `${n(v, 0)} $`
-  if (u === 'personas') return v >= 1e6 ? `${n(v / 1e6)} millones` : n(v, 0)
-  return `${n(v)} ${u === '%' ? '%' : u}`
+  if (u === '$') return v >= 1e9 ? t('{0} mil millones $', n(v / 1e9)) : v >= 1e6 ? t('{0} millones $', n(v / 1e6)) : `${n(v, 0)} $`
+  if (u === 'personas') return v >= 1e6 ? t('{0} millones', n(v / 1e6)) : n(v, 0)
+  return `${n(v)} ${u === '%' ? '%' : t(u)}`
 }
 
 // Apoyo a la independencia de un lugar (en %), si hay cifra
@@ -78,9 +79,9 @@ export function vista(modo, ind, { info, partidos, armados }, indicador) {
     leyenda: leyendaConflictos(GRIS)
   }
   if (modo === 'secesionismos') return {
-    tono: (id, u) => { const v = apoyo(u?.nombre); return v === undefined ? GRIS : tramoApoyo(v) },
+    tono: (id, u) => { const v = apoyo(u?.es ?? u?.nombre); return v === undefined ? GRIS : tramoApoyo(v) },
     region: nombre => { const v = apoyo(nombre); return v === undefined ? null : tramoApoyo(v) },
-    leyenda: `<b>Apoyo a la independencia</b>${['menos del 10 %', '10-20 %', '20-35 %', '35-50 %', '50-65 %', '65-80 %', 'más del 80 %'].map((t, i) => `<p><i style="background:${ESC[i]}"></i>${t}</p>`).join('')}<p><i style="background:#8a8f86"></i>Sin encuesta fiable (se explica en la ficha)</p><p class="sub">Encuestas y referéndums; no votos a partidos.</p>`
+    leyenda: `<b>${t('Apoyo a la independencia')}</b>${['menos del 10 %', '10-20 %', '20-35 %', '35-50 %', '50-65 %', '65-80 %', 'más del 80 %'].map((x, i) => `<p><i style="background:${ESC[i]}"></i>${t(x)}</p>`).join('')}<p><i style="background:#8a8f86"></i>${t('Sin encuesta fiable (se explica en la ficha)')}</p><p class="sub">${t('Encuestas y referéndums; no votos a partidos.')}</p>`
   }
   if (modo === 'pueblos') return { tono: () => SIN, leyenda: leyendaPueblos }
   if (modo === 'politica') return {
@@ -91,22 +92,22 @@ export function vista(modo, ind, { info, partidos, armados }, indicador) {
     const ks = Object.entries(ind.ind || {}).filter(([, d]) => d.g === modo).map(([k]) => k)
     if (modo === 'militar') ks.push('bloque', 'nuclear')
     const k = ks.includes(indicador) ? indicador : ks[0]
-    const sel = `<select id="indicador" aria-label="Dato">${ks.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${x === 'bloque' ? 'Alianzas militares' : x === 'nuclear' ? 'Armas nucleares' : ind.ind[x].n + (ind.ind[x].u === '$' ? ' (dólares)' : ind.ind[x].u.startsWith('%') ? ` (${ind.ind[x].u})` : '')}</option>`).join('')}</select>`
+    const sel = `<select id="indicador" aria-label="${t('Dato')}">${ks.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${x === 'bloque' ? t('Alianzas militares') : x === 'nuclear' ? t('Armas nucleares') : ind.ind[x].n + (ind.ind[x].u === '$' ? ` (${t('dólares')})` : ind.ind[x].u.startsWith('%') ? ` (${t(ind.ind[x].u)})` : '')}</option>`).join('')}</select>`
     if (k === 'bloque') return {
       indicador: k,
       tono: id => { const b = P[id]?.bloques || []; return b.includes('OTAN') ? BLOQ[0][1] : b.includes('OTSC') ? BLOQ[1][1] : b.includes('OCS') ? BLOQ[2][1] : GRIS },
-      leyenda: sel + BLOQ.map(([t, c]) => `<p><i style="background:${c}"></i>${t}</p>`).join('') + `<p><i style="background:${GRIS}"></i>Ninguna de ellas</p><p class="sub">Miembros actuales, según Wikidata.</p>`
+      leyenda: sel + BLOQ.map(([x, c]) => `<p><i style="background:${c}"></i>${t(x)}</p>`).join('') + `<p><i style="background:${GRIS}"></i>${t('Ninguna de ellas')}</p><p class="sub">${t('Miembros actuales, según Wikidata.')}</p>`
     }
     if (k === 'nuclear') return {
       indicador: k,
       tono: id => P[id]?.nuclear === 'Declarada' ? '#d96b37' : P[id]?.nuclear ? '#efc66d' : GRIS,
-      leyenda: sel + `<p><i style="background:#d96b37"></i>Armas nucleares declaradas</p><p><i style="background:#efc66d"></i>No declaradas (Israel)</p><p class="sub">Según el SIPRI.</p>`
+      leyenda: sel + `<p><i style="background:#d96b37"></i>${t('Armas nucleares declaradas')}</p><p><i style="background:#efc66d"></i>${t('No declaradas (Israel)')}</p><p class="sub">${t('Según el SIPRI.')}</p>`
     }
     const d = ind.ind[k], c = cortes(Object.values(P).map(p => p[k]?.[0]))
     return {
       indicador: k,
       tono: id => { const v = P[id]?.[k]?.[0]; return v == null ? SIN : ESC[c.findIndex(x => v < x) < 0 ? ESC.length - 1 : c.findIndex(x => v < x)] },
-      leyenda: sel + ESC.map((col, i) => `<p><i style="background:${col}"></i>${i ? (i === ESC.length - 1 ? 'más de ' : '') + cifra(c[i - 1], d.u) : 'menos de ' + cifra(c[0], d.u)}</p>`).join('') + `<p><i style="background:${SIN}"></i>Sin datos</p><p class="sub">Banco Mundial, último año disponible (${ind.fecha ? 'descargado el ' + ind.fecha : ''}).</p>`
+      leyenda: sel + ESC.map((col, i) => `<p><i style="background:${col}"></i>${i ? (i === ESC.length - 1 ? t('más de {0}', cifra(c[i - 1], d.u)) : cifra(c[i - 1], d.u)) : t('menos de {0}', cifra(c[0], d.u))}</p>`).join('') + `<p><i style="background:${SIN}"></i>${t('Sin datos')}</p><p class="sub">${t('Banco Mundial, último año disponible (descargado el {0}).', ind.fecha || '')}</p>`
     }
   }
   return null

@@ -201,10 +201,13 @@ const px = ([x, y]) => [(x + 180) / 360 * 512, (1 - Math.log(Math.tan(Math.PI / 
 const ll = ([x, y]) => [x / 512 * 360 - 180, (2 * Math.atan(Math.exp(Math.PI * (1 - 2 * y / 512))) - Math.PI / 2) * R]
 const area = a => { let s = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) s += (a[j][0] * a[i][1] - a[i][0] * a[j][1]); return Math.abs(s / 2) }
 const CORTO = { X_SOC: 0, MMR: 'Myanmar', USA: 'Estados Unidos', GBR: 'Reino Unido', RUS: 'Rusia', CHN: 'China', COD: 'R. D. Congo', COG: 'Congo', CAF: 'Centroáfrica', ARE: 'Emiratos Árabes', BIH: 'Bosnia', PRK: 'Corea del Norte', KOR: 'Corea del Sur', ZAF: 'Sudáfrica', CZE: 'Chequia', SAH: 'Sáhara Occidental', CYN: 'Chipre del Norte', PSX: 'Palestina', TWN: 'Taiwán', SAU: 'Arabia Saudí', X_UCR: 0, X_CRI: 0, X_GOL: 0 }
+function rotular(nombre) {
 const letras = []
 for (const u of unidades.values()) {
   if (CORTO[u.id] === 0 || !u.g.length || ['ATA', 'CNM', 'KAS', 'KAB', 'USG', 'WSB', 'ESB', 'SPI', 'BRI', 'BRT'].includes(u.id)) continue
-  const texto = (CORTO[u.id] || u.nombre).toUpperCase(), n = [...texto].length
+  const texto = nombre(u)?.toLocaleUpperCase()
+  if (!texto) continue
+  const n = [...texto].length
   const an = u.g.map(p => p[0].map(px)).sort((a, b) => area(b) - area(a))[0]
   const x0 = Math.min(...an.map(c => c[0])), x1 = Math.max(...an.map(c => c[0])), y0 = Math.min(...an.map(c => c[1])), y1 = Math.max(...an.map(c => c[1]))
   const dentro = (x, y) => { let d = false; for (let i = 0, j = an.length - 1; i < an.length; j = i++) if ((an[i][1] > y) !== (an[j][1] > y) && x < (an[j][0] - an[i][0]) * (y - an[i][1]) / (an[j][1] - an[i][1]) + an[i][0]) d = !d; return d }
@@ -245,4 +248,13 @@ for (const u of unidades.values()) {
     letras.push({ type: 'Feature', properties: { id: u.id, c: ch, s: +mejor.s.toFixed(4), r: +((mejor.ang + Math.atan(mejor.d(uu))) * R).toFixed(1) }, geometry: { type: 'Point', coordinates: [+x.toFixed(4), +y.toFixed(4)] } })
   })
 }
-escribir('rotulos', fc(letras))
+return fc(letras)
+}
+escribir('rotulos', rotular(u => CORTO[u.id] || u.nombre))
+// Un juego de rótulos por idioma, con los nombres de public/data/idioma-XX.json (scripts/idiomas.mjs)
+for (const lg of ['ca', 'en', 'fr', 'de', 'pt', 'it']) {
+  const f = `public/data/idioma-${lg}.json`
+  if (!fs.existsSync(f)) continue
+  const { t, paises } = JSON.parse(fs.readFileSync(f))
+  escribir('rotulos-' + lg, rotular(u => CORTO[u.id] ? t[CORTO[u.id]] || paises[u.id] || CORTO[u.id] : paises[u.id] || t[u.nombre] || u.nombre))
+}

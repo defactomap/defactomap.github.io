@@ -144,7 +144,7 @@ function secesiones(id, solo) {
   const out = []
   const regs = C.regiones.filter(r => r.pais === id && !F.nuevos[r.nombre] && !F.sofocadas[r.nombre] && (!solo || r.nombre === solo))
   // Territorios dependientes con debate sobre su independencia (Groenlandia, Nueva Caledonia…)
-  const terr = Object.values(C.U).filter(u => u.sov === id && u.id !== id && duenoF(u) === id && APOYO[u.nombre] && (!solo || u.nombre === solo || u.id === solo))
+  const terr = Object.values(C.U).filter(u => u.sov === id && u.id !== id && duenoF(u) === id && APOYO[u.es ?? u.nombre] && (!solo || (u.es ?? u.nombre) === solo || u.id === solo))
   for (const r of regs) {
     const { v, real, a } = apoyoSecesion(r.nombre)
     if (r.tipo === 'armado' && !real) {
@@ -162,13 +162,13 @@ function secesiones(id, solo) {
     if (!APOYO[r.nombre] && r.tipo === 'politico') continue
     out.push(secesion(id, r.nombre, v, real, a))
   }
-  for (const u of terr) { const { v, real, a } = apoyoSecesion(u.nombre); out.push(secesion(id, u.nombre, v, real, a, u.id)) }
+  for (const u of terr) { const { v, real, a } = apoyoSecesion(u.es ?? u.nombre); out.push(secesion(id, u.es ?? u.nombre, v, real, a, u.id, u.nombre)) }
   return out
 }
-function secesion(id, n, v, real, a, unidad) {
-  const union = /unión|unificación/i.test(a?.tema || '')
+function secesion(id, n, v, real, a, unidad, rotulo = n) {
+  const union = n === 'Irlanda del Norte'
   return {
-    k: 's|' + (unidad || n), etiqueta: unidad ? 'Territorio' : 'Secesionismo', titulo: n,
+    k: 's|' + (unidad || n), etiqueta: unidad ? 'Territorio' : 'Secesionismo', titulo: rotulo,
     texto: `${real ? `${a.tema && !a.contra ? esc(a.tema) : 'Apoyo a la independencia'}: ${Math.round(v)} %${F.apoyo[n] ? ' (en la partida)' : ''}, según ${esc(a.quien)} (${esc(a.fecha)}).` : `Sin encuestas fiables: se supone un ${Math.round(v)} % a favor.`}`,
     fuente: a?.url ? [a.url, 'Encuesta citada en Wikipedia'] : null,
     op: [
@@ -321,27 +321,27 @@ export function actuar(id, k, o) {
     if (o === 'devolver' || !ok) { pasar(ref, de); tocarEstab(id, o === 'devolver' ? -3 : -6); t = o === 'devolver' ? `${nom(id)} devuelve ${n}${de === ref ? ', que vuelve a ser independiente' : ' a ' + nom(de)}.` : `El referéndum en ${n} rechaza a ${nom(id)}, que se retira.` }
     else { F.renuncia[ref] = true; tocarEstab(id, +3); t = `${n} vota quedarse con ${nom(id)}.` }
   } else if (tipo === 's' || tipo === 'a') {
-    const unidad = C.U[ref] ? ref : null, n = unidad ? nom(ref) : ref
+    const unidad = C.U[ref] ? ref : null, n = unidad ? nom(ref) : ref, ka = unidad ? (C.U[ref].es ?? n) : ref
     if (o === 'referendum') {
       if (ok) {
-        const vecino = /Irlanda del Norte/.test(n) ? 'IRL' : null
+        const vecino = ka === 'Irlanda del Norte' ? 'IRL' : null
         if (unidad) F.dueno[unidad] = unidad
-        else F.nuevos[n] = { de: id, n: F.turno, ...(vecino ? { une: vecino } : {}) }
+        else F.nuevos[ka] = { de: id, n: F.turno, ...(vecino ? { une: vecino } : {}) }
         tocarEstab(id, -8)
         t = vecino ? `Gana el sí: ${n} se une a ${nom(vecino)}.` : `Gana el sí: ${n} se independiza de ${nom(id)}.`
-      } else { F.apoyo[n] = (F.apoyo[n] || 0) - 10; tocarEstab(id, +4); t = `Gana el no en ${n}. El independentismo se desinfla.` }
-    } else if (o === 'autonomia') { F.apoyo[n] = (F.apoyo[n] || 0) - 6; tocarEstab(id, +3); t = `${nom(id)} amplía el autogobierno de ${n}.` }
+      } else { F.apoyo[ka] = (F.apoyo[ka] || 0) - 10; tocarEstab(id, +4); t = `Gana el no en ${n}. El independentismo se desinfla.` }
+    } else if (o === 'autonomia') { F.apoyo[ka] = (F.apoyo[ka] || 0) - 6; tocarEstab(id, +3); t = `${nom(id)} amplía el autogobierno de ${n}.` }
     else if (o === 'dura') {
-      F.apoyo[n] = (F.apoyo[n] || 0) + 9; tocarEstab(id, -4)
+      F.apoyo[ka] = (F.apoyo[ka] || 0) + 9; tocarEstab(id, -4)
       t = `Mano dura en ${n}: detenciones y protestas.`
-      if (apoyoSecesion(n).v > 55 && tirar(0.3)) { if (unidad) F.dueno[unidad] = unidad; else F.nuevos[n] = { de: id, n: F.turno }; t += ` ${n} declara la independencia por su cuenta.` }
+      if (apoyoSecesion(ka).v > 55 && tirar(0.3)) { if (unidad) F.dueno[unidad] = unidad; else F.nuevos[ka] = { de: id, n: F.turno }; t += ` ${n} declara la independencia por su cuenta.` }
     } else if (o === 'sofocar') {
-      if (ok) { F.sofocadas[n] = 'ofensiva'; tocarEstab(id, +5); t = `El ejército de ${nom(id)} retoma ${n}.` }
-      else { tocarEstab(id, -10); if (tirar(0.4)) { F.nuevos[n] = { de: id, n: F.turno }; t = `La ofensiva fracasa y ${n} rompe con ${nom(id)}.` } else t = `La ofensiva en ${n} se estanca.` }
+      if (ok) { F.sofocadas[ka] = 'ofensiva'; tocarEstab(id, +5); t = `El ejército de ${nom(id)} retoma ${n}.` }
+      else { tocarEstab(id, -10); if (tirar(0.4)) { F.nuevos[ka] = { de: id, n: F.turno }; t = `La ofensiva fracasa y ${n} rompe con ${nom(id)}.` } else t = `La ofensiva en ${n} se estanca.` }
     } else if (o === 'paz') {
-      if (ok) { F.sofocadas[n] = 'paz'; tocarEstab(id, +6); t = `Acuerdo de paz en ${n}: deja las armas a cambio de autonomía.` }
+      if (ok) { F.sofocadas[ka] = 'paz'; tocarEstab(id, +6); t = `Acuerdo de paz en ${n}: deja las armas a cambio de autonomía.` }
       else t = `Las negociaciones en ${n} fracasan.`
-    } else if (o === 'independencia') { F.nuevos[n] = { de: id, n: F.turno }; tocarEstab(id, -6); t = `${nom(id)} acepta la independencia de ${n}.` }
+    } else if (o === 'independencia') { F.nuevos[ka] = { de: id, n: F.turno }; tocarEstab(id, -6); t = `${nom(id)} acepta la independencia de ${n}.` }
   } else if (tipo === 'b') {
     const e = o.split(':')[1]
     ;(F.bases[id] ??= []).push(e)

@@ -1,8 +1,10 @@
+import { lengua } from './idioma.js'
+export const ROTULOS = lengua === 'es' ? 'rotulos' : 'rotulos-' + lengua
 export const ruta = n => new URL(`data/${n}.json`, document.baseURI).href
 const vacio = { type: 'FeatureCollection', features: [] }
 const z = (...p) => ['interpolate', ['linear'], ['zoom'], ...p]
 const DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: 'Relieve: Terrain Tiles (AWS)' }
-const nombre = ['coalesce', ['get', 'name:es'], ['get', 'name:latin'], ['get', 'name']]
+const nombre = ['coalesce', ['get', 'name:' + lengua], ['get', 'name:latin'], ['get', 'name']]
 const rango = ['coalesce', ['get', 'rank'], 20]
 
 // Los rótulos crecen con el mapa, como pintados sobre el terreno
@@ -30,7 +32,7 @@ export const estilo = {
     provincias: { type: 'geojson', data: ruta('provincias') },
     regiones: { type: 'geojson', data: vacio },
     pueblos: { type: 'geojson', data: vacio },
-    rotulos: { type: 'geojson', data: ruta('rotulos') }
+    rotulos: { type: 'geojson', data: ruta(ROTULOS) }
   },
   sky: { 'sky-color': '#16242c', 'horizon-color': '#49626a', 'fog-color': '#2c434c', 'atmosphere-blend': z(0, 0.7, 5, 0) },
   layers: [
@@ -65,7 +67,7 @@ export const estilo = {
     osm('ciudades', 'symbol', 'place', { minzoom: 4.2, filter: ['all', ['match', ['get', 'class'], ['city', 'town', 'village', 'suburb'], true, false], ['step', ['zoom'], ['==', ['get', 'capital'], 2], 5.5, ['<=', rango, 6], 7, ['<=', rango, 10], 9, ['<=', rango, 14], 11, true]], layout: { 'icon-image': ['case', ['==', ['get', 'capital'], 2], 'capital', 'ciudad'], 'icon-size': z(4, 0.7, 9, 1), 'text-field': nombre, 'text-font': ['Noto Sans Regular'], 'text-size': z(4, 10.5, 9, 13, 14, 16), 'text-anchor': 'left', 'text-offset': [0.7, 0], 'symbol-sort-key': rango, 'text-optional': true }, paint: { 'text-color': '#fffaf0', 'text-halo-color': 'rgba(12,16,17,0.85)', 'text-halo-width': 1.4 } }),
     { id: 'dependencias', type: 'circle', source: 'dependencias', minzoom: 4.5, maxzoom: 10, paint: { 'circle-color': ['get', 'color'], 'circle-radius': z(4.5, 3, 8, 5), 'circle-stroke-color': '#101314', 'circle-stroke-width': 1.5 } },
     { id: 'dependencias-t', type: 'symbol', source: 'dependencias', minzoom: 5, maxzoom: 13, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': z(5, 10.5, 9, 14), 'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 12 }, paint: { 'text-color': '#fffaf0', 'text-halo-color': '#23292c', 'text-halo-width': 1.6 } },
-    { id: 'regiones-t', type: 'symbol', source: 'regiones', minzoom: 4, layout: { 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': z(4, 10.5, 8, 16), 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': ['match', ['get', 'tipo'], 'armado', '#7d1c10', 'autonomia', '#6b4705', '#23292c'], 'text-halo-width': 1.8 } },
+    { id: 'regiones-t', type: 'symbol', source: 'regiones', minzoom: 4, layout: { 'text-field': ['coalesce', ['get', 'rotulo'], ['get', 'nombre']], 'text-font': ['Noto Sans Bold'], 'text-size': z(4, 10.5, 8, 16), 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': ['match', ['get', 'tipo'], 'armado', '#7d1c10', 'autonomia', '#6b4705', '#23292c'], 'text-halo-width': 1.8 } },
     { id: 'pueblos-t', type: 'symbol', source: 'pueblos', layout: { visibility: 'none', 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': z(2, 10, 6, 15), 'text-max-width': 8 }, paint: { 'text-color': '#fff8e6', 'text-halo-color': '#1a1410', 'text-halo-width': 1.6 } },
   ]
 }

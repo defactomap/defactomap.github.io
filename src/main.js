@@ -5,12 +5,13 @@ import '@fontsource/barlow-condensed/500.css'
 import '@fontsource/barlow-condensed/600.css'
 import './estilo.css'
 import { feature, merge, mesh } from 'topojson-client'
-import { estilo, imagenes, ruta } from './estilo-mapa.js'
+import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
+import { t, cargarIdioma, nombrePais, LENGUAS, lengua, locale } from './idioma.js'
 import { ponerConflictos } from './conflictos.js'
 import { colorear, fichaPueblo } from './pueblos.js'
 import { F, ponerContexto, duenoF, bloqueFiccion, actuar, fichaNueva, reintegrar, leyendaFiccion, colorNuevo, reiniciar } from './ficcion.js'
@@ -33,9 +34,19 @@ mapa.once('idle', () => document.querySelector('.maplibregl-ctrl-attrib')?.class
 mapa.once('style.load', () => { for (const [k, v] of Object.entries(imagenes)) mapa.addImage(k, v, { pixelRatio: 2 }) })
 const listo = new Promise(r => mapa.once('style.load', r))
 
-const [topo, info, regiones, facciones, grupos, partidos] = await Promise.all([json(ruta('unidades')), alDia('paises'), json(ruta('regiones')), alDia('facciones'), alDia('grupos'), alDia('partidos'), listo])
+const [topo, info, regiones, facciones, grupos, partidos] = await Promise.all([json(ruta('unidades')), alDia('paises'), json(ruta('regiones')), alDia('facciones'), alDia('grupos'), alDia('partidos'), listo, cargarIdioma(alDia)])
+// Nombre traducido para el rótulo del mapa (la clave sigue en castellano)
+for (const f of regiones.features) f.properties.rotulo = t(f.properties.nombre)
 const geos = topo.objects.u.geometries, color = colores(topo)
 const U = Object.fromEntries(geos.map(g => [g.id, g.properties]))
+// Traducción de los datos: los nombres en castellano se conservan en .es, porque sirven de clave
+const tr = (o, ks) => { if (o) for (const k of ks) if (typeof o[k] === 'string') o[k] = t(o[k]) }
+for (const u of Object.values(U)) { u.es = u.nombre; u.nombre = nombrePais(u.id, u.nombre) }
+for (const d of Object.values(DISPUTAS)) tr(d, ['nombre', 'texto'])
+for (const a of Object.values(APOYO)) tr(a, Object.keys(a).filter(k => k !== 'url'))
+for (const p of Object.values(info.paises)) for (const x of [p, p.gobierno, p.estado, ...(p.estados || [])]) tr(x, ['capital', 'sistema', 'partido', 'cargo'])
+for (const f of Object.values(facciones)) { tr(f, ['tipo', 'sede', 'fuerza', 'apoyos', 'rival']); f.lideres.forEach(l => tr(l, ['cargo'])) }
+for (const g of Object.values(grupos)) { tr(g, ['situacion']); for (const x of g.grupos) { tr(x, ['nombre', 'meta', 'fuerza', 'apoyos']); x.lideres.forEach(l => tr(l, ['cargo'])) } }
 const oscuro = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.52).toString(16).padStart(2, '0')).join('')
 const unidades = feature(topo, topo.objects.u)
 const porId = Object.fromEntries(unidades.features.map(f => [f.id, f]))
@@ -71,19 +82,21 @@ const novedades = await alDia('novedades').catch(() => ({}))
 ponerBanderas(await alDia('banderas').catch(() => ({})))
 // Parlamentos leídos de Wikipedia; los hechos a mano (reconocimiento.js) tienen prioridad
 for (const [k, v] of Object.entries(await alDia('parlamentos').catch(() => ({})))) PARLAMENTOS[k] ??= v
+for (const p of Object.values(PARLAMENTOS)) { tr(p, ['camara', 'fecha', 'orden']); for (const g of p.g) g[0] = t(g[0]) }
 const semana = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)
 const visto = JSON.parse(localStorage.getItem('visto') || '{}')
 const recientes = id => (novedades[id] || []).filter(c => c.fecha >= semana)
 const pendiente = id => recientes(id).some(c => c.fecha > (visto[id] || ''))
-const rotulos = await json(ruta('rotulos'))
+const rotulos = await json(ruta(ROTULOS))
 // Vistas temáticas (barra superior): cambian los colores del mapa y muestran una leyenda
 const indicadores = await alDia('indicadores').catch(() => ({}))
 ponerConflictos(await alDia('conflictos').catch(() => ({ conflictos: {}, tropas: {} })))
 ponerContexto({ U, ind: indicadores.paises ? indicadores : { paises: {} }, regiones: regiones.features.map(f => f.properties) })
+for (const d of Object.values(indicadores.ind || {})) tr(d, ['n'])
 const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
 // «separatismos» era el nombre anterior de la vista de secesionismos
 let modo = (localStorage.getItem('modo') || 'facto').replace('separatismos', 'secesionismos'), indicador = null, tema = null
-$('vistas').innerHTML = VISTAS.map(([k, ic, t]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t}"><span aria-hidden="true">${ic}</span><b>${t}</b></button>`).join('')
+$('vistas').innerHTML = VISTAS.map(([k, ic, n]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t(n)}"><span aria-hidden="true">${ic}</span><b>${t(n)}</b></button>`).join('')
 function ponerModo(m) {
   modo = m; localStorage.setItem('modo', m)
   tema = hacerVista(m, indicadores, { info, partidos, armados }, indicador)
@@ -129,11 +142,11 @@ mapa.addLayer({ id: 'novedades', type: 'circle', source: 'novedades', paint: { '
 mapa.addLayer({ id: 'novedades-t', type: 'symbol', source: 'novedades', layout: { 'text-field': '!', 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 6, 16], 'text-allow-overlap': true, 'icon-allow-overlap': true }, paint: { 'text-color': '#ffffff', 'text-translate': [0, -18] } })
 marcarNovedades()
 const nNov = Object.keys(novedades).filter(pendiente).length
-const fmt = f => new Date(f + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+const fmt = f => new Date(f + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 const bloqueNovedades = id => {
   const cs = recientes(id)
   if (!cs.length) return ''
-  return `<section class="novedades"><h3>! Novedades</h3>${cs.slice().reverse().map(c => `<p><b>${esc(c.campo)}</b> <small>${fmt(c.fecha)}</small><br>${c.antes != null ? `<s>${esc(c.antes)}</s> → ` : ''}${esc(c.ahora ?? 'Ya no aparece')}</p>`).join('')}</section>`
+  return `<section class="novedades"><h3>! ${t('Novedades')}</h3>${cs.slice().reverse().map(c => `<p><b>${esc(t(c.campo))}</b> <small>${fmt(c.fecha)}</small><br>${c.antes != null ? `<s>${esc(t(c.antes))}</s> → ` : ''}${esc(t(c.ahora ?? 'Ya no aparece'))}</p>`).join('')}</section>`
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const verNovedades = id => {
@@ -142,7 +155,7 @@ const verNovedades = id => {
   if (pendiente(id)) { visto[id] = recientes(id).at(-1).fecha; localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades() }
 }
 
-$('fecha').title = $('fecha').textContent = `Cargos y cifras: ${new Date(info.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}. Frentes: aproximados, sin fecha` + (nNov ? ` · ${nNov} con novedades (!)` : '')
+$('fecha').title = $('fecha').textContent = t('Cargos y cifras: {0}. Frentes: aproximados, sin fecha', new Date(info.fecha + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })) + (nNov ? ' · ' + t('{0} con novedades (!)', nNov) : '')
 
 // elegido: el país desde cuyo punto de vista se pinta el mundo (nulo: de facto). abierto: el país de la ficha abierta
 let elegido = null, abierto = null, actual = null, pintado = false, resultado = null
@@ -207,7 +220,7 @@ function elegir(id, v) {
   if (vista !== elegido || !pintado) { elegido = vista; pintar(vista) }
   mapa.setFilter('elegido', ['==', ['get', 'id'], abierto || elegido || ''])
   pintarRegiones()
-  $('vista-txt').textContent = vista ? `El mundo según ${U[vista].nombre}` : 'Mundo de facto'
+  $('vista-txt').textContent = vista ? t('El mundo según {0}', U[vista].nombre) : t('Mundo de facto')
   $('salir').hidden = !vista
   $('ficha').hidden = !id
   document.body.classList.toggle('con-ficha', !!id)
@@ -266,7 +279,7 @@ if (matchMedia('(hover: hover)').matches) {
     if (!u) return
     const r = region(e)
     const d = DISPUTAS[u.id], w = d && dueno(u, elegido)
-    const ap = modo === 'secesionismos' && (resumenApoyo(r?.nombre) || resumenApoyo(u.nombre))
+    const ap = modo === 'secesionismos' && (resumenApoyo(r?.nombre) || resumenApoyo(u.es ?? u.nombre))
     const fn = modo === 'ficcion' && mapa.queryRenderedFeatures(e.point, { layers: ['ficcion'] })[0]?.properties.nombre
     if (fn) { p.textContent = `${fn} (nuevo Estado en la ficción)`; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
     if (modo === 'ficcion' && F.dueno[u.id]) { p.textContent = F.dueno[u.id] === u.id ? `${u.nombre} (independiente en la ficción)` : `${u.nombre}, ahora de ${U[F.dueno[u.id]].nombre}`; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
@@ -308,12 +321,12 @@ $('modos').onclick = e => {
   if (m === 'globo') { mapa.setProjection({ type: on ? 'globe' : 'mercator' }); if (on && mapa.getZoom() > 3) mapa.easeTo({ zoom: 2.2, pitch: 0, duration: 1200 }) }
 }
 
-const lista = Object.values(U).filter(u => info.paises[u.id] || DISPUTAS[u.id] || u.sov !== u.id).map(u => [llano(DISPUTAS[u.id]?.nombre || u.nombre), u.id, DISPUTAS[u.id]?.nombre || u.nombre]).concat(Object.entries(R).map(([k, r]) => [llano(r.nombre + ' ' + grupos[r.nombre].grupos.map(g => g.nombre).join(' ')), k, r.nombre])).sort((a, b) => a[0].localeCompare(b[0]))
+const lista = Object.values(U).filter(u => info.paises[u.id] || DISPUTAS[u.id] || u.sov !== u.id).map(u => [llano(DISPUTAS[u.id]?.nombre || u.nombre), u.id, DISPUTAS[u.id]?.nombre || u.nombre]).concat(Object.entries(R).map(([k, r]) => [llano(t(r.nombre) + ' ' + r.nombre + ' ' + grupos[r.nombre].grupos.map(g => g.nombre).join(' ')), k, t(r.nombre)])).sort((a, b) => a[0].localeCompare(b[0]))
 $('q').oninput = () => {
   const t = llano($('q').value.trim())
   const r = t ? lista.filter(([n]) => n.includes(t)).sort((a, b) => b[0].startsWith(t) - a[0].startsWith(t)).slice(0, 7) : []
   $('res').hidden = !t
-  $('res').innerHTML = r.map(([, id, n]) => `<li><button data-id="${id}">${n}</button></li>`).join('') || '<li class="nada">Ningún país con ese nombre</li>'
+  $('res').innerHTML = r.map(([, id, n]) => `<li><button data-id="${id}">${n}</button></li>`).join('') || `<li class="nada">${t('Ningún país con ese nombre')}</li>`
 }
 // En móvil el buscador se despliega sobre la barra al pulsar la lupa
 const buscando = on => { $('barra').classList.toggle('buscando', on); $('lupa').setAttribute('aria-expanded', on) }
@@ -326,5 +339,9 @@ $('q').onkeydown = e => {
   if (e.key === 'Enter' && b) { cerrarBusca(); ir(b.dataset.id) }
   if (e.key === 'Escape') cerrarBusca()
 }
+for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t)
+for (const e of document.querySelectorAll('[data-t-attr]')) for (const a of e.dataset.tAttr.split(' ')) e.setAttribute(a, t(e.getAttribute(a)))
+$('lengua').innerHTML = LENGUAS.map(([k, n]) => `<option value="${k}"${k === lengua ? ' selected' : ''}>${k.toUpperCase()} · ${n}</option>`).join('')
+$('lengua').onchange = e => { localStorage.setItem('lengua', e.target.value); location.reload() }
 ponerModo(modo)
 elegir(...deHash())

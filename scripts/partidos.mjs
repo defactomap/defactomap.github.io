@@ -43,6 +43,8 @@ for (let i = 0; i < todas.length; i += 50) {
   for (const p of j.query.pages) if (p.pageprops?.wikibase_item) { qde[p.title] = p.pageprops.wikibase_item; let x = p.title; while (ali[x]) { x = ali[x]; qde[x] = p.pageprops.wikibase_item } }
 }
 const qs = [...new Set(Object.values(qde))], es = {}
+// Para traducirlas después (idiomas.mjs)
+fs.mkdirSync('data-src', { recursive: true }); fs.writeFileSync('data-src/ideologias-q.json', JSON.stringify(qs))
 for (let i = 0; i < qs.length; i += 300) for (const b of await sparql(`SELECT ?x ?xLabel WHERE { VALUES ?x { ${qs.slice(i, i + 300).map(q => 'wd:' + q).join(' ')} } ${ETIQUETAS} }`)) if (!/^Q\d+$/.test(b.xLabel.value)) es[b.x.value.split('/').pop()] = b.xLabel.value[0].toLowerCase() + b.xLabel.value.slice(1)
 let nuevos = 0
 for (const [q, l] of Object.entries(pendientes)) { const v = [...new Set(l.map(t => es[qde[t]]).filter(Boolean))]; if (v.length) { sal[q].ideo = v; sal[q].wp = 1; nuevos++ } }
