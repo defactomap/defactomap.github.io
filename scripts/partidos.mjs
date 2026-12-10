@@ -6,6 +6,8 @@ const paises = JSON.parse(fs.readFileSync('public/data/paises.json')).paises
 const auto = fs.existsSync('public/data/parlamentos.json') ? JSON.parse(fs.readFileSync('public/data/parlamentos.json')) : {}
 const ids = new Set([...Object.values(PARLAMENTOS), ...Object.values(auto)].flatMap(p => p.g.flatMap(g => g[3] || [])))
 for (const p of Object.values(paises)) for (const l of [p.gobierno, p.estado, ...(p.estados || [])]) if (l?.partidoId) ids.add(l.partidoId)
+// Y los de quienes gobiernan las subregiones (scripts/gobiernos.mjs)
+if (fs.existsSync('public/data/gobiernos.json')) for (const l of Object.values(JSON.parse(fs.readFileSync('public/data/gobiernos.json')))) if (l.partidoId) ids.add(l.partidoId)
 const sal = {}
 for (const b of await sparql(`SELECT ?x ?k ?vLabel WHERE { VALUES ?x { ${[...ids].map(i => 'wd:' + i).join(' ')} } { ?x wdt:P1387 ?v BIND("pos" AS ?k) } UNION { ?x wdt:P1142 ?v BIND("ideo" AS ?k) } ${ETIQUETAS} }`)) {
   const v = b.vLabel.value

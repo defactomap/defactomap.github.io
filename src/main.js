@@ -9,7 +9,7 @@ import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
-import { ficha, fichaRegion, ponerBanderas, ponerMovimientos } from './ficha.js'
+import { ficha, fichaRegion, ponerBanderas, ponerMovimientos, ponerGobiernos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
 import { banderaIndep } from './banderas-indep.js'
 import { t, cargarIdioma, nombrePais, LENGUAS, lengua, locale } from './idioma.js'
@@ -83,6 +83,10 @@ const novedades = await alDia('novedades').catch(() => ({}))
 const banderasJson = await alDia('banderas').catch(() => ({}))
 ponerBanderas(banderasJson)
 ponerMovimientos(await alDia('movimientos').catch(() => ({})))
+const gobiernos = await alDia('gobiernos').catch(() => ({}))
+ponerGobiernos(gobiernos, partidos)
+// Las subregiones con gobierno propio también tienen ficha (en la vista de política)
+for (const r of regiones.features.map(f => f.properties)) if (gobiernos[r.nombre]) R[claveR(r.nombre)] ??= r
 // Parlamentos leídos de Wikipedia; los hechos a mano (reconocimiento.js) tienen prioridad
 for (const [k, v] of Object.entries(await alDia('parlamentos').catch(() => ({})))) PARLAMENTOS[k] ??= v
 for (const p of Object.values(PARLAMENTOS)) { tr(p, ['camara', 'fecha', 'orden']); for (const g of p.g) g[0] = t(g[0]) }
@@ -305,7 +309,7 @@ function elegir(id, v) {
     return
   }
   if (reg) {
-    $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre], U, modo)
+    $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre] || { grupos: [] }, U, modo)
     if (modo === 'ficcion') $('ficha').querySelector('.cab')?.insertAdjacentHTML('afterend', bloqueFiccion(reg.pais, resultado, reg.nombre))
     verNovedades(id)
     $('ficha').scrollTop = arriba
@@ -331,7 +335,7 @@ const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1))
 addEventListener('hashchange', () => elegir(...deHash()))
 
 // En la vista de secesionismos las regiones se pintan en la capa «apoyo» y la de «regiones» está oculta
-const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: [modo === 'secesionismos' ? 'apoyo' : 'regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
+const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: [modo === 'secesionismos' ? 'apoyo' : 'regiones'] })[0]?.properties; return r && (grupos[r.nombre] || (modo === 'politica' && gobiernos[r.nombre])) ? r : null }
 const bajo = e => {
   const d = mapa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['dependencias'] })[0]
   return d ? U[d.properties.id] : mapa.queryRenderedFeatures(e.point, { layers: ['unidades'] })[0]?.properties

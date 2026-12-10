@@ -81,7 +81,8 @@ const ids = Object.keys(partidos)
 const ideo = []
 for (let i = 0; i < ids.length; i += 100) for (const P of ['P1387', 'P1142']) for (const x of await sparql(`SELECT ?x ?v WHERE { VALUES ?x { ${ids.slice(i, i + 100).map(q => 'wd:' + q).join(' ')} } ?x wdt:${P} ?v }`)) ideo.push(x.v.value.split('/').pop())
 const qs = [...new Set([...conQ.map(u => u.qid), ...await valores('P36'), ...await valores('P122'), ...ideo, ...leer('data-src/ideologias-q.json', []), ...leer('data-src/movimientos-q.json', []),
-  ...Object.values(paises).flatMap(p => [p.gobierno, p.estado, ...(p.estados || [])].map(l => l?.partidoId).filter(Boolean))])]
+  ...Object.values(paises).flatMap(p => [p.gobierno, p.estado, ...(p.estados || [])].map(l => l?.partidoId).filter(Boolean)),
+  ...Object.values(leer('public/data/gobiernos.json', {})).map(l => l.partidoId).filter(Boolean)])]
 const E = await etiquetas(qs)
 if (Object.keys(E).length < qs.length * 0.8) throw new Error('Wikidata respondió a medias: no se guarda')
 

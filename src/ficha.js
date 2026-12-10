@@ -1,13 +1,16 @@
 import { bloqueApoyo, resumenApoyo } from './apoyo.js'
 import { bloqueConflictos } from './conflictos.js'
 import { banderaIndep } from './banderas-indep.js'
-import { ejePais, colorEje, nombreEje } from './vistas.js'
+import { ejePais, colorEje, nombreEje, posPartido } from './vistas.js'
 import { DISPUTAS, RECLAMADOS, reconoce, PARLAMENTOS } from './reconocimiento.js'
 import { t, locale } from './idioma.js'
 
 // Movimientos secesionistas (scripts/movimientos.mjs): motivos, partidos y organizaciones, ideología y líderes
 let MOV = {}
 export const ponerMovimientos = m => { MOV = m }
+// Quién gobierna cada subregión y de qué partido (scripts/gobiernos.mjs), para situarla en el eje en la vista de política
+let GOB = {}, PART = {}
+export const ponerGobiernos = (g, partidos) => { GOB = g; PART = partidos }
 const bloqueMov = n => { const m = MOV[n]; if (!m) return ''
   const ent = e => `<div class="ent"><b>${esc(t(e.nombre))}</b><small>${esc([t(e.tipo), t(e.postura)].join(' · '))}</small>${e.ideologia.length ? `<p>${esc(t('Ideología: {0}', e.ideologia.map(i => t(i)).join(', ')))}</p>` : ''}${e.lideres.length ? `<div class="lideres">${e.lideres.map(l => persona(l, esc(t(l.cargo)))).join('')}</div>` : ''}</div>`
   return `<section class="mov"><h3>${t('Por qué quieren separarse')}</h3><ul class="motivos">${m.motivos.map(s => `<li>${esc(t(s))}</li>`).join('')}</ul></section>${m.entidades.length ? `<section class="mov"><h3>${t('Partidos y organizaciones')}</h3>${m.entidades.map(ent).join('')}</section>` : ''}`
@@ -80,11 +83,22 @@ export function fichaRegion(r, d, U, modo) {
   const dato = (k, v) => v ? `<div><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>` : ''
   const grupo = g => `<section><h3>${esc(g.nombre)}</h3>${g.meta || g.apoyos || g.fuerza ? `<dl class="uno">${dato('Objetivo', g.meta)}${dato('Fuerza propia', g.fuerza)}${dato('Apoyo exterior', g.apoyos)}</dl>` : ''}${g.lideres.length ? `<div class="lideres">${g.lideres.map(l => persona(l, l.cargo)).join('')}</div>` : `<p class="sub">${t('Sin un liderazgo confirmado.')}</p>`}</section>`
   return `${cerrar()}<div class="cab">${cabB('region:' + r.nombre, modo === 'secesionismos' && banderaIndep(r.nombre))}<div><h2>${esc(t(r.nombre))}</h2><p><i class="t ${r.tipo}"></i>${esc(tipo(r.tipo, pais))}</p></div></div>
-  ${d.situacion ? `<p class="situacion">${esc(d.situacion)}</p>` : ''}${bloqueApoyo(r.nombre)}${bloqueMov(r.nombre)}${d.grupos.map(grupo).join('')}
+  ${d.situacion ? `<p class="situacion">${esc(d.situacion)}</p>` : ''}${modo === 'politica' ? bloqueEjeRegion(r.nombre) : ''}${bloqueApoyo(r.nombre)}${bloqueMov(r.nombre)}${d.grupos.map(grupo).join('')}
   <section><button class="fila" data-ir="${r.pais}" data-v><span>${esc(t('Ver el mundo según {0}', pais))}</span></button></section>
   <p class="aviso">${t(!d.grupos.length ? 'La zona marcada es la región entera.' : 'La zona marcada es la región donde actúan, no el territorio exacto que controlan. Fotos: Wikidata. Cargos y apoyos exteriores: borrador pendiente de verificar.')}</p>`
 }
 
+// Eje izquierda-derecha con su marca y el nombre de la posición
+const ejeHtml = v => `<div class="eje"><i style="left:${(v / 6 * 100).toFixed(1)}%;background:${colorEje(v)}"></i></div><p class="extremos"><span>${t('Extrema izquierda')}</span><span>${t('Centro')}</span><span>${t('Extrema derecha')}</span></p>
+  <p><b>${esc(t(nombreEje(v))[0].toUpperCase() + t(nombreEje(v)).slice(1))}</b> (${t('{0} sobre 6', v.toFixed(1).replace('.', ','))})</p>`
+// Orientación de una subregión: la del partido de quien la gobierna
+function bloqueEjeRegion(nombre) {
+  const g = GOB[nombre]
+  if (!g) return ''
+  const v = posPartido(g.partidoId, PART)
+  return `<section><h3>${t('Orientación política')}</h3><div class="lideres">${persona(g, t('Jefatura de Gobierno'))}</div>
+  ${v == null ? `<p class="sub">${t(g.partido ? 'Sin datos suficientes: no se conoce la posición de su partido.' : 'Gobierna sin partido: no se puede situar en el eje.')}</p>` : `${ejeHtml(v)}<p class="sub">${t('Posición del partido de quien gobierna la región, según Wikidata o, si falta, Wikipedia.')}</p>`}</section>`
+}
 // Orientación política del país en la vista de política: posición en el eje y de dónde sale
 function bloqueEje(id, info, partidos) {
   const e = ejePais(id, { info, partidos })

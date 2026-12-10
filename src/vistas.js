@@ -27,7 +27,7 @@ POS_C['libertarismo de derecha'] = POS_C.derecha
 // Eje izquierda-derecha: 0 extrema izquierda … 6 extrema derecha
 const EJE = { 'extrema izquierda': 0, 'izquierda radical': 0.5, 'izquierda': 1, 'centroizquierda': 2, 'centrismo': 3, 'partido atrapalotodo': 3, 'moderado': 3, 'sincretismo político': 3, 'centroderecha': 4, 'derecha': 5, 'libertarismo de derecha': 5, 'derecha alternativa': 5.5, 'extrema derecha': 6, 'extrema dreta': 6 }
 const media = l => l.reduce((a, b) => a + b, 0) / l.length
-const posPartido = (q, partidos) => { const l = (partidos[q]?.pos || []).map(p => EJE[p]).filter(v => v != null); return l.length ? media(l) : null }
+export const posPartido = (q, partidos) => { const l = (partidos[q]?.pos || []).map(p => EJE[p]).filter(v => v != null); return l.length ? media(l) : null }
 // Posición del país: media del parlamento ponderada por escaños (si se conoce al menos el 60 %), si no, la del partido que gobierna
 export function ejePais(id, { info, partidos }) {
   const g = PARLAMENTOS[id]?.g
