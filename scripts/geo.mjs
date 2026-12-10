@@ -23,11 +23,18 @@ for (const f of paises) {
 }
 const provs = (pais, fn) => prov.filter(f => f.properties.adm0_a3 === pais && fn(f.properties)).map(f => multi(f.geometry))
 const disp = c => disputas.filter(f => f.properties.BRK_A3 === c).map(f => multi(f.geometry))
-// Trazado aproximado a mano: hay que sustituirlo por una fuente con fecha.
-const FRENTE_UCR = [[[[38, 50.3], [37.95, 49.95], [37.85, 49.6], [37.8, 49.2], [37.9, 48.95], [37.8, 48.6], [37.55, 48.35], [37.1, 48.27], [36.75, 47.97], [36.3, 47.75], [36.1, 47.6], [35.6, 47.45], [35.2, 47.5], [34.6, 47.52], [34, 47.2], [33.4, 46.77], [32.7, 46.6], [32.2, 46.5], [31.5, 46.4], [31.5, 45.9], [33, 45.4], [36, 45.8], [38.2, 46.8], [41, 47], [41, 50.3], [38, 50.3]]]]
+// Frente de Ucrania: trazado a mano con las localidades clave, situación aproximada a principios de 2026
+// (rusas: Vovchansk, Siversk, Chasiv Yar, Toretsk, Pokrovsk, Myrnohrad, Velyka Novosilka, Huliaipole, Enerhodar, Oleshky;
+// ucranianas: Kupiansk, Lyman, Kostiantynivka, Kramatorsk, Dobropillia, Orikhiv, Zaporiyia, Jersón). Fuera de Ucrania no recorta nada.
+// Si cambia, actualizar también FRENTES_FECHA en src/reconocimiento.js
+const FRENTE_UCR = [[[[36.95, 50.45], [36.9, 50.27], [37.35, 50.12], [37.62, 49.88], [37.72, 49.7], [37.8, 49.45], [37.95, 49.18], [37.95, 48.9], [37.98, 48.75], [37.8, 48.62], [37.75, 48.5], [37.6, 48.42], [37.3, 48.45], [37.05, 48.38], [36.95, 48.22], [36.8, 48.05], [36.55, 47.9], [36.45, 47.78], [36.1, 47.68], [35.95, 47.6], [35.8, 47.5], [35.5, 47.58], [35.25, 47.52], [35.05, 47.58], [34.55, 47.53], [34.1, 47.35], [33.95, 47.22], [33.55, 46.92], [33.4, 46.8], [33.1, 46.72], [32.8, 46.64], [32.62, 46.61], [32.45, 46.56], [32.2, 46.55], [31.45, 46.57], [31.4, 45], [39.5, 45], [41, 47], [41, 50.6], [37.2, 50.6], [36.95, 50.45]]]]
+// Rakáin: el Ejército de Arakán controla 14 de sus 17 municipios; la junta conserva Sittwe, Kyaukphyu y la isla de Manaung (recuadros aproximados)
+const caja = (x0, y0, x1, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]
+const JUNTA_RAKAIN = [caja(92.78, 20.04, 93.06, 20.32), caja(93.35, 19.25, 93.8, 19.66), caja(93.48, 18.7, 93.85, 19.06)]
 const PIEZAS = [
   ['MAR', 'X_SOC', 'Sáhara Occidental (zona marroquí)', disp('B19')],
-  ['UKR', 'X_UCR', 'Ucrania ocupada', [FRENTE_UCR]],
+  // Sin Crimea, que va aparte: así los dos territorios no se pisan
+  ['UKR', 'X_UCR', 'Ucrania ocupada', [pc.difference(FRENTE_UCR, ...disp('B89'))]],
   ['RUS', 'X_CRI', 'Crimea', disp('B89')],
   ['GEO', 'X_ABJ', 'Abjasia', disp('B35')],
   ['GEO', 'X_OSE', 'Osetia del Sur', disp('B37')],
@@ -35,6 +42,7 @@ const PIEZAS = [
   ['ISR', 'X_GOL', 'Altos del Golán', disp('B16')],
   ['SDN', 'X_FAR', 'Sudán (FAR)', provs('SDN', p => p.region === 'Darfur')],
   ['YEM', 'X_HUT', 'Yemen (hutíes)', provs('YEM', p => /^(Sa`dah|Hajjah|Al Hudaydah|Sana'a|Raymah|Amran|Ibb|Al Mahwit|Dhamar|Amanat|Al Bayda)/.test(p.name))],
+  ['MMR', 'X_AA', 'Rakáin (Ejército de Arakán)', [pc.difference(...provs('MMR', p => p.name === 'Rakhine'), ...JUNTA_RAKAIN)]],
   ['LBY', 'X_LNA', 'Libia (este)', provs('LBY', p => /^(Al Kufrah|Murzuq|Al Butnan|Ajdabiya|Ash Shati|Surt|Al Qubbah|Al Jabal|Al Marj|Benghazi|Al Jufrah|Sabha|Wadi)/.test(p.name))]
 ]
 for (const [de, id, nombre, gs] of PIEZAS) {
@@ -197,7 +205,6 @@ const PUEBLOS = [
   ['Quechuas', 'indigena', [N('PER', 'Cusco', 'Apurímac', 'Ayacucho', 'Huancavelica', 'Áncash'), N('BOL', 'Cochabamba', 'Potosí', 'Chuquisaca'), N('ECU', 'Chimborazo', 'Cotopaxi', 'Imbabura', 'Bolivar', 'Tungurahua', 'Cañar')]],
   ['Aimaras', 'indigena', [N('BOL', 'La Paz', 'Oruro'), N('PER', 'Puno')]],
   ['Mapuches', 'indigena', [N('CHL', 'La Araucanía', 'Los Ríos'), N('ARG', 'Neuquén')]],
-  ['Guaraníes', 'indigena', [TODO('PRY')]],
   ['Wayuu', 'indigena', [N('COL', 'La Guajira')]],
   ['Miskitos', 'indigena', [N('NIC', 'Atlántico Norte'), N('HND', 'Gracias a Dios')]],
   ['Gunas, emberá y ngöbe', 'indigena', [N('PAN', 'Kuna Yala', 'Emberá', 'Ngöbe Buglé')]],
@@ -245,6 +252,10 @@ const PUEBLOS = [
   ['Ashanti', 'regional', [N('GHA', 'Ashanti')]],
   ['Ndebele', 'regional', [N('ZWE', 'Matabeleland North', 'Matabeleland South', 'Bulawayo')]],
   ['Xhosas', 'regional', [N('ZAF', 'Eastern Cape')]],
+  ['Quebequeses', 'sinestado', [N('CAN', 'Québec')]],
+  ['Puertorriqueños', 'sinestado', [TODO('PRI')]],
+  ['Cambas', 'regional', [N('BOL', 'Santa Cruz', 'El Beni', 'Pando')]],
+  ['Gaúchos', 'regional', [N('BRA', 'Rio Grande do Sul')]],
   // Naciones de Estado que se extienden por países vecinos (van al final: usan 'resto')
   ['Rusos', 'estado', [['RUS', 'resto'], N('EST', 'Ida-Viru'), N('LVA', 'Daugavpils')]],
   ['Húngaros', 'estado', [['HUN', 'resto'], N('ROU', 'Harghita', 'Covasna')]],
@@ -306,7 +317,7 @@ const R = 180 / Math.PI
 const px = ([x, y]) => [(x + 180) / 360 * 512, (1 - Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, y)) / R / 2)) / Math.PI) / 2 * 512]
 const ll = ([x, y]) => [x / 512 * 360 - 180, (2 * Math.atan(Math.exp(Math.PI * (1 - 2 * y / 512))) - Math.PI / 2) * R]
 const area = a => { let s = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) s += (a[j][0] * a[i][1] - a[i][0] * a[j][1]); return Math.abs(s / 2) }
-const CORTO = { X_SOC: 0, MMR: 'Myanmar', USA: 'Estados Unidos', GBR: 'Reino Unido', RUS: 'Rusia', CHN: 'China', COD: 'R. D. Congo', COG: 'Congo', CAF: 'Centroáfrica', ARE: 'Emiratos Árabes', BIH: 'Bosnia', PRK: 'Corea del Norte', KOR: 'Corea del Sur', ZAF: 'Sudáfrica', CZE: 'Chequia', SAH: 'Sáhara Occidental', CYN: 'Chipre del Norte', PSX: 'Palestina', TWN: 'Taiwán', SAU: 'Arabia Saudí', X_UCR: 0, X_CRI: 0, X_GOL: 0 }
+const CORTO = { X_SOC: 0, MMR: 'Myanmar', USA: 'Estados Unidos', GBR: 'Reino Unido', RUS: 'Rusia', CHN: 'China', COD: 'R. D. Congo', COG: 'Congo', CAF: 'Centroáfrica', ARE: 'Emiratos Árabes', BIH: 'Bosnia', PRK: 'Corea del Norte', KOR: 'Corea del Sur', ZAF: 'Sudáfrica', CZE: 'Chequia', SAH: 'Sáhara Occidental', CYN: 'Chipre del Norte', PSX: 'Palestina', TWN: 'Taiwán', SAU: 'Arabia Saudí', X_UCR: 0, X_CRI: 0, X_GOL: 0, X_AA: 'Rakáin' }
 function rotular(nombre, lista = unidades.values()) {
 const letras = []
 for (const u of lista) {

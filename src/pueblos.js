@@ -69,7 +69,7 @@ export const INFO = {
   'Quechuas': ['quechua', 'El pueblo indígena más numeroso de América, en los Andes de Perú, Bolivia y Ecuador.'],
   'Aimaras': ['aimara', 'Altiplano en torno al lago Titicaca, entre Bolivia y Perú.'],
   'Mapuches': ['mapudungun', 'Araucanía, en Chile, y Neuquén, en Argentina; mantienen un conflicto por la tierra.'],
-  'Guaraníes': ['guaraní y castellano', 'En Paraguay el guaraní es oficial y lo habla la mayoría de la población; hay pueblos guaraníes también en Bolivia, Brasil y Argentina.'],
+  'Paraguayos': ['castellano y guaraní', 'El guaraní es lengua oficial y lo habla la mayoría de la población, pero la nación es paraguaya y mestiza. Los pueblos indígenas, guaraníes y otros, son una minoría pequeña.'],
   'Wayuu': ['wayuunaiki', 'Península de La Guajira, entre Colombia y Venezuela.'],
   'Miskitos': ['miskito', 'La Mosquitia, en la costa caribeña de Nicaragua y Honduras.'],
   'Gunas, emberá y ngöbe': ['guna, emberá, ngäbere', 'Comarcas indígenas autónomas de Panamá.'],
@@ -148,7 +148,11 @@ export const INFO = {
   'Casamanceses': ['diola, francés y otras', 'Casamance, al sur de Senegal. Su conflicto separatista, desde 1982, está casi apagado.'],
   'Ashanti': ['twi', 'Región Ashanti, en Ghana. Su reino tradicional sigue teniendo mucho peso social.'],
   'Ndebele': ['ndebele', 'Matabelelandia, en Zimbabue, marcada por las matanzas de Gukurahundi en los años ochenta.'],
-  'Xhosas': ['xhosa', 'Cabo Oriental, en Sudáfrica. Es el segundo pueblo del país, después de los zulúes.']
+  'Xhosas': ['xhosa', 'Cabo Oriental, en Sudáfrica. Es el segundo pueblo del país, después de los zulúes.'],
+  'Quebequeses': ['francés', 'Québec, de mayoría francófona. Votó dos veces contra la independencia, en 1980 y en 1995 (esta vez el no ganó con solo un 50,6 %). El Parlamento de Canadá lo reconoce como nación.'],
+  'Puertorriqueños': ['español e inglés', 'Territorio de Estados Unidos sin plena soberanía. Sus habitantes son ciudadanos estadounidenses pero no votan en las presidenciales.'],
+  'Cambas': ['castellano', 'Tierras bajas del oriente de Bolivia, con identidad regional propia y un fuerte movimiento autonomista.'],
+  'Gaúchos': ['portugués', 'Rio Grande do Sul, en Brasil. Fue república independiente entre 1836 y 1845 y conserva una identidad regional fuerte.']
 }
 
 export function fichaPueblo(p, U, cerrar, esc) {
