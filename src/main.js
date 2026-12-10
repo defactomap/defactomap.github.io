@@ -199,7 +199,8 @@ const ir = (id, v = elegido) => { const h = (id || '') + (v ? '~' + v : ''); if 
 const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] ? h : null, v] }
 addEventListener('hashchange', () => elegir(...deHash()))
 
-const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: ['regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
+// En la vista de separatismos las regiones se pintan en la capa «apoyo» (la de contornos está oculta)
+const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: [modo === 'separatismos' ? 'apoyo' : 'regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
 const bajo = e => {
   const d = mapa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['dependencias'] })[0]
   return d ? U[d.properties.id] : mapa.queryRenderedFeatures(e.point, { layers: ['unidades'] })[0]?.properties

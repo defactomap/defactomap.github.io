@@ -5,7 +5,7 @@ import { t, locale } from './idioma.js'
 export const VISTAS = [
   ['facto', '◩', 'De facto'],
   ['conflictos', '⚔', 'Conflictos'],
-  ['separatismos', '✊', 'Separatismos'],
+  ['separatismos', '✊', 'Secesionismo'],
   ['politica', '⚖', 'Política'],
   ['demografia', '👥', 'Demografía'],
   ['militar', '🛡', 'Militar'],
