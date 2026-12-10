@@ -163,3 +163,24 @@ figcaption em{font-style:normal;font-size:16px}
 .extremos{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
 .eje{position:relative;height:10px;margin:10px 4px 2px;background:linear-gradient(90deg,#7d1420,#c8372d,#e9846a,#e3bd5b,#7ea6d8,#3d6db6,#1d3474);border:1px solid #0006}
 .eje i{position:absolute;top:50%;width:18px;height:18px;border:2px solid var(--tx);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 1px 4px #000a}
+/* Política ficción */
+.ficcion h3 small{font-size:14px;color:var(--mu);font-weight:500;margin-left:6px}
+.estab{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mu);margin:4px 0 8px}
+.estab i{flex:1;height:7px;background:#151a1b;border:1px solid var(--ln)}
+.estab i b{display:block;height:100%}
+.estab em{font-style:normal;color:var(--tx);min-width:24px;text-align:right}
+.resultado{margin:8px 0;padding:9px 11px;border-left:4px solid;font-size:16px;line-height:1.3;background:#1b2122}
+.resultado.bien{border-color:#6fae6a}.resultado.mal{border-color:var(--rojo)}
+.cuestion{padding:10px 0;border-top:1px solid var(--ln)}
+.cuestion small{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--oro)}
+.cuestion h4{font-size:18px;font-weight:600;line-height:1.2;margin:1px 0 3px}
+.cuestion p{font-size:15px;line-height:1.3;color:var(--mu)}
+.cuestion .fte{font-size:13px;margin-top:2px}
+.cuestion .fte a{color:var(--mu)}
+.opciones{display:grid;gap:5px;margin-top:8px}
+.opciones button{text-align:left;padding:7px 10px;border:1px solid var(--ln);background:var(--ac2);line-height:1.2}
+.opciones button:hover:not(:disabled){border-color:var(--oro)}
+.opciones button:disabled{opacity:.45;cursor:default}
+.opciones b{display:block;font-weight:600;font-size:16px}
+.opciones span{font-size:13px;color:var(--mu)}
+.reiniciar{margin-top:8px;padding:6px 10px;border:1px solid var(--ln);color:var(--oro)}

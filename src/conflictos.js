@@ -63,3 +63,7 @@ export function bloqueConflictos(id, U) {
   const propias = fuera.length ? `<section><h3>Tropas de ${esc(nombre)} en el extranjero</h3><p>${esc(lista([...new Set(fuera)], U, 20))}</p></section>` : ''
   return conflictos + tropas + propias + `<p class="aviso">Conflictos y bandos: <a href="${D.fuentes?.conflictos}" target="_blank" rel="noopener">Wikipedia</a> y el recuadro de cada guerra. Bases: <a href="${D.fuentes?.tropas}" target="_blank" rel="noopener">Wikipedia</a>; puede no estar al día. Datos del ${D.fecha?.split('-').reverse().join('/') || ''}.</p>`
 }
+
+// Para la vista de ficción
+export const conflictosDe = id => porPais[id] || []
+export const tropasEn = id => D.tropas[id] || []
