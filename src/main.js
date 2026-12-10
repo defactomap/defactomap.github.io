@@ -12,6 +12,7 @@ import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
 import { ponerConflictos } from './conflictos.js'
+import { colorear, fichaPueblo } from './pueblos.js'
 
 maplibregl.setWorkerUrl(workerUrl)
 const $ = i => document.getElementById(i)
@@ -55,6 +56,13 @@ for (const { properties: r } of regiones.features) if (APOYO[r.nombre]) grupos[r
 // Regiones con ficha propia, por su clave en la dirección (R_kivu-m23)
 const claveR = n => 'R_' + llano(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const R = Object.fromEntries(regiones.features.map(f => f.properties).filter(r => grupos[r.nombre]).map(r => [claveR(r.nombre), r]))
+// Pueblos y naciones culturales (vista «Pueblos»): se abren como P_nombre
+const pueblos = await json(ruta('pueblos')).catch(() => ({ type: 'FeatureCollection', features: [] }))
+colorear(pueblos.features)
+const claveP = n => 'P_' + llano(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const P = Object.fromEntries(pueblos.features.map(f => [claveP(f.properties.nombre), f.properties]))
+mapa.getSource('pueblos').setData(pueblos)
+const pueblo = e => modo === 'pueblos' ? mapa.queryRenderedFeatures(e.point, { layers: ['pueblos'] })[0]?.properties : null
 
 // Novedades: datos que han cambiado en la última semana y que aún no se han mirado
 const novedades = await alDia('novedades').catch(() => ({}))
@@ -82,7 +90,9 @@ function ponerModo(m) {
   if (v) $('vistas-btn').innerHTML = `<span aria-hidden="true">${v[1]}</span><b>${v[2]}</b><i aria-hidden="true">▾</i>`
   $('leyenda').hidden = !tema && m !== 'ficcion'
   $('leyenda').innerHTML = m === 'ficcion' ? '<b>Política ficción</b><p class="sub">En diseño: aquí podrás crear escenarios y «qué pasaría si» sin tocar el mapa real.</p>' : tema?.leyenda || ''
-  mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' ? 'none' : 'visible')
+  mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' || m === 'pueblos' ? 'none' : 'visible')
+  for (const c of ['pueblos', 'pueblos-l', 'pueblos-t']) mapa.setLayoutProperty(c, 'visibility', m === 'pueblos' ? 'visible' : 'none')
+  mapa.setLayoutProperty('rotulos', 'visibility', m === 'pueblos' ? 'none' : 'visible')
   if (pintado) { pintar(elegido); pintarRegiones() }
   // La ficha abierta cambia con la vista (en conflictos muestra guerras, bandos y tropas)
   if (pintado && actual) elegir(actual, elegido)
@@ -170,7 +180,7 @@ function volar(c, maxZoom) {
 
 // Abrir un país no cambia el mapa; su punto de vista se activa con el interruptor de la ficha (v)
 function elegir(id, v) {
-  const reg = R[id], nuevo = id !== actual
+  const reg = R[id], pue = P[id], nuevo = id !== actual
   actual = id
   abierto = reg ? reg.pais : id && info.paises[id] ? id : null
   const vista = v && info.paises[v] ? v : null
@@ -183,6 +193,11 @@ function elegir(id, v) {
   document.body.classList.toggle('con-ficha', !!id)
   if (!id) return
   const arriba = nuevo ? 0 : $('ficha').scrollTop
+  if (pue) {
+    $('ficha').innerHTML = fichaPueblo(pue, U, '<button class="x" data-cerrar aria-label="Cerrar ficha">✕</button>', t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]))
+    if (nuevo) volar(typeof pue.caja === 'string' ? JSON.parse(pue.caja) : pue.caja, 7)
+    return
+  }
   if (reg) {
     $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre], U)
     verNovedades(id)
@@ -197,7 +212,7 @@ function elegir(id, v) {
 }
 // La selección vive en la dirección (#ESP, o #ESP~ESP con su punto de vista): así funciona el botón Atrás, también en Android
 const ir = (id, v = elegido) => { const h = (id || '') + (v ? '~' + v : ''); if (location.hash.slice(1) !== h) location.hash = h; else elegir(id, v) }
-const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] ? h : null, v] }
+const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] || P[h] ? h : null, v] }
 addEventListener('hashchange', () => elegir(...deHash()))
 
 // En la vista de secesionismos las regiones se pintan en la capa «apoyo» y la de «regiones» está oculta
@@ -206,9 +221,11 @@ const bajo = e => {
   const d = mapa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['dependencias'] })[0]
   return d ? U[d.properties.id] : mapa.queryRenderedFeatures(e.point, { layers: ['unidades'] })[0]?.properties
 }
-mapa.on('click', e => { const nv = mapa.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['novedades'] })[0]; if (nv) return ir(nv.properties.id); const r = region(e); if (r) return ir(claveR(r.nombre)); const u = bajo(e); if (u) ir(u.id) })
+mapa.on('click', e => { const pb = pueblo(e); if (pb) return ir(claveP(pb.nombre)); const nv = mapa.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['novedades'] })[0]; if (nv) return ir(nv.properties.id); const r = region(e); if (r) return ir(claveR(r.nombre)); const u = bajo(e); if (u) ir(u.id) })
 if (matchMedia('(hover: hover)').matches) {
   mapa.on('mousemove', e => {
+    const pb = pueblo(e)
+    if (pb) { const p = $('pista'); p.hidden = false; mapa.getCanvas().style.cursor = 'pointer'; p.textContent = pb.nombre; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
     const u = bajo(e), p = $('pista')
     mapa.getCanvas().style.cursor = u ? 'pointer' : ''
     p.hidden = !u

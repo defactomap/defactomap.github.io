@@ -119,6 +119,82 @@ for (const [pais, nombre, tipo, fn] of REG) {
 }
 escribir('regiones', fc(regs))
 
+// Pueblos y naciones culturales: uniones aproximadas de provincias donde el pueblo es mayoritario o tiene su territorio histórico.
+// tipo: sinestado (nación sin Estado propio) | indigena | estado (nación mayoritaria de un Estado)
+const N = (pais, ...n) => [pais, p => n.includes(p.name)], RG = (pais, ...n) => [pais, p => n.includes(p.region)], TODO = pais => [pais, () => true]
+const ULTRAMAR = ['Guyane française', 'Martinique', 'Guadeloupe', 'La Réunion', 'Mayotte']
+const PUEBLOS = [
+  ['Catalanes', 'sinestado', [RG('ESP', 'Cataluña', 'Valenciana', 'Islas Baleares'), N('FRA', 'Pyrénées-Orientales'), TODO('AND')]],
+  ['Vascos', 'sinestado', [RG('ESP', 'País Vasco', 'Foral de Navarra'), N('FRA', 'Pyrénées-Atlantiques')]],
+  ['Gallegos', 'sinestado', [RG('ESP', 'Galicia')]],
+  ['Asturleoneses', 'sinestado', [N('ESP', 'Asturias', 'León', 'Zamora')]],
+  ['Aragoneses', 'sinestado', [RG('ESP', 'Aragón')]],
+  ['Andaluces', 'sinestado', [RG('ESP', 'Andalucía')]],
+  ['Canarios', 'sinestado', [RG('ESP', 'Canary Is.')]],
+  ['Portugueses', 'estado', [TODO('PRT')]],
+  ['Castellanos', 'estado', [['ESP', 'resto']]],
+  ['Occitanos', 'sinestado', [RG('FRA', 'Occitanie', "Provence-Alpes-Côte-d'Azur"), N('FRA', 'Gironde', 'Dordogne', 'Lot-et-Garonne', 'Landes', 'Corrèze', 'Haute-Vienne', 'Creuse', 'Cantal', 'Haute-Loire', 'Puy-de-Dôme', 'Drôme', 'Ardèche'), N('ITA', 'Cuneo')]],
+  ['Bretones', 'sinestado', [RG('FRA', 'Bretagne')]],
+  ['Corsos', 'sinestado', [RG('FRA', 'Corse')]],
+  ['Alsacianos', 'sinestado', [N('FRA', 'Bas-Rhin', 'Haute-Rhin', 'Haut-Rhin')]],
+  ['Franceses', 'estado', [['FRA', 'resto']]],
+  ['Sardos', 'sinestado', [RG('ITA', 'Sardegna')]],
+  ['Tiroleses del Sur', 'sinestado', [N('ITA', 'Bozen')]],
+  ['Friulanos', 'sinestado', [N('ITA', 'Udine', 'Pordenone', 'Gorizia')]],
+  ['Sami', 'indigena', [N('NOR', 'Finnmark', 'Troms', 'Nordland'), N('SWE', 'Norrbotten', 'Västerbotten'), N('FIN', 'Lapland'), N('RUS', 'Murmansk')]],
+  ['Escoceses', 'sinestado', [['GBR', p => p.geonunit === 'Scotland']]],
+  ['Galeses', 'sinestado', [['GBR', p => p.geonunit === 'Wales']]],
+  ['Irlandeses', 'estado', [TODO('IRL'), ['GBR', p => p.geonunit === 'Northern Ireland']]],
+  ['Flamencos', 'sinestado', [RG('BEL', 'Flemish')]],
+  ['Valones', 'sinestado', [RG('BEL', 'Walloon')]],
+  ['Kurdos', 'sinestado', [N('TUR', 'Sirnak', 'Hakkari', 'Van', 'Mardin', 'Mus', 'Bitlis', 'Diyarbakir', 'Batman', 'Siirt', 'Agri', 'Bingöl', 'Tunceli', 'Igdir', 'Sanliurfa'), RG('IRQ', 'Kurdistan'), N('IRN', 'Kordestan', 'Kermanshah', 'West Azarbaijan', 'Ilam'), N('SYR', 'Hasaka (Al Haksa)')]],
+  ['Chechenos', 'sinestado', [N('RUS', 'Chechnya', 'Ingush')]],
+  ['Tártaros', 'sinestado', [N('RUS', 'Tatarstan')]],
+  ['Yakutos', 'indigena', [N('RUS', 'Sakha (Yakutia)')]],
+  ['Buriatos', 'indigena', [N('RUS', 'Buryat')]],
+  ['Tibetanos', 'sinestado', [N('CHN', 'Xizang', 'Qinghai')]],
+  ['Uigures', 'sinestado', [N('CHN', 'Xinjiang')]],
+  ['Pastunes', 'sinestado', [N('PAK', 'K.P.', 'F.A.T.A.'), N('AFG', 'Kandahar', 'Hilmand', 'Zabul', 'Uruzgan', 'Paktika', 'Paktya', 'Khost', 'Nangarhar', 'Kunar', 'Laghman', 'Logar', 'Wardak', 'Ghazni')]],
+  ['Baluchis', 'sinestado', [N('PAK', 'Baluchistan'), N('IRN', 'Sistan and Baluchestan')]],
+  ['Tamiles', 'sinestado', [N('IND', 'Tamil Nadu', 'Puducherry'), RG('LKA', 'Uturu paḷāta', 'Næ̆gĕnahira paḷāta')]],
+  ['Cabileños', 'sinestado', [N('DZA', 'Tizi Ouzou', 'Béjaïa', 'Bouira')]],
+  ['Tuaregs', 'sinestado', [N('MLI', 'Kidal', 'Timbuktu', 'Gao'), N('NER', 'Agadez'), N('DZA', 'Tamanghasset', 'Illizi')]],
+  ['Somalíes', 'estado', [TODO('SOM'), N('ETH', 'Somali')]],
+  ['Igbo', 'sinestado', [N('NGA', 'Abia', 'Anambra', 'Ebonyi', 'Enugu', 'Imo')]],
+  ['Yoruba', 'sinestado', [N('NGA', 'Lagos', 'Ogun', 'Oyo', 'Osun', 'Ondo', 'Ekiti')]],
+  ['Hausa', 'sinestado', [N('NGA', 'Kano', 'Kaduna', 'Katsina', 'Jigawa', 'Zamfara', 'Sokoto', 'Kebbi'), N('NER', 'Maradi', 'Zinder')]],
+  ['Zulúes', 'sinestado', [N('ZAF', 'KwaZulu-Natal')]],
+  ['Inuit', 'indigena', [N('CAN', 'Nunavut'), TODO('GRL')]],
+  ['Hawaianos', 'indigena', [N('USA', 'Hawaii')]],
+  ['Mayas', 'indigena', [N('MEX', 'Yucatán', 'Quintana Roo', 'Campeche', 'Chiapas'), N('GTM', 'Huehuetenango', 'Quiché', 'Alta Verapaz', 'Totonicapán', 'Sololá', 'Quezaltenango', 'San Marcos', 'Chimaltenango', 'Baja Verapaz', 'Sacatepéquez')]],
+  ['Zapotecos y mixtecos', 'indigena', [N('MEX', 'Oaxaca')]],
+  ['Quechuas', 'indigena', [N('PER', 'Cusco', 'Apurímac', 'Ayacucho', 'Huancavelica', 'Áncash'), N('BOL', 'Cochabamba', 'Potosí', 'Chuquisaca'), N('ECU', 'Chimborazo', 'Cotopaxi', 'Imbabura', 'Bolivar', 'Tungurahua', 'Cañar')]],
+  ['Aimaras', 'indigena', [N('BOL', 'La Paz', 'Oruro'), N('PER', 'Puno')]],
+  ['Mapuches', 'indigena', [N('CHL', 'La Araucanía', 'Los Ríos'), N('ARG', 'Neuquén')]],
+  ['Guaraníes', 'indigena', [TODO('PRY')]],
+  ['Wayuu', 'indigena', [N('COL', 'La Guajira')]],
+  ['Miskitos', 'indigena', [N('NIC', 'Atlántico Norte'), N('HND', 'Gracias a Dios')]],
+  ['Gunas, emberá y ngöbe', 'indigena', [N('PAN', 'Kuna Yala', 'Emberá', 'Ngöbe Buglé')]],
+  ['Aborígenes australianos', 'indigena', [N('AUS', 'Northern Territory')]]
+]
+const usadas = new Set(), pueblos = []
+for (const [nombre, tipo, sel] of PUEBLOS) {
+  const fs_ = sel.flatMap(([pais, fn]) => prov.filter(f => f.geometry && f.properties.adm0_a3 === pais && (fn === 'resto' ? !usadas.has(f) && !ULTRAMAR.includes(f.properties.region) && !ULTRAMAR.includes(f.properties.name) && f.properties.name !== 'Ceuta' && f.properties.name !== 'Melilla' : fn(f.properties))))
+  const faltan = sel.filter(([pais, fn]) => fn !== 'resto' && !prov.some(f => f.properties.adm0_a3 === pais && fn(f.properties)))
+  if (faltan.length) console.log('PUEBLO SIN PROVINCIAS', nombre, faltan.map(f => f[0]))
+  if (!fs_.length) continue
+  fs_.forEach(f => usadas.add(f))
+  let r = topology({ r: fc(fs_) }, 1e5); r = presimplify(r); r = simplify(r, quantile(r, 0.15)) // cuantil bajo = más simplificado
+  const g = merge(r, r.objects.r.geometries)
+  // Sin islotes diminutos: no se ven y pesan
+  const area = a => { let t = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) t += a[j][0] * a[i][1] - a[i][0] * a[j][1]; return Math.abs(t / 2) }
+  const sup = p => area(p[0]), mayor = Math.max(...g.coordinates.map(sup))
+  g.coordinates = g.coordinates.filter(p => sup(p) >= Math.min(0.05, mayor)).map(p => p.map(a => a.map(c => c.map(v => +v.toFixed(2)))))
+  const xs = g.coordinates.flat(2)
+  pueblos.push({ type: 'Feature', properties: { nombre, tipo, paises: [...new Set(fs_.map(f => f.properties.adm0_a3))], caja: [Math.min(...xs.map(c => c[0])), Math.min(...xs.map(c => c[1])), Math.max(...xs.map(c => c[0])), Math.max(...xs.map(c => c[1]))] }, geometry: g })
+}
+escribir('pueblos', fc(pueblos))
+
 // Rótulos estirados y curvados: una letra por punto, siguiendo el eje del territorio
 const R = 180 / Math.PI
 const px = ([x, y]) => [(x + 180) / 360 * 512, (1 - Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, y)) / R / 2)) / Math.PI) / 2 * 512]

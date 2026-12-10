@@ -29,6 +29,7 @@ export const estilo = {
     frentes: { type: 'geojson', data: vacio },
     provincias: { type: 'geojson', data: ruta('provincias') },
     regiones: { type: 'geojson', data: vacio },
+    pueblos: { type: 'geojson', data: vacio },
     rotulos: { type: 'geojson', data: ruta('rotulos') }
   },
   sky: { 'sky-color': '#16242c', 'horizon-color': '#49626a', 'fog-color': '#2c434c', 'atmosphere-blend': z(0, 0.7, 5, 0) },
@@ -47,6 +48,9 @@ export const estilo = {
     { id: 'elegido', type: 'line', source: 'estados', filter: ['==', ['get', 'id'], ''], layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffe9a6', 'line-width': z(2, 3, 5, 8, 8, 14), 'line-offset': z(2, 1.5, 5, 4, 8, 7), 'line-blur': z(2, 1, 5, 5, 8, 9), 'line-opacity': z(8, 0.95, 10, 0) } },
     { id: 'frontera', type: 'line', source: 'estados', layout: { 'line-join': 'round' }, paint: { 'line-color': '#101314', 'line-width': z(1, 0.4, 4, 1.1, 7, 2), 'line-opacity': z(7.5, 0.95, 9, 0) } },
     { id: 'regiones-l', type: 'line', source: 'regiones', paint: { 'line-color': ['match', ['get', 'tipo'], 'armado', '#e0452f', 'autonomia', '#f0b840', '#f4efe0'], 'line-width': z(3, 0.8, 7, 2.2), 'line-opacity': z(8, 0.95, 12, 0.3) } },
+    // Vista «Pueblos»: zonas de pueblos y naciones culturales (ocultas en las demás vistas)
+    { id: 'pueblos', type: 'fill', source: 'pueblos', layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': z(2, 0.82, 8, 0.5, 12, 0.18) } },
+    { id: 'pueblos-l', type: 'line', source: 'pueblos', layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#f4efe0', 'line-width': z(2, 0.6, 7, 2), 'line-opacity': 0.8 } },
     osm('agua', 'fill', 'water', { minzoom: 6, paint: { 'fill-color': '#3c6b78', 'fill-opacity': z(6, 0, 8, 1) } }),
     osm('rios', 'line', 'waterway', { minzoom: 5, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'line-color': '#3c6b78', 'line-width': z(5, 0.5, 10, 1.6, 15, 4), 'line-opacity': z(5, 0, 7, 0.85) } }),
     osm('edificios', 'fill', 'building', { minzoom: 13, paint: { 'fill-color': '#4a4a40', 'fill-opacity': z(13, 0, 15, 0.55) } }),
@@ -61,7 +65,8 @@ export const estilo = {
     osm('ciudades', 'symbol', 'place', { minzoom: 4.2, filter: ['all', ['match', ['get', 'class'], ['city', 'town', 'village', 'suburb'], true, false], ['step', ['zoom'], ['==', ['get', 'capital'], 2], 5.5, ['<=', rango, 6], 7, ['<=', rango, 10], 9, ['<=', rango, 14], 11, true]], layout: { 'icon-image': ['case', ['==', ['get', 'capital'], 2], 'capital', 'ciudad'], 'icon-size': z(4, 0.7, 9, 1), 'text-field': nombre, 'text-font': ['Noto Sans Regular'], 'text-size': z(4, 10.5, 9, 13, 14, 16), 'text-anchor': 'left', 'text-offset': [0.7, 0], 'symbol-sort-key': rango, 'text-optional': true }, paint: { 'text-color': '#fffaf0', 'text-halo-color': 'rgba(12,16,17,0.85)', 'text-halo-width': 1.4 } }),
     { id: 'dependencias', type: 'circle', source: 'dependencias', minzoom: 4.5, maxzoom: 10, paint: { 'circle-color': ['get', 'color'], 'circle-radius': z(4.5, 3, 8, 5), 'circle-stroke-color': '#101314', 'circle-stroke-width': 1.5 } },
     { id: 'dependencias-t', type: 'symbol', source: 'dependencias', minzoom: 5, maxzoom: 13, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': z(5, 10.5, 9, 14), 'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 12 }, paint: { 'text-color': '#fffaf0', 'text-halo-color': '#23292c', 'text-halo-width': 1.6 } },
-    { id: 'regiones-t', type: 'symbol', source: 'regiones', minzoom: 4, layout: { 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': z(4, 10.5, 8, 16), 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': ['match', ['get', 'tipo'], 'armado', '#7d1c10', 'autonomia', '#6b4705', '#23292c'], 'text-halo-width': 1.8 } }
+    { id: 'regiones-t', type: 'symbol', source: 'regiones', minzoom: 4, layout: { 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': z(4, 10.5, 8, 16), 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': ['match', ['get', 'tipo'], 'armado', '#7d1c10', 'autonomia', '#6b4705', '#23292c'], 'text-halo-width': 1.8 } },
+    { id: 'pueblos-t', type: 'symbol', source: 'pueblos', layout: { visibility: 'none', 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': z(2, 10, 6, 15), 'text-max-width': 8 }, paint: { 'text-color': '#fff8e6', 'text-halo-color': '#1a1410', 'text-halo-width': 1.6 } },
   ]
 }
 

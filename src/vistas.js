@@ -2,11 +2,13 @@
 import { APOYO } from './apoyo.js'
 import { PARLAMENTOS } from './reconocimiento.js'
 import { colorConflicto, leyendaConflictos } from './conflictos.js'
+import { leyendaPueblos } from './pueblos.js'
 
 export const VISTAS = [
   ['facto', '◩', 'De facto'],
   ['conflictos', '⚔', 'Conflictos'],
   ['secesionismos', '✊', 'Secesionismos'],
+  ['pueblos', '❖', 'Pueblos'],
   ['politica', '⚖', 'Política'],
   ['demografia', '👥', 'Demografía'],
   ['militar', '🛡', 'Militar'],
@@ -80,6 +82,7 @@ export function vista(modo, ind, { info, partidos, armados }, indicador) {
     region: nombre => { const v = apoyo(nombre); return v === undefined ? null : tramoApoyo(v) },
     leyenda: `<b>Apoyo a la independencia</b>${['menos del 10 %', '10-20 %', '20-35 %', '35-50 %', '50-65 %', '65-80 %', 'más del 80 %'].map((t, i) => `<p><i style="background:${ESC[i]}"></i>${t}</p>`).join('')}<p><i style="background:#8a8f86"></i>Sin encuesta fiable (se explica en la ficha)</p><p class="sub">Encuestas y referéndums; no votos a partidos.</p>`
   }
+  if (modo === 'pueblos') return { tono: () => SIN, leyenda: leyendaPueblos }
   if (modo === 'politica') return {
     tono: id => { if (!info.paises[id]) return SIN; const e = ejePais(id, { info, partidos }); return e ? colorEje(e.v) : GRIS },
     leyenda: `<b>Orientación política</b><div class="degradado" style="background:linear-gradient(90deg,${POS.map(p => p[1]).join(',')})"></div><p class="extremos"><span>Extrema izquierda</span><span>Centro</span><span>Extrema derecha</span></p><p><i style="background:${GRIS}"></i>Sin datos suficientes</p><p class="sub">Media del parlamento ponderada por escaños. Si no hay parlamento o se desconoce la posición de más del 40 % de los escaños, cuenta el partido de quien gobierna. Posiciones: Wikidata.</p>`
