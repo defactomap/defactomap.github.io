@@ -31,6 +31,8 @@ mapa.once('style.load', () => { for (const [k, v] of Object.entries(imagenes)) m
 const listo = new Promise(r => mapa.once('style.load', r))
 
 const [topo, info, regiones, facciones, grupos, partidos] = await Promise.all([json(ruta('unidades')), alDia('paises'), json(ruta('regiones')), alDia('facciones'), alDia('grupos'), alDia('partidos'), listo, cargarIdioma(alDia)])
+// Nombre traducido para el rótulo del mapa (la clave sigue en castellano)
+for (const f of regiones.features) f.properties.rotulo = t(f.properties.nombre)
 const geos = topo.objects.u.geometries, color = colores(topo)
 const U = Object.fromEntries(geos.map(g => [g.id, g.properties]))
 // Traducción de los datos: los nombres en castellano se conservan en .es, porque sirven de clave
