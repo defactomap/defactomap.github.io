@@ -130,7 +130,7 @@ const PUEBLOS = [
   ['Andorranos', 'estado', [TODO('AND')]],
   ['Vascos', 'sinestado', [RG('ESP', 'País Vasco', 'Foral de Navarra'), N('FRA', 'Pyrénées-Atlantiques')]],
   ['Gallegos', 'sinestado', [RG('ESP', 'Galicia')]],
-  ['Asturleoneses', 'sinestado', [N('ESP', 'Asturias', 'León', 'Zamora')]],
+  ['Asturleoneses', 'regional', [N('ESP', 'Asturias', 'León', 'Zamora')]],
   ['Aragoneses', 'regional', [RG('ESP', 'Aragón')]],
   ['Andaluces', 'regional', [RG('ESP', 'Andalucía')]],
   ['Canarios', 'regional', [RG('ESP', 'Canary Is.')]],
