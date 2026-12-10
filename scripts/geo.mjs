@@ -120,20 +120,20 @@ for (const [pais, nombre, tipo, fn] of REG) {
 escribir('regiones', fc(regs))
 
 // Pueblos y naciones culturales: uniones aproximadas de provincias donde el pueblo es mayoritario o tiene su territorio histórico.
-// tipo: sinestado (nación sin Estado propio) | indigena | estado (nación mayoritaria de un Estado)
+// tipo: sinestado (nación sin Estado propio) | indigena | regional (identidad regional dentro de un Estado) | estado (nación mayoritaria de un Estado)
 const N = (pais, ...n) => [pais, p => n.includes(p.name)], RG = (pais, ...n) => [pais, p => n.includes(p.region)], TODO = pais => [pais, () => true]
 const ULTRAMAR = ['Guyane française', 'Martinique', 'Guadeloupe', 'La Réunion', 'Mayotte']
 const PUEBLOS = [
   ['Catalanes', 'sinestado', [RG('ESP', 'Cataluña')]],
-  ['Valencianos', 'sinestado', [RG('ESP', 'Valenciana')]],
-  ['Baleares', 'sinestado', [RG('ESP', 'Islas Baleares')]],
+  ['Valencianos', 'regional', [RG('ESP', 'Valenciana')]],
+  ['Baleares', 'regional', [RG('ESP', 'Islas Baleares')]],
   ['Andorranos', 'estado', [TODO('AND')]],
   ['Vascos', 'sinestado', [RG('ESP', 'País Vasco', 'Foral de Navarra'), N('FRA', 'Pyrénées-Atlantiques')]],
   ['Gallegos', 'sinestado', [RG('ESP', 'Galicia')]],
   ['Asturleoneses', 'sinestado', [N('ESP', 'Asturias', 'León', 'Zamora')]],
-  ['Aragoneses', 'sinestado', [RG('ESP', 'Aragón')]],
-  ['Andaluces', 'sinestado', [RG('ESP', 'Andalucía')]],
-  ['Canarios', 'sinestado', [RG('ESP', 'Canary Is.')]],
+  ['Aragoneses', 'regional', [RG('ESP', 'Aragón')]],
+  ['Andaluces', 'regional', [RG('ESP', 'Andalucía')]],
+  ['Canarios', 'regional', [RG('ESP', 'Canary Is.')]],
   ['Portugueses', 'estado', [TODO('PRT')]],
   ['Castellanos', 'estado', [['ESP', 'resto']]],
   ['Occitanos', 'sinestado', [RG('FRA', 'Occitanie', "Provence-Alpes-Côte-d'Azur"), N('FRA', 'Gironde', 'Dordogne', 'Lot-et-Garonne', 'Landes', 'Corrèze', 'Haute-Vienne', 'Creuse', 'Cantal', 'Haute-Loire', 'Puy-de-Dôme', 'Drôme', 'Ardèche'), N('ITA', 'Cuneo')]],

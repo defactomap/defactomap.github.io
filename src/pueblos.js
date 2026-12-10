@@ -1,9 +1,10 @@
 // Pueblos y naciones culturales: textos de la ficha y colores de la vista «Pueblos».
 // Las zonas (pueblos.json, de scripts/geo.mjs) son aproximadas: provincias donde el pueblo es mayoritario o tiene su territorio histórico.
-export const TIPOS = { sinestado: 'Nación sin Estado propio', indigena: 'Pueblo indígena', estado: 'Nación mayoritaria de un Estado' }
+export const TIPOS = { sinestado: 'Nación sin Estado propio', indigena: 'Pueblo indígena', regional: 'Identidad regional dentro de un Estado', estado: 'Nación mayoritaria de un Estado' }
 const PALETA = {
   sinestado: ['#d8833f', '#c9573f', '#e0b04a', '#b8644e', '#d99a6c', '#c47a2c', '#e3c27a', '#a8503a'],
   indigena: ['#5f9a62', '#3f8a7a', '#8bb05a', '#4f7f4a', '#76b49a', '#9a9a4a'],
+  regional: ['#9a7fb0', '#b08aa8', '#8a7ab8', '#a896c0', '#7f6a9e'],
   estado: ['#7f8fa8', '#8c95a0', '#6f86a6']
 }
 export function colorear(features) {
