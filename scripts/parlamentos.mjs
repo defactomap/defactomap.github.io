@@ -12,7 +12,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
 async function wiki(q) {
   for (let k = 0; k < 4; k++) {
     const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&formatversion=2&' + new URLSearchParams(q), { headers: H })
-    if (r.ok) { await espera(1500); return r.json() }
+    if (r.ok) { await espera(200); return r.json() }
     await espera(((+r.headers.get('retry-after') || 30) + 3) * 1000)
   }
   throw new Error('Wikipedia no responde')
@@ -90,7 +90,7 @@ async function expandir(titulo, texto) {
 async function expandirYa(titulo, texto) {
   for (let k = 0; k < 4; k++) {
     const r = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...H, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'expandtemplates', format: 'json', formatversion: 2, prop: 'wikitext', title: titulo, text: texto }) })
-    if (r.ok) { await espera(1200); return (await r.json()).expandtemplates?.wikitext || '' }
+    if (r.ok) { await espera(200); return (await r.json()).expandtemplates?.wikitext || '' }
     await espera(((+r.headers.get('retry-after') || 30) + 3) * 1000)
   }
   return ''

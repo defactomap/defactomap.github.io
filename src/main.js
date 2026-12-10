@@ -11,6 +11,7 @@ import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
+import { ponerConflictos } from './conflictos.js'
 
 maplibregl.setWorkerUrl(workerUrl)
 const $ = i => document.getElementById(i)
@@ -22,6 +23,7 @@ const movil = () => matchMedia('(max-width: 760px)').matches
 const fc = features => ({ type: 'FeatureCollection', features })
 
 const mapa = new maplibregl.Map({ container: 'mapa', style: estilo, center: [14, 44], zoom: movil() ? 2.6 : 3.6, minZoom: 1, maxZoom: 19, maxPitch: 70, attributionControl: false })
+if (import.meta.env.DEV) window.__mapa = mapa // para las pruebas automáticas
 mapa.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left')
 mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right')
 if (import.meta.env.DEV) window.mapa = mapa
@@ -66,6 +68,7 @@ const pendiente = id => recientes(id).some(c => c.fecha > (visto[id] || ''))
 const rotulos = await json(ruta('rotulos'))
 // Vistas temáticas (barra superior): cambian los colores del mapa y muestran una leyenda
 const indicadores = await alDia('indicadores').catch(() => ({}))
+ponerConflictos(await alDia('conflictos').catch(() => ({ conflictos: {}, tropas: {} })))
 const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
 // «separatismos» era el nombre anterior de la vista de secesionismos
 let modo = (localStorage.getItem('modo') || 'facto').replace('separatismos', 'secesionismos'), indicador = null, tema = null
@@ -81,6 +84,8 @@ function ponerModo(m) {
   $('leyenda').innerHTML = m === 'ficcion' ? '<b>Política ficción</b><p class="sub">En diseño: aquí podrás crear escenarios y «qué pasaría si» sin tocar el mapa real.</p>' : tema?.leyenda || ''
   mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' ? 'none' : 'visible')
   if (pintado) { pintar(elegido); pintarRegiones() }
+  // La ficha abierta cambia con la vista (en conflictos muestra guerras, bandos y tropas)
+  if (pintado && actual) elegir(actual, elegido)
 }
 // En móvil las vistas son un menú desplegable dentro de la barra
 const menuVistas = abierto => { $('barra').classList.toggle('vistas-abiertas', abierto); $('vistas-btn').setAttribute('aria-expanded', abierto) }
@@ -185,7 +190,7 @@ function elegir(id, v) {
     if (nuevo) volar(reg.caja, 8)
     return
   }
-  $('ficha').innerHTML = ficha(id, { U, info, regiones, facciones, partidos, vista })
+  $('ficha').innerHTML = ficha(id, { U, info, regiones, facciones, partidos, vista, modo })
   verNovedades(id)
   $('ficha').scrollTop = arriba
   if (nuevo) volar(caja(id), 7)

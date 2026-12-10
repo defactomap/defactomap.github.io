@@ -1,5 +1,6 @@
 // Vistas temáticas del mapa: colores y leyenda de cada una
 import { APOYO } from './apoyo.js'
+import { colorConflicto, leyendaConflictos } from './conflictos.js'
 
 export const VISTAS = [
   ['facto', '◩', 'De facto'],
@@ -48,8 +49,8 @@ function cortes(vals) {
 export function vista(modo, ind, { info, partidos, armados }, indicador) {
   const P = ind.paises || {}
   if (modo === 'conflictos') return {
-    tono: id => armados.has(id) ? '#7a4a40' : GRIS,
-    leyenda: `<b>Conflictos</b><p><i style="background:#7a4a40"></i>País con zonas en manos de grupos armados</p><p>Rojo: zonas armadas y frentes. Rayado: territorio disputado.</p>`
+    tono: id => colorConflicto(id, armados.has(id)) || GRIS,
+    leyenda: leyendaConflictos(GRIS)
   }
   if (modo === 'secesionismos') return {
     tono: (id, u) => { const v = apoyo(u?.nombre); return v === undefined ? GRIS : tramoApoyo(v) },

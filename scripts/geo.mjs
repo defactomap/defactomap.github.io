@@ -65,7 +65,15 @@ for (const [de, id, nombre, gs] of PIEZAS) {
 }
 const fc = fs => ({ type: 'FeatureCollection', features: fs })
 let t = topology({ u: fc([...unidades.values()].filter(u => u.g.length).map(({ g, ...p }) => ({ type: 'Feature', id: p.id, properties: p, geometry: { type: 'MultiPolygon', coordinates: g } }))) }, 1e6)
-t = presimplify(t); t = simplify(t, quantile(t, 0.35)); escribir('unidades', quantize(t, 2e5))
+t = presimplify(t)
+// Los territorios muy pequeños (Gibraltar, Mónaco…) se quedarían en una línea sin área: sus arcos no se simplifican
+for (const g of t.objects.u.geometries) {
+  const u = unidades.get(g.properties.id), xs = u.g.flat(2).map(c => c[0]), ys = u.g.flat(2).map(c => c[1])
+  if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) > 0.3) continue
+  const marcar = a => Array.isArray(a) ? a.forEach(marcar) : t.arcs[a < 0 ? ~a : a].forEach(p => { p[2] = Infinity })
+  marcar(g.arcs)
+}
+t = simplify(t, quantile(t, 0.35)); escribir('unidades', quantize(t, 2e5))
 
 // Límites de provincias en todo el mundo
 let tp = topology({ p: fc(prov.filter(f => f.geometry).map(f => ({ type: 'Feature', properties: { c: f.properties.adm0_a3 }, geometry: f.geometry }))) }, 1e5)

@@ -1,4 +1,5 @@
 import { bloqueApoyo, resumenApoyo } from './apoyo.js'
+import { bloqueConflictos } from './conflictos.js'
 import { DISPUTAS, RECLAMADOS, reconoce, PARLAMENTOS } from './reconocimiento.js'
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -72,7 +73,7 @@ export function fichaRegion(r, d, U) {
   <p class="aviso">${!d.grupos.length ? 'La zona marcada es la región entera.' : `La zona marcada es la región donde actúan, no el territorio exacto que controlan. Fotos: Wikidata. Cargos y apoyos exteriores: borrador pendiente de verificar.`}</p>`
 }
 
-export function ficha(id, { U, info, regiones, facciones, partidos, vista }) {
+export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo }) {
   const p = info.paises[id], propia = DISPUTAS[id], est = propia ? estatus(id, propia, U) : ''
   if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
   if (!p && U[id].sov !== id) {
@@ -100,6 +101,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista }) {
   const bloque = (t, xs) => xs.length ? `<section><h3>${t}</h3>${xs.map(fila).join('')}</section>` : ''
   return `${cerrar}<div class="cab">${cabB(id, p.bandera)}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(p.sistema || '')}</p></div></div>
   <button class="interruptor" data-vista="${id}" role="switch" aria-checked="${vista === id}"><i></i><span>Ver el mundo según ${esc(U[id].nombre)}<small>${vista === id ? 'Fronteras según lo que reconoce' : 'Ahora ves el mundo de facto'}</small></span></button>
+  ${modo === 'conflictos' ? bloqueConflictos(id, U) : ''}
   <dl><div><dt>Capital</dt><dd>${esc(p.capital || 'Sin dato')}</dd></div><div><dt>Población</dt><dd>${p.poblacion ? gente(p.poblacion) : 'Sin dato'}</dd></div><div><dt>PIB</dt><dd>${p.pib ? dinero(p.pib) : 'Sin dato'}</dd></div></dl>
   ${lideres ? `<section class="lideres">${lideres}</section>` : ''}${est}
   ${poder.length ? `<section><h3>${poder.length > 1 ? 'Partidos' : 'Partido'} en la jefatura</h3><div class="partidos">${poder.map(([q, n]) => partido(n, q, partidos)).join('')}</div></section>` : ''}

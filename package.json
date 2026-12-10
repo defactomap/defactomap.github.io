@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "vite --port 5180",
     "build": "vite build",
-    "datos": "node scripts/geo.mjs && node scripts/wikidata.mjs && node scripts/parlamentos.mjs && node scripts/partidos.mjs && node scripts/facciones.mjs && node scripts/grupos.mjs && node scripts/banderas.mjs && node scripts/indicadores.mjs && node scripts/novedades.mjs",
-    "datos:diario": "node scripts/wikidata.mjs && node scripts/parlamentos.mjs && node scripts/partidos.mjs && node scripts/facciones.mjs && node scripts/grupos.mjs && node scripts/banderas.mjs && node scripts/indicadores.mjs && node scripts/novedades.mjs"
+    "datos": "node scripts/geo.mjs && node scripts/wikidata.mjs && node scripts/parlamentos.mjs && node scripts/conflictos.mjs && node scripts/partidos.mjs && node scripts/facciones.mjs && node scripts/grupos.mjs && node scripts/banderas.mjs && node scripts/indicadores.mjs && node scripts/novedades.mjs",
+    "datos:diario": "node scripts/wikidata.mjs && node scripts/parlamentos.mjs && node scripts/conflictos.mjs && node scripts/partidos.mjs && node scripts/facciones.mjs && node scripts/grupos.mjs && node scripts/banderas.mjs && node scripts/indicadores.mjs && node scripts/novedades.mjs"
   },
   "keywords": [],
   "author": "",
