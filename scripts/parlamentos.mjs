@@ -12,7 +12,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
 async function wiki(q) {
   for (let k = 0; k < 4; k++) {
     const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&formatversion=2&' + new URLSearchParams(q), { headers: H })
-    if (r.ok) { await espera(1500); return r.json() }
+    if (r.ok) { await espera(200); return r.json() }
     await espera(((+r.headers.get('retry-after') || 30) + 3) * 1000)
   }
   throw new Error('Wikipedia no responde')
@@ -38,11 +38,41 @@ for (let i = 0; i < titulos.length; i += 40) {
   const red = Object.fromEntries([...(r.query.redirects || []), ...(r.query.normalized || [])].map(x => [x.to, x.from]))
   for (const p of r.query.pages) { const c = p.revisions?.[0].slots.main.content; if (c) { texto[p.title] = c; if (red[p.title]) texto[red[p.title]] = c } }
 }
+// Valor de un campo del recuadro: llega hasta el siguiente campo o el cierre del recuadro, contando llaves y corchetes
+// para no cortar en un «}}» o un «|x=» que pertenezcan a una plantilla interna (p. ej. una nota {{efn|…}} de varias líneas)
 const campo = (w, n) => {
-  const m = w.match(new RegExp(`\\n\\s*\\|\\s*${n}\\s*=([\\s\\S]*?)(?=\\n\\s*\\|\\s*[a-z_0-9]+\\s*=|\\n}})`))
-  return m ? m[1] : ''
+  const m = w.match(new RegExp(`\\n\\s*\\|\\s*${n}\\s*=`))
+  if (!m) return ''
+  const i = m.index + m[0].length
+  let d = 0, j = i
+  for (; j < w.length; j++) {
+    const dos = w.slice(j, j + 2)
+    if (dos === '{{' || dos === '[[') { d++; j++ }
+    else if (dos === ']]') { d = Math.max(0, d - 1); j++ }
+    else if (dos === '}}') { if (!d) break; d--; j++ }
+    else if (!d && w[j] === '\n' && /^\n\s*\|\s*[a-z_0-9]+\s*=/.test(w.slice(j, j + 60))) break
+  }
+  return w.slice(i, j)
 }
-const limpio = s => s.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '').replace(/<!--[\s\S]*?-->/g, '')
+// Quita notas al pie, también anidadas (una nota que desglosa un grupo y dentro otra que desglosa un partido):
+// sus listas de partidos repetirían escaños ya contados
+function sinNotas(s) {
+  // Notas sin expandir ({{efn|…}}, {{refn|…}}…), contando llaves para respetar plantillas internas
+  for (let i; (i = s.search(/\{\{\s*(efn|refn|notetag|efn-[a-z]+|sfn|ref label)\s*[|}]/i)) >= 0;) {
+    let d = 0, j = i
+    for (; j < s.length; j++) { if (s.startsWith('{{', j)) { d++; j++ } else if (s.startsWith('}}', j)) { d--; j++; if (!d) break } }
+    s = s.slice(0, i) + s.slice(j + 1)
+  }
+  let out = '', d = 0
+  for (const t of s.split(/(<ref\b[^>]*?\/>|<ref\b[^>]*>|<\/ref\s*>)/i)) {
+    if (/^<ref\b[^>]*\/>$/i.test(t)) continue
+    if (/^<ref\b/i.test(t)) d++
+    else if (/^<\/ref/i.test(t)) d = Math.max(0, d - 1)
+    else if (!d) out += t
+  }
+  return out
+}
+const limpio = s => sinNotas(s.replace(/<!--[\s\S]*?-->/g, '')).replace(/&#35;/g, '#')
 const enlace = s => { const m = s.match(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/); return m && { art: m[1].trim(), nombre: (m[2] || m[1]).replace(/'''?/g, '').trim() } }
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b/i
 
@@ -60,7 +90,7 @@ async function expandir(titulo, texto) {
 async function expandirYa(titulo, texto) {
   for (let k = 0; k < 4; k++) {
     const r = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...H, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'expandtemplates', format: 'json', formatversion: 2, prop: 'wikitext', title: titulo, text: texto }) })
-    if (r.ok) { await espera(1200); return (await r.json()).expandtemplates?.wikitext || '' }
+    if (r.ok) { await espera(200); return (await r.json()).expandtemplates?.wikitext || '' }
     await espera(((+r.headers.get('retry-after') || 30) + 3) * 1000)
   }
   return ''
@@ -73,8 +103,16 @@ async function leer(titulo, w) {
   const g = limpio(g0 || '').replace(/<\/?(span|div|sup|small|b|i)[^>]*>/gi, m => /background(-color)?:\s*#/i.test(m) ? m : '')
   const total = +(limpio(s0 || '').replace(/<[^>]+>/g, '').match(/\d[\d,]*/)?.[0].replace(/,/g, '') || 0)
   const eleccion = limpio(campo(w, 'last_election1') || campo(w, 'last_election')).replace(/\{\{[^|}]*\|([^}]*)}}/g, (_, x) => x.split('|').filter(v => /^\d+$/.test(v)).join('-')).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '').trim()
+  // Grupo con nota que lo desglosa: su primer partido sirve para situarlo si el grupo no tiene posición propia
+  // (los grupos parlamentarios franceses, p. ej., no la tienen en Wikidata, pero sí Renacimiento o Agrupación Nacional)
+  const sustituto = {}
+  for (const m of (g0 || '').replace(/<!--[\s\S]*?-->/g, '').matchAll(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\][^\n\[]*?<ref\b[^>]*[^/]>((?:(?!\[\[|<\/ref)[\s\S]){0,800})\[\[([^\]|#]+)/gi)) sustituto[m[1].trim()] ??= m[3].trim()
   const grupos = []
-  for (const linea of g.split(/\n|<br\s*\/?>/i)) {
+  // Miembros sin voto (Jersey: el Bailiff, el Deán…): no son escaños y se descuentan del total
+  let sinVoto = false, descuento = 0
+  for (const linea of g.split(/\n|<br\s*\/?>|<\/?li>/i)) {
+    if (/'''/.test(linea)) { sinVoto = /non-voting|ex[ -]officio/i.test(linea); if (sinVoto) descuento += +(linea.replace(/<[^>]+>/g, '').match(/\((\d+)\)/)?.[1] || 0) }
+    if (sinVoto) continue
     const sinEnlace = !/\[\[/.test(linea)
     if (sinEnlace && (!/Legend\/styles|^\s*[*:]/.test(linea) || /'''/.test(linea))) continue
     const n = [...linea.replace(/\(\[\[[^\]|]*\|(\d+)\]\]\)/g, '($1)').replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').matchAll(/(?:\(|:\s*|–\s*|-\s*)(\d{1,4})\s*(?:\)|seats?|$)/gi)].pop()
@@ -86,10 +124,10 @@ async function leer(titulo, w) {
     if (/'''/.test(linea) || (!color && /government|opposition|coalition|confidence|supported|majority|minority/i.test(linea.replace(/\[\[[^\]]*\]\]/g, '')))) continue
     if (/^\d+$/.test(e.nombre)) e.nombre = linea.replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/^[\s*:]+/, '').split(/\s*\(/)[0].trim()
     if (!e.nombre) continue
-    grupos.push({ nombre: e.nombre, art: e.art, n: +n[1], color: color ? '#' + color.slice(1).toLowerCase() : null })
+    grupos.push({ nombre: e.nombre, art: e.art, sus: sustituto[e.art], n: +n[1], color: color ? '#' + color.slice(1).toLowerCase() : null })
   }
   if (process.env.VER) console.log('\n#####', titulo, total, '\n' + g.slice(0, 2500), '\n=>', JSON.stringify(grupos.map(x => [x.nombre, x.n])))
-  return { grupos, total, eleccion }
+  return { grupos, total: total - descuento, eleccion }
 }
 
 const sal = {}, fallos = []
@@ -113,7 +151,7 @@ for (const [id, t] of Object.entries(camara)) {
 
 if (process.env.VER) process.exit()
 // 3. Partidos: QID y posición política para ordenarlos de izquierda a derecha
-const arts = [...new Set(Object.values(sal).flatMap(p => p.grupos.map(g => g.art)))]
+const arts = [...new Set(Object.values(sal).flatMap(p => p.grupos.flatMap(g => [g.art, g.sus]).filter(Boolean)))]
 const qid = {}
 for (let i = 0; i < arts.length; i += 50) {
   const r = await wiki({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: 1, titles: arts.slice(i, i + 50).join('|') })
@@ -152,6 +190,7 @@ for (const b of await sparql(`SELECT ?t ?l WHERE { VALUES ?t { ${tits.map(t => J
 const MESES = { January: 'enero', February: 'febrero', March: 'marzo', April: 'abril', May: 'mayo', June: 'junio', July: 'julio', August: 'agosto', September: 'septiembre', October: 'octubre', November: 'noviembre', December: 'diciembre' }
 const mes = m => MESES[m] || m
 const fechaEs = t => t
+  .replace(/\b(\d{1,2}) ([A-Z][a-z]+) and (\d{1,2}) ([A-Z][a-z]+) (\d{4})/g, (x, d, m, d2, m2, y) => MESES[m] && MESES[m2] ? `${d} de ${mes(m)} y ${d2} de ${mes(m2)} de ${y}` : x)
   .replace(/\b([A-Z][a-z]+) (\d{1,2}), (\d{4})/g, (x, m, d, y) => MESES[m] ? `${d} ${m} ${y}` : x)
   .replace(/\b(\d{1,2})(?:[–-](\d{1,2}))? ([A-Z][a-z]+) (\d{4})/g, (x, d, d2, m, y) => MESES[m] ? `${d2 ? d + '–' + d2 : d} de ${mes(m)} de ${y}` : x)
   .replace(/\b([A-Z][a-z]+) (\d{4})\b/g, (x, m, y) => MESES[m] ? `${mes(m)} de ${y}` : x)
@@ -160,14 +199,15 @@ const fechaEs = t => t
 const PALETA = ['#8a8f87', '#a39a7d', '#7d8fa3', '#9a7da3', '#7da39a']
 const out = {}
 for (const [id, p] of Object.entries(sal)) {
-  let g = p.grupos.map((x, k) => ({ ...x, q: qid[x.art], k, l: lugar(qid[x.art]) }))
+  let g = p.grupos.map((x, k) => ({ ...x, q: qid[x.art], k, l: lugar(qid[x.art])[1] || !x.sus ? lugar(qid[x.art]) : lugar(qid[x.sus]) }))
   // Los de posición desconocida van al centro, en el orden del recuadro de Wikipedia
   g.sort((a, b) => (a.l[0] ?? 3) - (b.l[0] ?? 3) || a.k - b.k)
   const sin = g.filter(x => !x.l[1]).reduce((s, x) => s + x.n, 0), ded = g.filter(x => x.l[1] === 'i').reduce((s, x) => s + x.n, 0)
   out[id] = {
     camara: nombreEs[p.camara] ? nombreEs[p.camara][0].toUpperCase() + nombreEs[p.camara].slice(1) : p.camara, fecha: fechaEs(p.fecha.split(/\||}}|\n/)[0].trim()), fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.camara.replace(/ /g, '_')),
     orden: sin ? `Orden aproximado: no se conoce la posición política de ${sin} de ${p.total} escaños${ded ? `, y la de otros ${ded} se deduce de su ideología` : ''}.` : ded ? `Orden aproximado: la posición de ${ded} de ${p.total} escaños se deduce de su ideología.` : '',
-    g: g.map((x, i) => [x.nombre, x.n, x.color || color[x.q] || PALETA[i % PALETA.length], x.q].filter(v => v != null))
+    // 5.º valor: posición en el eje izquierda-derecha (0-6), para la vista de política
+    g: g.map((x, i) => { const v = [x.nombre, x.n, x.color || color[x.q] || PALETA[i % PALETA.length], x.q].filter(v => v != null); if (x.l[0] != null) { v[3] = x.q || ''; v[4] = Math.round(x.l[0] * 10) / 10 } return v })
   }
 }
 fs.writeFileSync('public/data/parlamentos.json', JSON.stringify(out))

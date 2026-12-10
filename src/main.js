@@ -10,8 +10,11 @@ import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
-import { APOYO } from './apoyo.js'
+import { APOYO, resumenApoyo } from './apoyo.js'
 import { t, cargarIdioma, nombrePais, LENGUAS, lengua, locale } from './idioma.js'
+import { ponerConflictos } from './conflictos.js'
+import { colorear, fichaPueblo } from './pueblos.js'
+import { F, ponerContexto, duenoF, bloqueFiccion, actuar, fichaNueva, reintegrar, leyendaFiccion, colorNuevo, reiniciar } from './ficcion.js'
 
 maplibregl.setWorkerUrl(workerUrl)
 const $ = i => document.getElementById(i)
@@ -23,6 +26,7 @@ const movil = () => matchMedia('(max-width: 760px)').matches
 const fc = features => ({ type: 'FeatureCollection', features })
 
 const mapa = new maplibregl.Map({ container: 'mapa', style: estilo, center: [14, 44], zoom: movil() ? 2.6 : 3.6, minZoom: 1, maxZoom: 19, maxPitch: 70, attributionControl: false })
+if (import.meta.env.DEV) window.__mapa = mapa // para las pruebas automáticas
 mapa.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left')
 mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right')
 if (import.meta.env.DEV) window.mapa = mapa
@@ -47,10 +51,11 @@ const oscuro = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 
 const unidades = feature(topo, topo.objects.u)
 const porId = Object.fromEntries(unidades.features.map(f => [f.id, f]))
 mapa.getSource('unidades').setData(unidades)
-mapa.getSource('frentes').setData(fc(Object.entries(DISPUTAS).filter(([, d]) => d.frente).map(([id, d]) => ({
+const frentes = fic => fc(Object.entries(DISPUTAS).filter(([id, d]) => d.frente && (!fic || duenoF(U[id]) !== duenoF(U[d.frente]))).map(([id, d]) => ({
   type: 'Feature', properties: {},
   geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && [a.id, b.id].includes(id) && [a.id, b.id].includes(d.frente))
-}))))
+})))
+mapa.getSource('frentes').setData(frentes(false))
 
 // Las dependencias pequeñas llevan rótulo con el país que las administra
 mapa.getSource('dependencias').setData(fc(unidades.features.filter(f => f.properties.sov !== f.id && !DISPUTAS[f.id]).map(f => [f, caja(f.id)]).filter(([, c]) => Math.max(c[2] - c[0], c[3] - c[1]) < 3).map(([f, c]) => ({
@@ -64,6 +69,13 @@ for (const { properties: r } of regiones.features) if (APOYO[r.nombre]) grupos[r
 // Regiones con ficha propia, por su clave en la dirección (R_kivu-m23)
 const claveR = n => 'R_' + llano(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const R = Object.fromEntries(regiones.features.map(f => f.properties).filter(r => grupos[r.nombre]).map(r => [claveR(r.nombre), r]))
+// Pueblos y naciones culturales (vista «Pueblos»): se abren como P_nombre
+const pueblos = await json(ruta('pueblos')).catch(() => ({ type: 'FeatureCollection', features: [] }))
+colorear(pueblos.features)
+const claveP = n => 'P_' + llano(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const P = Object.fromEntries(pueblos.features.map(f => [claveP(f.properties.nombre), f.properties]))
+mapa.getSource('pueblos').setData(pueblos)
+const pueblo = e => modo === 'pueblos' ? mapa.queryRenderedFeatures(e.point, { layers: ['pueblos'] })[0]?.properties : null
 
 // Novedades: datos que han cambiado en la última semana y que aún no se han mirado
 const novedades = await alDia('novedades').catch(() => ({}))
@@ -78,22 +90,45 @@ const pendiente = id => recientes(id).some(c => c.fecha > (visto[id] || ''))
 const rotulos = await json(ruta(ROTULOS))
 // Vistas temáticas (barra superior): cambian los colores del mapa y muestran una leyenda
 const indicadores = await alDia('indicadores').catch(() => ({}))
+ponerConflictos(await alDia('conflictos').catch(() => ({ conflictos: {}, tropas: {} })))
+ponerContexto({ U, ind: indicadores.paises ? indicadores : { paises: {} }, regiones: regiones.features.map(f => f.properties) })
 for (const d of Object.values(indicadores.ind || {})) tr(d, ['n'])
 const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
-let modo = localStorage.getItem('modo') || 'facto', indicador = null, tema = null
-$('vistas').innerHTML = VISTAS.map(([k, ic, n]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t(n)}"><span aria-hidden="true">${ic}</span>${t(n)}</button>`).join('')
+// «separatismos» era el nombre anterior de la vista de secesionismos
+let modo = (localStorage.getItem('modo') || 'facto').replace('separatismos', 'secesionismos'), indicador = null, tema = null
+$('vistas').innerHTML = VISTAS.map(([k, ic, n]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t(n)}"><span aria-hidden="true">${ic}</span><b>${t(n)}</b></button>`).join('')
 function ponerModo(m) {
   modo = m; localStorage.setItem('modo', m)
   tema = hacerVista(m, indicadores, { info, partidos, armados }, indicador)
   indicador = tema?.indicador || indicador
   for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.vistaM === m)
+  const v = VISTAS.find(x => x[0] === m)
+  if (v) $('vistas-btn').innerHTML = `<span aria-hidden="true">${v[1]}</span><b>${v[2]}</b><i aria-hidden="true">▾</i>`
   $('leyenda').hidden = !tema && m !== 'ficcion'
-  $('leyenda').innerHTML = m === 'ficcion' ? `<b>${t('Política ficción')}</b><p class="sub">${t('En diseño: aquí podrás crear escenarios y «qué pasaría si» sin tocar el mapa real.')}</p>` : tema?.leyenda || ''
-  mapa.setLayoutProperty('regiones', 'visibility', m === 'separatismos' ? 'none' : 'visible')
+  $('leyenda').innerHTML = m === 'ficcion' ? leyendaFiccion() : tema?.leyenda || ''
+  for (const c of ['ficcion', 'ficcion-l', 'ficcion-t']) mapa.setLayoutProperty(c, 'visibility', m === 'ficcion' ? 'visible' : 'none')
+  mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' || m === 'pueblos' ? 'none' : 'visible')
+  for (const c of ['pueblos', 'pueblos-l', 'pueblos-t']) mapa.setLayoutProperty(c, 'visibility', m === 'pueblos' ? 'visible' : 'none')
+  mapa.setLayoutProperty('rotulos', 'visibility', m === 'pueblos' ? 'none' : 'visible')
   if (pintado) { pintar(elegido); pintarRegiones() }
+  // La ficha abierta cambia con la vista (en conflictos muestra guerras, bandos y tropas)
+  if (pintado && actual) elegir(actual, elegido)
 }
-$('vistas').onclick = e => { const b = e.target.closest('button'); if (b) ponerModo(b.dataset.vistaM) }
+// En móvil las vistas son un menú desplegable dentro de la barra
+const menuVistas = abierto => { $('barra').classList.toggle('vistas-abiertas', abierto); $('vistas-btn').setAttribute('aria-expanded', abierto) }
+$('vistas-btn').onclick = () => menuVistas(!$('barra').classList.contains('vistas-abiertas'))
+$('vistas').onclick = e => { const b = e.target.closest('button'); if (b) { menuVistas(false); ponerModo(b.dataset.vistaM) } }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu-vistas')) menuVistas(false) })
+const ponerLeyendaFiccion = () => { if (modo === 'ficcion') $('leyenda').innerHTML = leyendaFiccion() }
+$('leyenda').onclick = e => {
+  if (!e.target.closest('[data-reiniciar]') || !confirm('¿Borrar la partida y volver al mundo real?')) return
+  reiniciar(); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); if (actual) elegir(actual, elegido)
+}
 $('leyenda').onchange = e => { if (e.target.id === 'indicador') { indicador = e.target.value; ponerModo(modo) } }
+mapa.addSource('ficcion', { type: 'geojson', data: fc([]) })
+mapa.addLayer({ id: 'ficcion', type: 'fill', source: 'ficcion', layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.9 } }, 'regiones')
+mapa.addLayer({ id: 'ficcion-l', type: 'line', source: 'ficcion', layout: { visibility: 'none' }, paint: { 'line-color': '#101314', 'line-width': 1.6 } }, 'regiones')
+mapa.addLayer({ id: 'ficcion-t', type: 'symbol', source: 'ficcion', layout: { visibility: 'none', 'text-field': ['upcase', ['get', 'nombre']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 7, 'text-letter-spacing': 0.08 }, paint: { 'text-color': '#121516', 'text-halo-color': 'rgba(255,255,255,0.45)', 'text-halo-width': 1 } })
 mapa.addLayer({ id: 'apoyo', type: 'fill', source: 'regiones', paint: { 'fill-color': ['coalesce', ['get', 'tono'], 'rgba(0,0,0,0)'], 'fill-opacity': 0.88 } }, 'regiones')
 const puntoDe = id => {
   const ls = rotulos.features.filter(f => f.properties.id === id)
@@ -120,17 +155,18 @@ const verNovedades = id => {
   if (pendiente(id)) { visto[id] = recientes(id).at(-1).fecha; localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades() }
 }
 
-$('fecha').textContent = t('Cargos y cifras: {0}. Frentes: aproximados, sin fecha', new Date(info.fecha + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })) + (nNov ? ' · ' + t('{0} con novedades (!)', nNov) : '')
+$('fecha').title = $('fecha').textContent = t('Cargos y cifras: {0}. Frentes: aproximados, sin fecha', new Date(info.fecha + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })) + (nNov ? ' · ' + t('{0} con novedades (!)', nNov) : '')
 
 // elegido: el país desde cuyo punto de vista se pinta el mundo (nulo: de facto). abierto: el país de la ficha abierta
-let elegido = null, abierto = null, actual = null, pintado = false
+let elegido = null, abierto = null, actual = null, pintado = false, resultado = null
 const capas = { conflictos: true, provincias: true, globo: false }
 
 // Redibuja el mundo: de facto (v nulo) o según lo que reconoce el país v
 function pintar(v) {
+  const fic = modo === 'ficcion', duenoV = (u, w) => fic ? duenoF(u) : dueno(u, w)
   const grupos = new Map()
   for (const g of geos) {
-    const d = dueno(g.properties, v)
+    const d = duenoV(g.properties, v)
     if (grupos.has(d)) grupos.get(d).push(g)
     else grupos.set(d, [g])
   }
@@ -138,19 +174,25 @@ function pintar(v) {
     type: 'Feature', properties: { id, color: tema ? tema.tono(id, U[id]) : color[id], borde: oscuro(tema ? tema.tono(id, U[id]) : color[id]) },
     geometry: gs.length > 1 ? merge(topo, gs) : porId[gs[0].id].geometry
   }))))
-  mapa.getSource('rayas').setData(fc(geos.filter(g => rayada(g.properties, v)).map(g => porId[g.id])))
+  mapa.getSource('frentes').setData(frentes(fic))
+  mapa.getSource('rayas').setData(fc(geos.filter(g => rayada(g.properties, v) && !(fic && (F.dueno[g.id] || F.renuncia[g.id] || (DISPUTAS[g.id] && U[DISPUTAS[g.id].de] && duenoF(U[DISPUTAS[g.id].de]) === duenoF(g.properties))))).map(g => porId[g.id])))
   mapa.getSource('puntos').setData({
     type: 'Feature', properties: {},
-    geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && dueno(a.properties, v) === dueno(b.properties, v) && dueno(a.properties) !== dueno(b.properties))
+    geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && duenoV(a.properties, v) === duenoV(b.properties, v) && (fic ? a.properties.sov !== b.properties.sov && !DISPUTAS[a.id] && !DISPUTAS[b.id] : dueno(a.properties) !== dueno(b.properties)))
   })
-  const ocultos = Object.keys(DISPUTAS).filter(id => dueno(U[id], v) !== id)
+  const ocultos = (fic ? Object.keys(DISPUTAS).concat(Object.keys(F.dueno)) : Object.keys(DISPUTAS)).filter(id => duenoV(U[id], v) !== id)
+  // Estados nacidos en la partida: se pintan encima, con su nombre
+  mapa.getSource('ficcion').setData(fc(fic ? regiones.features.filter(f => F.nuevos[f.properties.nombre]).map(f => {
+    const n = F.nuevos[f.properties.nombre], c = n.une ? color[n.une] : colorNuevo(f.properties.nombre)
+    return { ...f, properties: { nombre: f.properties.nombre, color: c, borde: c } }
+  }) : []))
   mapa.setFilter('rotulos', ['!', ['in', ['get', 'id'], ['literal', ocultos]]])
   mapa.setFilter('elegido', ['==', ['get', 'id'], v || ''])
   pintado = true
 }
 function pintarRegiones() {
   if (tema?.region) return mapa.getSource('regiones').setData(fc(regiones.features.filter(f => tema.region(f.properties.nombre)).map(f => ({ ...f, properties: { ...f.properties, tono: tema.region(f.properties.nombre) } }))))
-  const r = regiones.features.filter(f => abierto ? f.properties.pais === abierto : f.properties.tipo === 'armado')
+  const r = regiones.features.filter(f => abierto ? f.properties.pais === abierto : f.properties.tipo === 'armado').filter(f => modo !== 'ficcion' || !(F.nuevos[f.properties.nombre] || F.sofocadas[f.properties.nombre]))
   mapa.getSource('regiones').setData(fc(capas.conflictos || modo === 'conflictos' ? r : []))
 }
 // Encaja la pieza más grande, para no abrir el plano por islas lejanas
@@ -171,7 +213,7 @@ function volar(c, maxZoom) {
 
 // Abrir un país no cambia el mapa; su punto de vista se activa con el interruptor de la ficha (v)
 function elegir(id, v) {
-  const reg = R[id], nuevo = id !== actual
+  const reg = R[id], pue = P[id], nuevo = id !== actual
   actual = id
   abierto = reg ? reg.pais : id && info.paises[id] ? id : null
   const vista = v && info.paises[v] ? v : null
@@ -184,39 +226,64 @@ function elegir(id, v) {
   document.body.classList.toggle('con-ficha', !!id)
   if (!id) return
   const arriba = nuevo ? 0 : $('ficha').scrollTop
+  if (pue) {
+    $('ficha').innerHTML = fichaPueblo(pue, U, '<button class="x" data-cerrar aria-label="Cerrar ficha">✕</button>', t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]))
+    if (nuevo) volar(typeof pue.caja === 'string' ? JSON.parse(pue.caja) : pue.caja, 7)
+    return
+  }
+  if (reg && modo === 'ficcion' && F.nuevos[reg.nombre]) {
+    $('ficha').innerHTML = fichaNueva(reg.nombre, null, '<button class="x" data-cerrar aria-label="Cerrar ficha">✕</button>')
+    if (nuevo) volar(reg.caja, 7)
+    return
+  }
   if (reg) {
     $('ficha').innerHTML = fichaRegion(reg, grupos[reg.nombre], U)
+    if (modo === 'ficcion') $('ficha').querySelector('.cab')?.insertAdjacentHTML('afterend', bloqueFiccion(reg.pais, resultado, reg.nombre))
     verNovedades(id)
     $('ficha').scrollTop = arriba
     if (nuevo) volar(reg.caja, 8)
     return
   }
-  $('ficha').innerHTML = ficha(id, { U, info, regiones, facciones, partidos, vista })
+  $('ficha').innerHTML = ficha(id, { U, info, regiones, facciones, partidos, vista, modo })
+  if (modo === 'ficcion') {
+    // Un territorio dependiente se decide desde su metrópoli; uno independizado en la partida, por sí mismo
+    const quien = info.paises[id] || F.dueno[id] === id ? id : U[id].sov, solo = quien === id ? null : id
+    if (F.dueno[id] === id) $('ficha').querySelector('.cab p')?.replaceChildren('Independiente en la ficción')
+    const ancla = $('ficha').querySelector('.interruptor') || $('ficha').querySelector('.cab')
+    ancla?.insertAdjacentHTML('afterend', bloqueFiccion(quien, resultado, solo))
+  }
+  resultado = null
   verNovedades(id)
   $('ficha').scrollTop = arriba
   if (nuevo) volar(caja(id), 7)
 }
 // La selección vive en la dirección (#ESP, o #ESP~ESP con su punto de vista): así funciona el botón Atrás, también en Android
 const ir = (id, v = elegido) => { const h = (id || '') + (v ? '~' + v : ''); if (location.hash.slice(1) !== h) location.hash = h; else elegir(id, v) }
-const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] ? h : null, v] }
+const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] || P[h] ? h : null, v] }
 addEventListener('hashchange', () => elegir(...deHash()))
 
-// En la vista de separatismos las regiones se pintan en la capa «apoyo» (la de contornos está oculta)
-const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: [modo === 'separatismos' ? 'apoyo' : 'regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
+// En la vista de secesionismos las regiones se pintan en la capa «apoyo» y la de «regiones» está oculta
+const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: [modo === 'secesionismos' ? 'apoyo' : 'regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
 const bajo = e => {
   const d = mapa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['dependencias'] })[0]
   return d ? U[d.properties.id] : mapa.queryRenderedFeatures(e.point, { layers: ['unidades'] })[0]?.properties
 }
-mapa.on('click', e => { const nv = mapa.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['novedades'] })[0]; if (nv) return ir(nv.properties.id); const r = region(e); if (r) return ir(claveR(r.nombre)); const u = bajo(e); if (u) ir(u.id) })
+mapa.on('click', e => { const pb = pueblo(e); if (pb) return ir(claveP(pb.nombre)); const nv = mapa.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['novedades'] })[0]; if (nv) return ir(nv.properties.id); if (modo === 'ficcion') { const n = mapa.queryRenderedFeatures(e.point, { layers: ['ficcion'] })[0]; if (n && R[claveR(n.properties.nombre)]) return ir(claveR(n.properties.nombre)) } const r = region(e); if (r) return ir(claveR(r.nombre)); const u = bajo(e); if (u) ir(modo === 'ficcion' && F.dueno[u.id] && F.dueno[u.id] !== u.id ? F.dueno[u.id] : u.id) })
 if (matchMedia('(hover: hover)').matches) {
   mapa.on('mousemove', e => {
+    const pb = pueblo(e)
+    if (pb) { const p = $('pista'); p.hidden = false; mapa.getCanvas().style.cursor = 'pointer'; p.textContent = pb.nombre; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
     const u = bajo(e), p = $('pista')
     mapa.getCanvas().style.cursor = u ? 'pointer' : ''
     p.hidden = !u
     if (!u) return
     const r = region(e)
     const d = DISPUTAS[u.id], w = d && dueno(u, elegido)
-    p.textContent = r ? t('{0}, en {1}', t(r.nombre), U[r.pais].nombre) : d ? d.nombre + (w !== u.id ? ', ' + t(elegido ? 'parte de {0}' : 'bajo control de {0}', U[w].nombre) : '') : u.nombre + (u.sov !== u.id ? ', ' + t('territorio de {0}', U[u.sov].nombre) : '')
+    const ap = modo === 'secesionismos' && (resumenApoyo(r?.nombre) || resumenApoyo(u.es ?? u.nombre))
+    const fn = modo === 'ficcion' && mapa.queryRenderedFeatures(e.point, { layers: ['ficcion'] })[0]?.properties.nombre
+    if (fn) { p.textContent = `${fn} (nuevo Estado en la ficción)`; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
+    if (modo === 'ficcion' && F.dueno[u.id]) { p.textContent = F.dueno[u.id] === u.id ? `${u.nombre} (independiente en la ficción)` : `${u.nombre}, ahora de ${U[F.dueno[u.id]].nombre}`; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
+    p.textContent = ap ? `${r?.nombre || u.nombre}: ${ap}` : r ? `${r.nombre}, en ${U[r.pais].nombre}` : d ? d.nombre + (w !== u.id ? `, ${elegido ? 'parte de' : 'bajo control de'} ${U[w].nombre}` : '') : u.nombre + (u.sov !== u.id ? `, territorio de ${U[u.sov].nombre}` : '')
     p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`
   })
   mapa.on('mouseout', () => { $('pista').hidden = true })
@@ -225,6 +292,17 @@ $('salir').onclick = () => ir(actual, null)
 $('ficha').onclick = e => {
   const b = e.target.closest('button')
   if (!b) return
+  if (b.dataset.accion) {
+    const quien = R[actual] ? R[actual].pais : info.paises[actual] || F.dueno[actual] === actual ? actual : U[actual].sov
+    resultado = actuar(quien, b.dataset.accion, b.dataset.op)
+    pintar(elegido); pintarRegiones(); ponerLeyendaFiccion()
+    const arriba = $('ficha').scrollTop
+    elegir(actual, elegido)
+    $('ficha').scrollTop = arriba
+    $('ficha').querySelector('.resultado')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    return
+  }
+  if (b.dataset.reintegrar) { reintegrar(b.dataset.reintegrar); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); return ir(F.nuevos[b.dataset.reintegrar]?.de || R[actual]?.pais) }
   if (b.dataset.vista) ir(actual, elegido === b.dataset.vista ? null : b.dataset.vista)
   else if (b.dataset.cerrar != null) ir(null)
   else if (b.dataset.region && grupos[b.dataset.region]) ir(claveR(b.dataset.region))
@@ -250,7 +328,11 @@ $('q').oninput = () => {
   $('res').hidden = !t
   $('res').innerHTML = r.map(([, id, n]) => `<li><button data-id="${id}">${n}</button></li>`).join('') || `<li class="nada">${t('Ningún país con ese nombre')}</li>`
 }
-const cerrarBusca = () => { $('q').value = ''; $('res').hidden = true; $('q').blur() }
+// En móvil el buscador se despliega sobre la barra al pulsar la lupa
+const buscando = on => { $('barra').classList.toggle('buscando', on); $('lupa').setAttribute('aria-expanded', on) }
+$('lupa').onclick = () => { buscando(true); $('q').focus() }
+$('q').onblur = () => setTimeout(() => { if (!$('q').value) buscando(false) }, 150)
+const cerrarBusca = () => { $('q').value = ''; $('res').hidden = true; $('q').blur(); buscando(false) }
 $('res').onclick = e => { const b = e.target.closest('button'); if (b) { cerrarBusca(); ir(b.dataset.id) } }
 $('q').onkeydown = e => {
   const b = $('res').querySelector('button')

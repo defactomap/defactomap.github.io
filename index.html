@@ -11,10 +11,11 @@
 <div id="mapa"></div>
 <header id="barra">
   <strong id="marca">Defactomap</strong>
-  <div id="vista"><div id="vista-caja"><span id="vista-txt" data-t="Mundo de facto">Mundo de facto</span><small id="fecha"></small></div><button id="salir" hidden data-t="Volver a de facto">Volver a de facto</button></div>
-  <div id="busca"><input id="q" type="search" placeholder="Buscar país" aria-label="Buscar país" data-t-attr="placeholder aria-label" autocomplete="off"><ul id="res" hidden></ul></div>
-  <nav id="vistas" aria-label="Vistas del mapa" data-t-attr="aria-label"></nav>
+  <div id="menu-vistas"><button id="vistas-btn" aria-expanded="false" aria-controls="vistas" aria-label="Cambiar vista del mapa" data-t-attr="aria-label"></button><nav id="vistas" aria-label="Vistas del mapa" data-t-attr="aria-label"></nav></div>
+  <div id="vista"><div id="vista-caja"><span id="vista-txt" data-t="Mundo de facto">Mundo de facto</span><small id="fecha"></small></div><button id="salir" hidden title="Volver a de facto"><span class="largo-txt" data-t="Volver a de facto">Volver a de facto</span><span class="corto-txt" aria-hidden="true">✕</span></button></div>
   <select id="lengua" aria-label="Idioma" data-t-attr="aria-label"></select>
+  <button id="lupa" aria-label="Buscar país" data-t-attr="aria-label" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div id="busca"><input id="q" type="search" placeholder="Buscar país" aria-label="Buscar país" data-t-attr="placeholder aria-label" autocomplete="off"><ul id="res" hidden></ul></div>
 </header>
 <div id="leyenda" hidden></div>
 <aside id="ficha" hidden></aside>

@@ -49,6 +49,8 @@ for (let i = 0; i < qs.length; i += 300) for (const b of await sparql(`SELECT ?x
 let nuevos = 0
 for (const [q, l] of Object.entries(pendientes)) { const v = [...new Set(l.map(t => es[qde[t]]).filter(Boolean))]; if (v.length) { sal[q].ideo = v; sal[q].wp = 1; nuevos++ } }
 for (const [q, l] of Object.entries(sal)) if (!l.pos.length && !l.ideo.length) delete sal[q]
+// En la web se dice «secesionismo», no «separatismo» (la etiqueta de Wikidata)
+for (const l of Object.values(sal)) l.ideo = [...new Set(l.ideo.map(t => t.replace(/separatis/g, 'secesionis')))]
 console.log(faltan.length, 'incompletos en Wikidata;', nuevos, 'completados con Wikipedia')
 if (Object.keys(sal).length < ids.size / 2) throw new Error('Datos de partidos incompletos: no se guardan')
 fs.writeFileSync('public/data/partidos.json', JSON.stringify(sal))

@@ -28,7 +28,7 @@ export const APOYO = {
   'Texas': { si: 33, no: 39, fecha: 'febrero de 2024', quien: 'Redfield & Wilton Strategies', nota: 'El Texas Nationalist Movement presentó en 2024 más de 140.000 firmas para votar la secesión. En 2016, Public Policy Polling daba un 26 % a favor y un 59 % en contra.', url: W + 'Texas_secession_movements' },
   'Islas Feroe': { si: 41, fecha: 'septiembre de 2026', quien: 'Spyr para Kringvarp Føroya (KVF)', nota: 'Pregunta parecida a la del referéndum de 1946. Ante opciones concretas de futuro, el 30 % elige separarse de Dinamarca y el 13 % mantener el estatus actual. Una encuesta de Spyr de 2023, encargada por el independentista Tjóðveldi, daba un 60 %.', url: 'https://www.dailynorthern.com/31715/faroese-independence-vote-still-divides-opinion-80-years-on/' }
 }
-// Lugares con un movimiento separatista o autonomista del que no tengo ninguna encuesta fiable
+// Lugares con un movimiento secesionista o autonomista del que no tengo ninguna encuesta fiable
 // Lugares con un movimiento activo del que no hay encuestas fiables: se explica por qué se incluyen
 const SIN = {
   'Andalucía': 'Hay organizaciones independentistas activas, como Nación Andaluza y la Asamblea Nacional de Andalucía, pero sin escaños. No hay encuestas sobre independencia; en 2025, el 83,7 % se declaraba muy o bastante orgulloso de ser español (Fundación Centro de Estudios Andaluces).',
@@ -38,14 +38,14 @@ const SIN = {
   'Chechenia': 'Dos guerras de independencia (1994-1996 y 1999-2009). Hoy hay un gobierno de Ichkeria en el exilio y batallones chechenos que combaten en Ucrania. Bajo Kadírov no se pueden hacer encuestas libres.',
   'Papúa Occidental': 'Guerrilla independentista activa y protestas frecuentes. Indonesia no permite encuestas sobre la cuestión.',
   'Jammu y Cachemira': 'Insurgencia desde 1989 y territorio reclamado por India y Pakistán. No hay encuestas recientes y fiables sobre la independencia.',
-  'Baluchistán': 'Insurgencia armada separatista con ataques frecuentes. No hay encuestas fiables.',
+  'Baluchistán': 'Insurgencia armada secesionista con ataques frecuentes. No hay encuestas fiables.',
   'Tigray': 'Guerra con el gobierno etíope entre 2020 y 2022; algunos sectores piden la independencia. No hay encuestas.',
   'Rakáin': 'El Ejército de Arakán controla casi todo el estado en plena guerra civil. Pide autogobierno; no hay encuestas.',
   'Kachin': 'Guerrilla que controla parte del estado. Pide autonomía en un Myanmar federal más que la independencia; no hay encuestas.',
   'Shan': 'Varios ejércitos étnicos controlan territorio. La mayoría pide autonomía en un Myanmar federal; no hay encuestas.',
   'Kayin y Kayah': 'Guerrillas karen y karenni que controlan territorio. Piden autonomía en un Myanmar federal; no hay encuestas.',
   'Hawái': 'Movimiento por la soberanía hawaiana, que cuestiona el derrocamiento del reino en 1893 y la anexión a EE. UU. Va de la autonomía indígena a la independencia; no hay encuestas fiables.',
-  'Ambazonia': 'Guerra separatista desde 2017 en las regiones anglófonas de Camerún; las milicias controlan zonas rurales. No hay encuestas.',
+  'Ambazonia': 'Guerra secesionista desde 2017 en las regiones anglófonas de Camerún; las milicias controlan zonas rurales. No hay encuestas.',
   'Biafra': 'El IPOB pide la independencia de Biafra, que ya se proclamó entre 1967 y 1970. Su líder, Nnamdi Kanu, ha sido juzgado en Nigeria. No hay encuestas fiables.',
   'Cabinda': 'El FLEC lucha desde 1975 por la independencia de este enclave petrolero, separado del resto de Angola. No hay encuestas.',
   'Karakalpakistán': 'República autónoma. En 2022 hubo protestas con decenas de muertos cuando Uzbekistán intentó quitarle el derecho a separarse por referéndum. No se pueden hacer encuestas libres.',
@@ -58,7 +58,7 @@ for (const [n, porque] of Object.entries(SIN)) APOYO[n] = { sin: true, porque }
 import { t, lengua } from './idioma.js'
 const antiguo = f => new Date().getFullYear() - +f.match(/\d{4}/)[0] >= 4
 const n = v => ['en'].includes(lengua) ? String(v) : String(v).replace('.', ',')
-export const resumenApoyo = nombre => { const a = APOYO[nombre]; return a?.corto ? a.corto : a?.si ? t('Apoyo: {0} % ({1})', n(a.si) + (a.hasta ? '-' + a.hasta : ''), a.fecha.match(/\d{4}/)[0]) : '' }
+export const resumenApoyo = nombre => { const a = APOYO[nombre]; return a?.sin ? t('sin encuestas fiables') : a?.corto ? a.corto : a?.si ? `${n(a.si)}${a.hasta ? '-' + a.hasta : ''} % ${a.etiqueta || t('a favor')} (${a.quien}, ${a.fecha.match(/\d{4}/)[0]})` : '' }
 export function bloqueApoyo(nombre) {
   const a = APOYO[nombre]
   if (!a) return ''
@@ -67,5 +67,5 @@ export function bloqueApoyo(nombre) {
   return `<section><h3>${a.tema || t('Apoyo a la independencia')}</h3>
   <div class="apoyo" aria-hidden="true"><i class="${a.contra ? "no" : "si"}" style="width:${a.si}%"></i>${a.hasta ? `<i class="duda" style="width:${a.hasta - a.si}%"></i>` : ''}${a.no ? `<i class="ns" style="width:${resto}%"></i><i class="no" style="width:${a.no}%"></i>` : ''}</div>
   <p class="cifras"><span><b>${n(a.si)}${a.hasta ? "-" + a.hasta : ""} %</b> ${a.etiqueta || t('a favor')}</span>${resto ? `<span><b>${n(resto)} %</b> ${t('otros o no sabe')}</span>` : ''}${a.no ? `<span><b>${n(a.no)} %</b> ${t('en contra')}</span>` : ''}</p>
-  <p class="sub">${a.quien}, ${a.fecha}. <a href="${a.url}" target="_blank" rel="noopener">${t('Ver fuente')}</a></p>${antiguo(a.fecha) ? `<p class="viejo">${t('Dato antiguo: puede no reflejar la opinión actual.')}</p>` : ''}${a.nota ? `<p class="sub">${a.nota}</p>` : ''}</section>`
+  <p class="fuente"><span>${t(/referéndum|referendum|référendum|referèndum/i.test(a.quien) ? 'Dónde se votó' : 'Dónde lo he visto')}</span><b>${a.quien}</b>, ${a.fecha} · <a href="${a.url}" target="_blank" rel="noopener">${t(/wikipedia\.org/.test(a.url) ? 'ver en Wikipedia, que cita la encuesta' : 'ver la fuente')}</a></p>${antiguo(a.fecha) ? `<p class="viejo">${t('Dato antiguo: puede no reflejar la opinión actual.')}</p>` : ''}${a.nota ? `<p class="sub"><b>${t('Otras encuestas y contexto:')}</b> ${a.nota}</p>` : ''}</section>`
 }

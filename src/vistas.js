@@ -1,11 +1,15 @@
 // Vistas temáticas del mapa: colores y leyenda de cada una
 import { APOYO } from './apoyo.js'
+import { PARLAMENTOS } from './reconocimiento.js'
+import { colorConflicto, leyendaConflictos } from './conflictos.js'
+import { leyendaPueblos } from './pueblos.js'
 import { t, locale } from './idioma.js'
 
 export const VISTAS = [
   ['facto', '◩', 'De facto'],
   ['conflictos', '⚔', 'Conflictos'],
-  ['separatismos', '✊', 'Secesionismo'],
+  ['secesionismos', '✊', 'Secesionismo'],
+  ['pueblos', '❖', 'Pueblos'],
   ['politica', '⚖', 'Política'],
   ['demografia', '👥', 'Demografía'],
   ['militar', '🛡', 'Militar'],
@@ -20,6 +24,28 @@ export const POS = [
 ]
 const POS_C = Object.fromEntries(POS)
 POS_C['libertarismo de derecha'] = POS_C.derecha
+// Eje izquierda-derecha: 0 extrema izquierda … 6 extrema derecha
+const EJE = { 'extrema izquierda': 0, 'izquierda radical': 0.5, 'izquierda': 1, 'centroizquierda': 2, 'centrismo': 3, 'partido atrapalotodo': 3, 'moderado': 3, 'sincretismo político': 3, 'centroderecha': 4, 'derecha': 5, 'libertarismo de derecha': 5, 'derecha alternativa': 5.5, 'extrema derecha': 6, 'extrema dreta': 6 }
+const media = l => l.reduce((a, b) => a + b, 0) / l.length
+const posPartido = (q, partidos) => { const l = (partidos[q]?.pos || []).map(p => EJE[p]).filter(v => v != null); return l.length ? media(l) : null }
+// Posición del país: media del parlamento ponderada por escaños (si se conoce al menos el 60 %), si no, la del partido que gobierna
+export function ejePais(id, { info, partidos }) {
+  const g = PARLAMENTOS[id]?.g
+  if (g) {
+    let s = 0, n = 0, total = 0
+    for (const [, esc, , q, pos] of g) { total += esc; const v = pos ?? posPartido(q, partidos); if (v != null) { s += v * esc; n += esc } }
+    if (total && n / total >= 0.6) return { v: s / n, de: 'parlamento', parte: n / total }
+  }
+  const p = info.paises[id], q = p?.gobierno?.partidoId || p?.estado?.partidoId
+  const v = posPartido(q, partidos)
+  return v != null ? { v, de: 'gobierno' } : null
+}
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
+export function colorEje(v) {
+  const i = Math.min(5, Math.floor(v)), t = v - i, a = hex(POS[i][1]), b = hex(POS[i + 1][1])
+  return '#' + a.map((x, k) => Math.round(x + (b[k] - x) * t).toString(16).padStart(2, '0')).join('')
+}
+export const nombreEje = v => POS[Math.round(v)][0]
 const BLOQ = [['OTAN', '#4f86d4'], ['OTSC', '#c8372d'], ['OCS (sin alianza militar)', '#e3bd5b']]
 
 const n = (v, d = 1) => v.toLocaleString(locale, { maximumFractionDigits: d })
@@ -49,21 +75,18 @@ function cortes(vals) {
 export function vista(modo, ind, { info, partidos, armados }, indicador) {
   const P = ind.paises || {}
   if (modo === 'conflictos') return {
-    tono: id => armados.has(id) ? '#7a4a40' : GRIS,
-    leyenda: `<b>${t('Conflictos')}</b><p><i style="background:#7a4a40"></i>${t('País con zonas en manos de grupos armados')}</p><p>${t('Rojo: zonas armadas y frentes. Rayado: territorio disputado.')}</p>`
+    tono: id => colorConflicto(id, armados.has(id)) || GRIS,
+    leyenda: leyendaConflictos(GRIS)
   }
-  if (modo === 'separatismos') return {
-    tono: (id, u) => { const v = apoyo(u?.es); return v === undefined ? GRIS : tramoApoyo(v) },
+  if (modo === 'secesionismos') return {
+    tono: (id, u) => { const v = apoyo(u?.es ?? u?.nombre); return v === undefined ? GRIS : tramoApoyo(v) },
     region: nombre => { const v = apoyo(nombre); return v === undefined ? null : tramoApoyo(v) },
     leyenda: `<b>${t('Apoyo a la independencia')}</b>${['menos del 10 %', '10-20 %', '20-35 %', '35-50 %', '50-65 %', '65-80 %', 'más del 80 %'].map((x, i) => `<p><i style="background:${ESC[i]}"></i>${t(x)}</p>`).join('')}<p><i style="background:#8a8f86"></i>${t('Sin encuesta fiable (se explica en la ficha)')}</p><p class="sub">${t('Encuestas y referéndums; no votos a partidos.')}</p>`
   }
+  if (modo === 'pueblos') return { tono: () => SIN, leyenda: leyendaPueblos }
   if (modo === 'politica') return {
-    tono: id => {
-      const p = info.paises[id]; if (!p) return SIN
-      const q = p.gobierno?.partidoId || p.estado?.partidoId
-      return POS_C[partidos[q]?.pos?.[0]] || GRIS
-    },
-    leyenda: `<b>${t('Partido de quien gobierna')}</b>${POS.map(([x, c]) => `<p><i style="background:${c}"></i>${t(x)[0].toUpperCase() + t(x).slice(1)}</p>`).join('')}<p><i style="background:${GRIS}"></i>${t('Sin partido, sin posición clara o sin datos')}</p><p class="sub">${t('Posición izquierda-derecha del partido, según Wikidata.')}</p>`
+    tono: id => { if (!info.paises[id]) return SIN; const e = ejePais(id, { info, partidos }); return e ? colorEje(e.v) : GRIS },
+    leyenda: `<b>Orientación política</b><div class="degradado" style="background:linear-gradient(90deg,${POS.map(p => p[1]).join(',')})"></div><p class="extremos"><span>Extrema izquierda</span><span>Centro</span><span>Extrema derecha</span></p><p><i style="background:${GRIS}"></i>Sin datos suficientes</p><p class="sub">Media del parlamento ponderada por escaños. Si no hay parlamento o se desconoce la posición de más del 40 % de los escaños, cuenta el partido de quien gobierna. Posiciones: Wikidata.</p>`
   }
   if (modo === 'demografia' || modo === 'militar') {
     const ks = Object.entries(ind.ind || {}).filter(([, d]) => d.g === modo).map(([k]) => k)
