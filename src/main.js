@@ -9,7 +9,7 @@ import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
-import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
+import { ficha, fichaRegion, ponerBanderas, ponerMovimientos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
 import { banderaIndep } from './banderas-indep.js'
 import { t, cargarIdioma, nombrePais, LENGUAS, lengua, locale } from './idioma.js'
@@ -82,6 +82,7 @@ const pueblo = e => modo === 'pueblos' ? mapa.queryRenderedFeatures(e.point, { l
 const novedades = await alDia('novedades').catch(() => ({}))
 const banderasJson = await alDia('banderas').catch(() => ({}))
 ponerBanderas(banderasJson)
+ponerMovimientos(await alDia('movimientos').catch(() => ({})))
 // Parlamentos leídos de Wikipedia; los hechos a mano (reconocimiento.js) tienen prioridad
 for (const [k, v] of Object.entries(await alDia('parlamentos').catch(() => ({})))) PARLAMENTOS[k] ??= v
 for (const p of Object.values(PARLAMENTOS)) { tr(p, ['camara', 'fecha', 'orden']); for (const g of p.g) g[0] = t(g[0]) }

@@ -124,7 +124,10 @@ escribir('regiones', fc(regs))
 const N = (pais, ...n) => [pais, p => n.includes(p.name)], RG = (pais, ...n) => [pais, p => n.includes(p.region)], TODO = pais => [pais, () => true]
 const ULTRAMAR = ['Guyane française', 'Martinique', 'Guadeloupe', 'La Réunion', 'Mayotte']
 const PUEBLOS = [
-  ['Catalanes', 'sinestado', [RG('ESP', 'Cataluña', 'Valenciana', 'Islas Baleares'), N('FRA', 'Pyrénées-Orientales'), TODO('AND')]],
+  ['Catalanes', 'sinestado', [RG('ESP', 'Cataluña')]],
+  ['Valencianos', 'sinestado', [RG('ESP', 'Valenciana')]],
+  ['Baleares', 'sinestado', [RG('ESP', 'Islas Baleares')]],
+  ['Andorranos', 'estado', [TODO('AND')]],
   ['Vascos', 'sinestado', [RG('ESP', 'País Vasco', 'Foral de Navarra'), N('FRA', 'Pyrénées-Atlantiques')]],
   ['Gallegos', 'sinestado', [RG('ESP', 'Galicia')]],
   ['Asturleoneses', 'sinestado', [N('ESP', 'Asturias', 'León', 'Zamora')]],

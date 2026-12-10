@@ -15,7 +15,10 @@ export const leyendaPueblos = `<b>Pueblos y naciones</b>${Object.entries(TIPOS).
 
 // lengua, y una frase de contexto
 export const INFO = {
-  'Catalanes': ['catalán (valenciano en la Comunidad Valenciana)', 'Los «Países Catalanes»: Cataluña, la Comunidad Valenciana, Baleares, Andorra y el Rosellón, en Francia. Andorra es el único Estado con el catalán como lengua oficial única.'],
+  'Catalanes': ['catalán', 'Cataluña. La lengua catalana se habla también en la Comunidad Valenciana, Baleares, Andorra, la Franja de Aragón, el Rosellón y l\'Alguer, pero allí la mayoría no se considera catalana: la idea de los «Países Catalanes» es minoritaria.'],
+  'Valencianos': ['valenciano (catalán) y castellano', 'La mayoría se identifica como valenciana y española, no como catalana. Su lengua es una variedad del catalán, que el Estatuto llama valenciano.'],
+  'Baleares': ['catalán (mallorquín, menorquín, ibicenco) y castellano', 'Identidad insular: la mayoría se siente mallorquina, menorquina o ibicenca y española, no catalana. El Estatuto llama catalán a su lengua.'],
+  'Andorranos': ['catalán', 'Andorra es un Estado propio y el único con el catalán como lengua oficial única.'],
   'Vascos': ['euskera', 'Euskal Herria: el País Vasco y Navarra en España, y el País Vasco francés (dentro de Pirineos Atlánticos). En Navarra y en Francia el euskera es minoritario en buena parte del territorio.'],
   'Gallegos': ['gallego', 'Galicia, con lengua propia cercana al portugués. Hay hablantes también en zonas limítrofes de Asturias, León y Zamora.'],
   'Asturleoneses': ['asturleonés (asturiano, leonés)', 'Asturias y el antiguo reino de León. El asturiano tiene protección legal en Asturias, pero no es oficial.'],
