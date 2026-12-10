@@ -75,6 +75,15 @@ export const ENCUESTAS = {
   'Buriatos': [
     { donde: 'Buriatia, entre quienes declararon nacionalidad', partes: [['buriatos', 32.9]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%91%D1%83%D1%80%D1%8F%D1%82%D0%B8%D0%B8' }
   ],
+  'Osetios': [
+    { donde: 'Osetia del Norte, entre quienes declararon nacionalidad', partes: [['osetios', 68.1]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A1%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D0%BE%D0%B9_%D0%9E%D1%81%D0%B5%D1%82%D0%B8%D0%B8' }
+  ],
+  'Chechenos': [
+    { donde: 'Chechenia', partes: [['chechenos', 96.4]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A7%D0%B5%D1%87%D0%BD%D0%B8' }
+  ],
+  'Karachayos y circasianos': [
+    { donde: 'Karacháyevo-Cherkesia, entre quienes declararon nacionalidad', partes: [['karachayos', 44.4]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9A%D0%B0%D1%80%D0%B0%D1%87%D0%B0%D0%B5%D0%B2%D0%BE-%D0%A7%D0%B5%D1%80%D0%BA%D0%B5%D1%81%D0%B8%D0%B8' }
+  ],
   'Tibetanos': [
     { donde: 'Tíbet (Xizang)', partes: [['tibetanos', 86]], fuente: 'Censo de China', ano: 2020, url: 'http://www.stats.gov.cn' }
   ],
