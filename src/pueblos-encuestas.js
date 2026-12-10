@@ -1,5 +1,5 @@
 // Encuestas y censos sobre cuánta gente se identifica con cada pueblo del mapa.
-// Cada dato: { donde, partes: [[etiqueta, %, otra?]], fuente, ano, url }. «otra» marca una identidad distinta (color frío).
+// Cada dato: { donde, partes: [[etiqueta, %, otra?]], resto?, fuente, ano, url }. «resto» nombra lo que falta hasta 100 si no es solo «otros o no sabe». «otra» marca una identidad distinta (color frío).
 // Las partes se dibujan en barra, como el apoyo a la independencia; lo que falta hasta 100 es «otros o no sabe».
 // Solo datos con fuente; si no hay, la ficha lo dice.
 export const ENCUESTAS = {
@@ -9,6 +9,19 @@ export const ENCUESTAS = {
   ],
   'Vascos': [
     { donde: 'Euskadi', partes: [['solo vasco', 19], ['más vasco que español', 25], ['tan vasco como español', 40]], fuente: 'Sociómetro Vasco 85', ano: 2025, url: 'https://bideoak2.euskadi.eus/2025/02/14/news_99291/85_Euskal_Soziometroa.pdf' }
+  ],
+  'Gallegos': [
+    { donde: 'Galicia', partes: [['solo gallego', 7], ['más gallego que español', 19.5], ['tan gallego como español', 65.3], ['más español que gallego', 2.7, true], ['solo español', 3.9, true]], fuente: 'CIS, estudio 3437 (preelectoral)', ano: 2024, url: 'https://cis.es/documents/d/cis/es3437mar_a' }
+  ],
+  'Valencianos': [
+    { donde: 'Comunidad Valenciana', partes: [['solo valenciano', 1.7], ['más valenciano que español', 5.7], ['tan valenciano como español', 57.7], ['más español que valenciano', 9.4, true], ['solo español', 21.1, true]], fuente: 'CIS, estudio 3088 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3088mar_a' }
+  ],
+  'Andaluces': [
+    { donde: 'Andalucía', partes: [['más andaluz que español', 10.7], ['tan andaluz como español', 75.2], ['más español que andaluz', 8.1, true], ['solo español', 5.3, true]], fuente: 'Encuesta ERSA, vía Universidad de La Rioja', ano: 2013, url: 'https://documat.unirioja.es/descarga/articulo/6012861.pdf' }
+  ],
+  'Canarios': [
+    { donde: 'Canarias', partes: [['solo canario', 11.1], ['más canario que español', 41.3], ['más español que canario', 3.1, true], ['solo español', 0.5, true]], resto: 'tan canario como español, otros o no sabe', fuente: 'Gobierno de Canarias, estudio sobre identidad y patrimonio', ano: 2025, url: 'https://rtvc.es/canarias-presenta-mayor-estudio-identidad-patrimonio-2-diciembre-2025/' },
+    { donde: 'Canarias', partes: [['solo canario', 5], ['más canario que español', 37.2], ['tan canario como español', 52.1]], fuente: 'Sociobarómetro de Canarias, vía La Voz de Lanzarote', ano: 2021, url: 'https://www.lavozdelanzarote.com/en/canary-islands/52-1-of-islanders-feel-as-canarian-as-they-do-spanish_204466_102.html' }
   ],
   'Baleares': [
     { donde: 'Islas Baleares', partes: [['más balear que español', 12.1], ['tan balear como español', 39.4]], fuente: 'CIS, vía Majorca Daily Bulletin', ano: 2018, url: 'https://majorcadailybulletin.com/news/local/2018/12/26/54155/increased-public-support-for-eliminating-regional-government.html' }
@@ -72,7 +85,7 @@ export function bloqueEncuestas(nombre, esc) {
   return `<section><h3>Cuánta gente se siente así</h3>${ds.map(d => {
     const propias = d.partes.filter(p => !p[2]), otras = d.partes.filter(p => p[2])
     const resto = Math.max(0, +(100 - d.partes.reduce((s, p) => s + p[1], 0)).toFixed(1))
-    const tramos = [...propias.map((p, i) => [p, `s${Math.min(i, 3)}`]), ...(resto ? [[['otros o no sabe', resto], 'ns']] : []), ...otras.map(p => [p, 'no'])]
+    const tramos = [...propias.map((p, i) => [p, `s${Math.min(i, 3)}`]), ...(resto ? [[[d.resto || 'otros o no sabe', resto], 'ns']] : []), ...otras.map(p => [p, 'no'])]
     return `<p class="sub">${esc(d.donde)}</p>
   <div class="apoyo" aria-hidden="true">${tramos.map(([p, c]) => `<i class="${c}" style="width:${p[1]}%"></i>`).join('')}</div>
   <p class="cifras">${tramos.map(([p]) => `<span><b>${num(p[1])} %</b> ${esc(p[0])}</span>`).join('')}</p>
