@@ -187,6 +187,13 @@ figcaption em{font-style:normal;font-size:16px}
 .opciones button:disabled{opacity:.45;cursor:default}
 .opciones b{display:block;font-weight:600;font-size:16px}
 .opciones span{font-size:13px;color:var(--mu)}
+.opciones button.sel{border-color:var(--oro);background:#2a2618}
+.opciones b em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--oro);margin-left:6px}
+.ficcion h3.tema{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:16px 0 2px}
+.reco{display:flex;align-items:center;gap:5px;padding:4px 0;font-size:15px}
+.reco span{flex:1}
+.reco button{padding:3px 10px;border:1px solid var(--ln);background:var(--ac2);font-size:14px}
+.reco button.sel{border-color:var(--oro);background:#2a2618;color:var(--oro)}
 .reiniciar{margin-top:8px;padding:6px 10px;border:1px solid var(--ln);color:var(--oro)}
 /* Banderas independentistas sobre el mapa (vista de secesionismo) */
 .bandera-sec{display:block;line-height:0;border:1px solid #0c0f10;box-shadow:0 2px 6px #0009;background:#fff}

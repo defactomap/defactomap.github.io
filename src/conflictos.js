@@ -67,3 +67,4 @@ export function bloqueConflictos(id, U) {
 // Para la vista de ficción
 export const conflictosDe = id => porPais[id] || []
 export const tropasEn = id => D.tropas[id] || []
+export const conflictoPorClave = k => D.conflictos[k]
