@@ -103,8 +103,16 @@ async function leer(titulo, w) {
   const g = limpio(g0 || '').replace(/<\/?(span|div|sup|small|b|i)[^>]*>/gi, m => /background(-color)?:\s*#/i.test(m) ? m : '')
   const total = +(limpio(s0 || '').replace(/<[^>]+>/g, '').match(/\d[\d,]*/)?.[0].replace(/,/g, '') || 0)
   const eleccion = limpio(campo(w, 'last_election1') || campo(w, 'last_election')).replace(/\{\{[^|}]*\|([^}]*)}}/g, (_, x) => x.split('|').filter(v => /^\d+$/.test(v)).join('-')).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '').trim()
+  // Grupo con nota que lo desglosa: su primer partido sirve para situarlo si el grupo no tiene posición propia
+  // (los grupos parlamentarios franceses, p. ej., no la tienen en Wikidata, pero sí Renacimiento o Agrupación Nacional)
+  const sustituto = {}
+  for (const m of (g0 || '').replace(/<!--[\s\S]*?-->/g, '').matchAll(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\][^\n\[]*?<ref\b[^>]*[^/]>((?:(?!\[\[|<\/ref)[\s\S]){0,800})\[\[([^\]|#]+)/gi)) sustituto[m[1].trim()] ??= m[3].trim()
   const grupos = []
-  for (const linea of g.split(/\n|<br\s*\/?>/i)) {
+  // Miembros sin voto (Jersey: el Bailiff, el Deán…): no son escaños y se descuentan del total
+  let sinVoto = false, descuento = 0
+  for (const linea of g.split(/\n|<br\s*\/?>|<\/?li>/i)) {
+    if (/'''/.test(linea)) { sinVoto = /non-voting|ex[ -]officio/i.test(linea); if (sinVoto) descuento += +(linea.replace(/<[^>]+>/g, '').match(/\((\d+)\)/)?.[1] || 0) }
+    if (sinVoto) continue
     const sinEnlace = !/\[\[/.test(linea)
     if (sinEnlace && (!/Legend\/styles|^\s*[*:]/.test(linea) || /'''/.test(linea))) continue
     const n = [...linea.replace(/\(\[\[[^\]|]*\|(\d+)\]\]\)/g, '($1)').replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').matchAll(/(?:\(|:\s*|–\s*|-\s*)(\d{1,4})\s*(?:\)|seats?|$)/gi)].pop()
@@ -116,10 +124,10 @@ async function leer(titulo, w) {
     if (/'''/.test(linea) || (!color && /government|opposition|coalition|confidence|supported|majority|minority/i.test(linea.replace(/\[\[[^\]]*\]\]/g, '')))) continue
     if (/^\d+$/.test(e.nombre)) e.nombre = linea.replace(/\[\[[^\]]*\]\]/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/^[\s*:]+/, '').split(/\s*\(/)[0].trim()
     if (!e.nombre) continue
-    grupos.push({ nombre: e.nombre, art: e.art, n: +n[1], color: color ? '#' + color.slice(1).toLowerCase() : null })
+    grupos.push({ nombre: e.nombre, art: e.art, sus: sustituto[e.art], n: +n[1], color: color ? '#' + color.slice(1).toLowerCase() : null })
   }
   if (process.env.VER) console.log('\n#####', titulo, total, '\n' + g.slice(0, 2500), '\n=>', JSON.stringify(grupos.map(x => [x.nombre, x.n])))
-  return { grupos, total, eleccion }
+  return { grupos, total: total - descuento, eleccion }
 }
 
 const sal = {}, fallos = []
@@ -143,7 +151,7 @@ for (const [id, t] of Object.entries(camara)) {
 
 if (process.env.VER) process.exit()
 // 3. Partidos: QID y posición política para ordenarlos de izquierda a derecha
-const arts = [...new Set(Object.values(sal).flatMap(p => p.grupos.map(g => g.art)))]
+const arts = [...new Set(Object.values(sal).flatMap(p => p.grupos.flatMap(g => [g.art, g.sus]).filter(Boolean)))]
 const qid = {}
 for (let i = 0; i < arts.length; i += 50) {
   const r = await wiki({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: 1, titles: arts.slice(i, i + 50).join('|') })
@@ -182,6 +190,7 @@ for (const b of await sparql(`SELECT ?t ?l WHERE { VALUES ?t { ${tits.map(t => J
 const MESES = { January: 'enero', February: 'febrero', March: 'marzo', April: 'abril', May: 'mayo', June: 'junio', July: 'julio', August: 'agosto', September: 'septiembre', October: 'octubre', November: 'noviembre', December: 'diciembre' }
 const mes = m => MESES[m] || m
 const fechaEs = t => t
+  .replace(/\b(\d{1,2}) ([A-Z][a-z]+) and (\d{1,2}) ([A-Z][a-z]+) (\d{4})/g, (x, d, m, d2, m2, y) => MESES[m] && MESES[m2] ? `${d} de ${mes(m)} y ${d2} de ${mes(m2)} de ${y}` : x)
   .replace(/\b([A-Z][a-z]+) (\d{1,2}), (\d{4})/g, (x, m, d, y) => MESES[m] ? `${d} ${m} ${y}` : x)
   .replace(/\b(\d{1,2})(?:[–-](\d{1,2}))? ([A-Z][a-z]+) (\d{4})/g, (x, d, d2, m, y) => MESES[m] ? `${d2 ? d + '–' + d2 : d} de ${mes(m)} de ${y}` : x)
   .replace(/\b([A-Z][a-z]+) (\d{4})\b/g, (x, m, y) => MESES[m] ? `${mes(m)} de ${y}` : x)
@@ -190,7 +199,7 @@ const fechaEs = t => t
 const PALETA = ['#8a8f87', '#a39a7d', '#7d8fa3', '#9a7da3', '#7da39a']
 const out = {}
 for (const [id, p] of Object.entries(sal)) {
-  let g = p.grupos.map((x, k) => ({ ...x, q: qid[x.art], k, l: lugar(qid[x.art]) }))
+  let g = p.grupos.map((x, k) => ({ ...x, q: qid[x.art], k, l: lugar(qid[x.art])[1] || !x.sus ? lugar(qid[x.art]) : lugar(qid[x.sus]) }))
   // Los de posición desconocida van al centro, en el orden del recuadro de Wikipedia
   g.sort((a, b) => (a.l[0] ?? 3) - (b.l[0] ?? 3) || a.k - b.k)
   const sin = g.filter(x => !x.l[1]).reduce((s, x) => s + x.n, 0), ded = g.filter(x => x.l[1] === 'i').reduce((s, x) => s + x.n, 0)
