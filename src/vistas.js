@@ -4,7 +4,7 @@ import { APOYO } from './apoyo.js'
 export const VISTAS = [
   ['facto', '◩', 'De facto'],
   ['conflictos', '⚔', 'Conflictos'],
-  ['separatismos', '✊', 'Separatismos'],
+  ['secesionismos', '✊', 'Secesionismos'],
   ['politica', '⚖', 'Política'],
   ['demografia', '👥', 'Demografía'],
   ['militar', '🛡', 'Militar'],
@@ -51,7 +51,7 @@ export function vista(modo, ind, { info, partidos, armados }, indicador) {
     tono: id => armados.has(id) ? '#7a4a40' : GRIS,
     leyenda: `<b>Conflictos</b><p><i style="background:#7a4a40"></i>País con zonas en manos de grupos armados</p><p>Rojo: zonas armadas y frentes. Rayado: territorio disputado.</p>`
   }
-  if (modo === 'separatismos') return {
+  if (modo === 'secesionismos') return {
     tono: (id, u) => { const v = apoyo(u?.nombre); return v === undefined ? GRIS : tramoApoyo(v) },
     region: nombre => { const v = apoyo(nombre); return v === undefined ? null : tramoApoyo(v) },
     leyenda: `<b>Apoyo a la independencia</b>${['menos del 10 %', '10-20 %', '20-35 %', '35-50 %', '50-65 %', '65-80 %', 'más del 80 %'].map((t, i) => `<p><i style="background:${ESC[i]}"></i>${t}</p>`).join('')}<p><i style="background:#8a8f86"></i>Sin encuesta fiable (se explica en la ficha)</p><p class="sub">Encuestas y referéndums; no votos a partidos.</p>`

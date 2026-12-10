@@ -45,7 +45,7 @@ const G = {
     { nombre: 'Partido de los Trabajadores de Kurdistán (PKK)', meta: 'Derechos y autonomía kurdos', lideres: [['Q191530', 'Fundador, encarcelado desde 1999'], ['Q611767', 'Mando militar'], ['Q616132', 'Dirección de la KCK'], ['Q25476922', 'Dirección de la KCK']] }] },
   'Kurdistán iraquí': { situacion: 'Región autónoma reconocida por la Constitución, con fuerzas propias y disputas con Bagdad por el petróleo y Kirkuk.', grupos: [
     { nombre: 'Gobierno Regional del Kurdistán', meta: 'Mantener y ampliar su autonomía', fuerza: 'Peshmerga', lideres: [['Nechirvan Barzani', 'Presidencia'], ['Masrour Barzani', 'Jefatura de Gobierno']] }] },
-  'Baluchistán': { situacion: 'Insurgencia separatista con ataques a fuerzas de seguridad e intereses chinos.', grupos: [
+  'Baluchistán': { situacion: 'Insurgencia secesionista con ataques a fuerzas de seguridad e intereses chinos.', grupos: [
     { nombre: 'Ejército de Liberación de Baluchistán', meta: 'Independencia de Baluchistán', lideres: [['Bashir Zeb', 'Mando']] },
     { nombre: 'Frente de Liberación de Baluchistán', meta: 'Independencia de Baluchistán', lideres: [['Q4076852', 'Liderazgo', 'Allah Nazar Baloch']] }] },
   'Jaiber Pastunjuá': { situacion: 'Insurgencia yihadista en la frontera con Afganistán.', grupos: [

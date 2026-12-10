@@ -10,7 +10,7 @@ import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas } from './ficha.js'
-import { APOYO } from './apoyo.js'
+import { APOYO, resumenApoyo } from './apoyo.js'
 
 maplibregl.setWorkerUrl(workerUrl)
 const $ = i => document.getElementById(i)
@@ -67,7 +67,8 @@ const rotulos = await json(ruta('rotulos'))
 // Vistas temáticas (barra superior): cambian los colores del mapa y muestran una leyenda
 const indicadores = await alDia('indicadores').catch(() => ({}))
 const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
-let modo = localStorage.getItem('modo') || 'facto', indicador = null, tema = null
+// «separatismos» era el nombre anterior de la vista de secesionismos
+let modo = (localStorage.getItem('modo') || 'facto').replace('separatismos', 'secesionismos'), indicador = null, tema = null
 $('vistas').innerHTML = VISTAS.map(([k, ic, t]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t}"><span aria-hidden="true">${ic}</span><b>${t}</b></button>`).join('')
 function ponerModo(m) {
   modo = m; localStorage.setItem('modo', m)
@@ -78,7 +79,7 @@ function ponerModo(m) {
   if (v) $('vistas-btn').innerHTML = `<span aria-hidden="true">${v[1]}</span><b>${v[2]}</b><i aria-hidden="true">▾</i>`
   $('leyenda').hidden = !tema && m !== 'ficcion'
   $('leyenda').innerHTML = m === 'ficcion' ? '<b>Política ficción</b><p class="sub">En diseño: aquí podrás crear escenarios y «qué pasaría si» sin tocar el mapa real.</p>' : tema?.leyenda || ''
-  mapa.setLayoutProperty('regiones', 'visibility', m === 'separatismos' ? 'none' : 'visible')
+  mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' ? 'none' : 'visible')
   if (pintado) { pintar(elegido); pintarRegiones() }
 }
 // En móvil las vistas son un menú desplegable dentro de la barra
@@ -194,7 +195,8 @@ const ir = (id, v = elegido) => { const h = (id || '') + (v ? '~' + v : ''); if 
 const deHash = () => { const [h, v] = decodeURIComponent(location.hash.slice(1)).split('~'); return [U[h] || R[h] ? h : null, v] }
 addEventListener('hashchange', () => elegir(...deHash()))
 
-const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: ['regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
+// En la vista de secesionismos las regiones se pintan en la capa «apoyo» y la de «regiones» está oculta
+const region = e => { const r = mapa.queryRenderedFeatures(e.point, { layers: [modo === 'secesionismos' ? 'apoyo' : 'regiones'] })[0]?.properties; return r && grupos[r.nombre] ? r : null }
 const bajo = e => {
   const d = mapa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['dependencias'] })[0]
   return d ? U[d.properties.id] : mapa.queryRenderedFeatures(e.point, { layers: ['unidades'] })[0]?.properties
@@ -208,7 +210,8 @@ if (matchMedia('(hover: hover)').matches) {
     if (!u) return
     const r = region(e)
     const d = DISPUTAS[u.id], w = d && dueno(u, elegido)
-    p.textContent = r ? `${r.nombre}, en ${U[r.pais].nombre}` : d ? d.nombre + (w !== u.id ? `, ${elegido ? 'parte de' : 'bajo control de'} ${U[w].nombre}` : '') : u.nombre + (u.sov !== u.id ? `, territorio de ${U[u.sov].nombre}` : '')
+    const ap = modo === 'secesionismos' && (resumenApoyo(r?.nombre) || resumenApoyo(u.nombre))
+    p.textContent = ap ? `${r?.nombre || u.nombre}: ${ap}` : r ? `${r.nombre}, en ${U[r.pais].nombre}` : d ? d.nombre + (w !== u.id ? `, ${elegido ? 'parte de' : 'bajo control de'} ${U[w].nombre}` : '') : u.nombre + (u.sov !== u.id ? `, territorio de ${U[u.sov].nombre}` : '')
     p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`
   })
   mapa.on('mouseout', () => { $('pista').hidden = true })
