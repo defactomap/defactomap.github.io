@@ -17,7 +17,7 @@ export const ENCUESTAS = {
   'Galeses': [
     ['En Gales, el 55,2 % se declara solo galés', 'Censo (ONS)', 2021, 'https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/bulletins/nationalidentityenglandandwales/census2021']
   ],
-  'Irlandeses': [
+  'Norirlandeses': [
     ['En Irlanda del Norte: solo irlandés 29,1 %, solo británico 31,9 %, solo norirlandés 19,8 %', 'Censo (NISRA)', 2021, 'https://build.nisra.gov.uk/en/standard/MS-B15']
   ],
   'Tiroleses del Sur': [
@@ -34,6 +34,9 @@ export const ENCUESTAS = {
   ],
   'Aimaras': [
     ['En Perú, el 2,4 % (de 12 años o más) se identifica como aimara', 'Censo (INEI)', 2017, 'https://www.inei.gob.pe']
+  ],
+  'Tártaros': [
+    ['Tártaros en Tatarstán: 53,6 % de quienes declararon nacionalidad', 'Censo de Rusia, vía Wikipedia', 2021, 'https://ru.wikipedia.org/wiki/Татарстан']
   ],
   'Tibetanos': [
     ['Tibetanos en el Tíbet (Xizang): 86 % de la población', 'Censo de China', 2020, 'http://www.stats.gov.cn']
