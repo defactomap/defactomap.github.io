@@ -206,7 +206,8 @@ for (const [id, p] of Object.entries(sal)) {
   out[id] = {
     camara: nombreEs[p.camara] ? nombreEs[p.camara][0].toUpperCase() + nombreEs[p.camara].slice(1) : p.camara, fecha: fechaEs(p.fecha.split(/\||}}|\n/)[0].trim()), fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.camara.replace(/ /g, '_')),
     orden: sin ? `Orden aproximado: no se conoce la posición política de ${sin} de ${p.total} escaños${ded ? `, y la de otros ${ded} se deduce de su ideología` : ''}.` : ded ? `Orden aproximado: la posición de ${ded} de ${p.total} escaños se deduce de su ideología.` : '',
-    g: g.map((x, i) => [x.nombre, x.n, x.color || color[x.q] || PALETA[i % PALETA.length], x.q].filter(v => v != null))
+    // 5.º valor: posición en el eje izquierda-derecha (0-6), para la vista de política
+    g: g.map((x, i) => { const v = [x.nombre, x.n, x.color || color[x.q] || PALETA[i % PALETA.length], x.q].filter(v => v != null); if (x.l[0] != null) { v[3] = x.q || ''; v[4] = Math.round(x.l[0] * 10) / 10 } return v })
   }
 }
 fs.writeFileSync('public/data/parlamentos.json', JSON.stringify(out))

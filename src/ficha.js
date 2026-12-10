@@ -1,5 +1,6 @@
 import { bloqueApoyo, resumenApoyo } from './apoyo.js'
 import { bloqueConflictos } from './conflictos.js'
+import { ejePais, colorEje, nombreEje } from './vistas.js'
 import { DISPUTAS, RECLAMADOS, reconoce, PARLAMENTOS } from './reconocimiento.js'
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -73,6 +74,14 @@ export function fichaRegion(r, d, U) {
   <p class="aviso">${!d.grupos.length ? 'La zona marcada es la región entera.' : `La zona marcada es la región donde actúan, no el territorio exacto que controlan. Fotos: Wikidata. Cargos y apoyos exteriores: borrador pendiente de verificar.`}</p>`
 }
 
+// Orientación política del país en la vista de política: posición en el eje y de dónde sale
+function bloqueEje(id, info, partidos) {
+  const e = ejePais(id, { info, partidos })
+  if (!e) return '<section><h3>Orientación política</h3><p class="sub">Sin datos suficientes: no se conoce la posición de su parlamento ni del partido que gobierna.</p></section>'
+  return `<section><h3>Orientación política</h3><div class="eje"><i style="left:${(e.v / 6 * 100).toFixed(1)}%;background:${colorEje(e.v)}"></i></div><p class="extremos"><span>Extrema izquierda</span><span>Centro</span><span>Extrema derecha</span></p>
+  <p><b>${esc(nombreEje(e.v)[0].toUpperCase() + nombreEje(e.v).slice(1))}</b> (${e.v.toFixed(1).replace('.', ',')} sobre 6)</p>
+  <p class="sub">${e.de === 'parlamento' ? `Media del parlamento ponderada por escaños (se conoce la posición del ${Math.round(e.parte * 100)} % de ellos).` : 'Posición del partido de quien gobierna: no hay parlamento o se desconoce la de demasiados escaños.'}</p></section>`
+}
 export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo }) {
   const p = info.paises[id], propia = DISPUTAS[id], est = propia ? estatus(id, propia, U) : ''
   if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
@@ -101,7 +110,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo 
   const bloque = (t, xs) => xs.length ? `<section><h3>${t}</h3>${xs.map(fila).join('')}</section>` : ''
   return `${cerrar}<div class="cab">${cabB(id, p.bandera)}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(p.sistema || '')}</p></div></div>
   <button class="interruptor" data-vista="${id}" role="switch" aria-checked="${vista === id}"><i></i><span>Ver el mundo según ${esc(U[id].nombre)}<small>${vista === id ? 'Fronteras según lo que reconoce' : 'Ahora ves el mundo de facto'}</small></span></button>
-  ${modo === 'conflictos' ? bloqueConflictos(id, U) : ''}
+  ${modo === 'conflictos' ? bloqueConflictos(id, U) : ''}${modo === 'politica' ? bloqueEje(id, info, partidos) : ''}
   <dl><div><dt>Capital</dt><dd>${esc(p.capital || 'Sin dato')}</dd></div><div><dt>Población</dt><dd>${p.poblacion ? gente(p.poblacion) : 'Sin dato'}</dd></div><div><dt>PIB</dt><dd>${p.pib ? dinero(p.pib) : 'Sin dato'}</dd></div></dl>
   ${lideres ? `<section class="lideres">${lideres}</section>` : ''}${est}
   ${poder.length ? `<section><h3>${poder.length > 1 ? 'Partidos' : 'Partido'} en la jefatura</h3><div class="partidos">${poder.map(([q, n]) => partido(n, q, partidos)).join('')}</div></section>` : ''}
