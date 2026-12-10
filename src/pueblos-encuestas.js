@@ -28,6 +28,12 @@ export const ENCUESTAS = {
   'Tártaros': [
     { donde: 'Tatarstán, entre quienes declararon nacionalidad', partes: [['tártaros', 53.6]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/Татарстан' }
   ],
+  'Taiwaneses': [
+    { donde: 'Taiwán', partes: [['taiwanés', 63.1], ['taiwanés y chino', 30.7], ['chino', 2.5, true]], fuente: 'Centro de Estudios Electorales (NCCU), vía Taipei Times', ano: 2026, url: 'https://www.taipeitimes.com/News/editorials/archives/2026/07/12/2003860595' }
+  ],
+  'Hongkoneses': [
+    { donde: 'Hong Kong (suma de «hongkonés» y «hongkonés en China»)', partes: [['hongkonés', 66], ['chino', 32, true]], fuente: 'HKPORI, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/Opinion_polling_on_Hong_Kong_identity' }
+  ],
   'Tibetanos': [
     { donde: 'Tíbet (Xizang)', partes: [['tibetanos', 86]], fuente: 'Censo de China', ano: 2020, url: 'http://www.stats.gov.cn' }
   ],
