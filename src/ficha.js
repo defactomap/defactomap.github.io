@@ -4,6 +4,13 @@ import { ejePais, colorEje, nombreEje } from './vistas.js'
 import { DISPUTAS, RECLAMADOS, reconoce, PARLAMENTOS } from './reconocimiento.js'
 import { t, locale } from './idioma.js'
 
+// Movimientos secesionistas (scripts/movimientos.mjs): motivos, partidos y organizaciones, ideología y líderes
+let MOV = {}
+export const ponerMovimientos = m => { MOV = m }
+const bloqueMov = n => { const m = MOV[n]; if (!m) return ''
+  const ent = e => `<div class="ent"><b>${esc(t(e.nombre))}</b><small>${esc([t(e.tipo), t(e.postura)].join(' · '))}</small>${e.ideologia.length ? `<p>${esc(t('Ideología: {0}', e.ideologia.map(i => t(i)).join(', ')))}</p>` : ''}${e.lideres.length ? `<div class="lideres">${e.lideres.map(l => persona(l, esc(t(l.cargo)))).join('')}</div>` : ''}</div>`
+  return `<section class="mov"><h3>${t('Por qué quieren separarse')}</h3><ul class="motivos">${m.motivos.map(s => `<li>${esc(t(s))}</li>`).join('')}</ul></section>${m.entidades.length ? `<section class="mov"><h3>${t('Partidos y organizaciones')}</h3>${m.entidades.map(ent).join('')}</section>` : ''}`
+}
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const num = n => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n)
 const gente = n => n >= 1e6 ? num(n / 1e6) + ' M' : num(n)
@@ -71,7 +78,7 @@ export function fichaRegion(r, d, U) {
   const dato = (k, v) => v ? `<div><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>` : ''
   const grupo = g => `<section><h3>${esc(g.nombre)}</h3>${g.meta || g.apoyos || g.fuerza ? `<dl class="uno">${dato('Objetivo', g.meta)}${dato('Fuerza propia', g.fuerza)}${dato('Apoyo exterior', g.apoyos)}</dl>` : ''}${g.lideres.length ? `<div class="lideres">${g.lideres.map(l => persona(l, l.cargo)).join('')}</div>` : `<p class="sub">${t('Sin un liderazgo confirmado.')}</p>`}</section>`
   return `${cerrar()}<div class="cab">${cabB('region:' + r.nombre)}<div><h2>${esc(t(r.nombre))}</h2><p><i class="t ${r.tipo}"></i>${esc(tipo(r.tipo, pais))}</p></div></div>
-  ${d.situacion ? `<p class="situacion">${esc(d.situacion)}</p>` : ''}${bloqueApoyo(r.nombre)}${d.grupos.map(grupo).join('')}
+  ${d.situacion ? `<p class="situacion">${esc(d.situacion)}</p>` : ''}${bloqueApoyo(r.nombre)}${bloqueMov(r.nombre)}${d.grupos.map(grupo).join('')}
   <section><button class="fila" data-ir="${r.pais}" data-v><span>${esc(t('Ver el mundo según {0}', pais))}</span></button></section>
   <p class="aviso">${t(!d.grupos.length ? 'La zona marcada es la región entera.' : 'La zona marcada es la región donde actúan, no el territorio exacto que controlan. Fotos: Wikidata. Cargos y apoyos exteriores: borrador pendiente de verificar.')}</p>`
 }
@@ -89,7 +96,7 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo 
   if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
   if (!p && U[id].sov !== id) {
     const rec = RECLAMADOS[id], fila = (k, t) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>${t}</em></button>`
-    return `${cerrar()}<div class="cab">${cabB(id)}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(t('Territorio de {0}', U[U[id].sov].nombre))}</p></div></div><section>${fila(U[id].sov, t('Lo administra'))}${rec ? fila(rec, t('Lo reclama')) : ''}</section>${bloqueApoyo(U[id].es)}`
+    return `${cerrar()}<div class="cab">${cabB(id)}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(t('Territorio de {0}', U[U[id].sov].nombre))}</p></div></div><section>${fila(U[id].sov, t('Lo administra'))}${rec ? fila(rec, t('Lo reclama')) : ''}</section>${bloqueApoyo(U[id].es)}${bloqueMov(U[id].es)}`
   }
   if (!p) return `${cerrar()}<div class="cab">${cabB(id)}<h2>${esc(propia?.nombre || U[id].nombre)}</h2></div>${est}`
   const mismo = p.estado && p.gobierno && p.estado.nombre === p.gobierno.nombre

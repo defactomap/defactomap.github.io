@@ -37,6 +37,7 @@ for (const d of Object.values(DISPUTAS)) { pon(d.nombre); pon(d.texto) }
 for (const p of Object.values(PARLAMENTOS)) { pon(p.camara); pon(p.fecha); pon(p.orden); for (const g of p.g) if (!g[3] || /^(Otros|Verdes|Laboristas|Conservadores)/.test(g[0])) pon(g[0]) }
 for (const p of Object.values(parl)) if (!/^Elecciones: /.test(p.fecha)) pon(p.fecha)
 for (const g of Object.values(leer('public/data/grupos.json'))) { pon(g.situacion); for (const x of g.grupos) { for (const k of ['nombre', 'meta', 'fuerza', 'apoyos']) pon(x[k]); for (const l of x.lideres) pon(l.cargo) } }
+for (const m of Object.values(leer('public/data/movimientos.json', {}))) { m.motivos.forEach(pon); for (const e of m.entidades) { pon(e.tipo); pon(e.postura); for (const l of e.lideres) pon(l.cargo) } }
 for (const f of Object.values(leer('public/data/facciones.json'))) { for (const k of ['tipo', 'sede', 'fuerza', 'apoyos', 'rival']) pon(f[k]); for (const l of f.lideres) pon(l.cargo) }
 for (const f of leer('public/data/regiones.json').features) pon(f.properties.nombre)
 for (const d of Object.values(leer('public/data/indicadores.json').ind || {})) { pon(d.n); pon(d.u) }
@@ -65,7 +66,7 @@ const ids = Object.keys(partidos)
 // En tandas: con cientos de valores de una vez, Wikidata ignora el filtro y devuelve toda la base
 const ideo = []
 for (let i = 0; i < ids.length; i += 100) for (const P of ['P1387', 'P1142']) for (const x of await sparql(`SELECT ?x ?v WHERE { VALUES ?x { ${ids.slice(i, i + 100).map(q => 'wd:' + q).join(' ')} } ?x wdt:${P} ?v }`)) ideo.push(x.v.value.split('/').pop())
-const qs = [...new Set([...conQ.map(u => u.qid), ...await valores('P36'), ...await valores('P122'), ...ideo, ...leer('data-src/ideologias-q.json', []),
+const qs = [...new Set([...conQ.map(u => u.qid), ...await valores('P36'), ...await valores('P122'), ...ideo, ...leer('data-src/ideologias-q.json', []), ...leer('data-src/movimientos-q.json', []),
   ...Object.values(paises).flatMap(p => [p.gobierno, p.estado, ...(p.estados || [])].map(l => l?.partidoId).filter(Boolean))])]
 const E = await etiquetas(qs)
 if (Object.keys(E).length < qs.length * 0.8) throw new Error('Wikidata respondió a medias: no se guarda')

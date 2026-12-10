@@ -115,6 +115,8 @@ figcaption em{font-style:normal;font-size:16px}
 .uno{grid-template-columns:1fr;gap:6px;margin:6px 0 12px}
 .uno dd{font-size:17px;font-weight:500}
 .situacion{margin-top:12px}
+.motivos li{position:relative;padding-left:14px;margin-top:6px;line-height:1.35}.motivos li::before{content:"";position:absolute;left:2px;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--oro,#e0b44c)}
+.mov .ent{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.mov .ent:first-of-type{border-top:0;padding-top:0}.mov .ent>b{display:block;font-size:1.05em}.mov .ent>small{display:block;opacity:.7;margin-top:2px}.mov .ent>p{margin-top:6px;opacity:.85;font-size:.92em}.mov .ent .lideres{margin-top:10px}
 .sinfoto{display:grid;place-items:center;font-size:46px;font-weight:600;color:var(--luz)}
 #vista-caja{display:grid;min-width:0;line-height:1.15}
 #fecha{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
