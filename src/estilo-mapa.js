@@ -32,7 +32,8 @@ export const estilo = {
     provincias: { type: 'geojson', data: ruta('provincias') },
     regiones: { type: 'geojson', data: vacio },
     pueblos: { type: 'geojson', data: vacio },
-    rotulos: { type: 'geojson', data: ruta(ROTULOS) }
+    rotulos: { type: 'geojson', data: ruta(ROTULOS) },
+    'rotulos-pueblos': { type: 'geojson', data: ruta('rotulos-pueblos') }
   },
   sky: { 'sky-color': '#16242c', 'horizon-color': '#49626a', 'fog-color': '#2c434c', 'atmosphere-blend': z(0, 0.7, 5, 0) },
   layers: [
@@ -68,7 +69,7 @@ export const estilo = {
     { id: 'dependencias', type: 'circle', source: 'dependencias', minzoom: 4.5, maxzoom: 10, paint: { 'circle-color': ['get', 'color'], 'circle-radius': z(4.5, 3, 8, 5), 'circle-stroke-color': '#101314', 'circle-stroke-width': 1.5 } },
     { id: 'dependencias-t', type: 'symbol', source: 'dependencias', minzoom: 5, maxzoom: 13, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': z(5, 10.5, 9, 14), 'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 12 }, paint: { 'text-color': '#fffaf0', 'text-halo-color': '#23292c', 'text-halo-width': 1.6 } },
     { id: 'regiones-t', type: 'symbol', source: 'regiones', minzoom: 4, layout: { 'text-field': ['coalesce', ['get', 'rotulo'], ['get', 'nombre']], 'text-font': ['Noto Sans Bold'], 'text-size': z(4, 10.5, 8, 16), 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': ['match', ['get', 'tipo'], 'armado', '#7d1c10', 'autonomia', '#6b4705', '#23292c'], 'text-halo-width': 1.8 } },
-    { id: 'pueblos-t', type: 'symbol', source: 'pueblos', layout: { visibility: 'none', 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': z(2, 10, 6, 15), 'text-max-width': 8 }, paint: { 'text-color': '#fff8e6', 'text-halo-color': '#1a1410', 'text-halo-width': 1.6 } },
+    { id: 'pueblos-t', type: 'symbol', source: 'rotulos-pueblos', maxzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'c'], 'text-font': ['Noto Sans Bold'], 'text-size': tam, 'text-rotate': ['get', 'r'], 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'map', 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-padding': 0 }, paint: { 'text-color': '#121516', 'text-opacity': op, 'text-halo-color': 'rgba(255,250,230,0.28)', 'text-halo-width': 1 } },
   ]
 }
 

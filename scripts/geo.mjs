@@ -180,6 +180,34 @@ const PUEBLOS = [
   ['Gunas, emberá y ngöbe', 'indigena', [N('PAN', 'Kuna Yala', 'Emberá', 'Ngöbe Buglé')]],
   ['Aborígenes australianos', 'indigena', [N('AUS', 'Northern Territory')]]
 ]
+// Nación mayoritaria de cada Estado: ocupa lo que no tenga ya otro pueblo (va al final para eso).
+// Mismo nombre en varios países = un solo pueblo repartido entre ellos.
+const NACIONES = {
+  // Europa
+  DEU: 'Alemanes', AUT: 'Austriacos', CHE: 'Suizos', LIE: 'Liechtensteinianos', LUX: 'Luxemburgueses', NLD: 'Neerlandeses', BEL: 'Belgas', GBR: 'Ingleses', ITA: 'Italianos', SMR: 'Sanmarinenses', VAT: 'Italianos', MCO: 'Monegascos', MLT: 'Malteses',
+  DNK: 'Daneses', NOR: 'Noruegos', SWE: 'Suecos', FIN: 'Finlandeses', ISL: 'Islandeses', EST: 'Estonios', LVA: 'Letones', LTU: 'Lituanos', POL: 'Polacos', CZE: 'Checos', SVK: 'Eslovacos', HUN: 'Húngaros',
+  ROU: 'Rumanos', MDA: 'Moldavos', BGR: 'Búlgaros', GRC: 'Griegos', CYP: 'Grecochipriotas', CYN: 'Turcochipriotas', SVN: 'Eslovenos', HRV: 'Croatas', BIH: 'Bosnios', SRB: 'Serbios', MNE: 'Montenegrinos', MKD: 'Macedonios', ALB: 'Albaneses', KOS: 'Albaneses',
+  UKR: 'Ucranianos', BLR: 'Bielorrusos', RUS: 'Rusos', GEO: 'Georgianos', ARM: 'Armenios', AZE: 'Azerbaiyanos', TUR: 'Turcos',
+  // Asia
+  KAZ: 'Kazajos', UZB: 'Uzbekos', TKM: 'Turcomanos', KGZ: 'Kirguises', TJK: 'Tayikos', AFG: 'Afganos', IRN: 'Persas', IRQ: 'Árabes iraquíes', SYR: 'Árabes sirios', LBN: 'Libaneses', ISR: 'Judíos israelíes', JOR: 'Jordanos',
+  SAU: 'Saudíes', YEM: 'Yemeníes', OMN: 'Omaníes', ARE: 'Emiratíes', QAT: 'Cataríes', BHR: 'Bareiníes', KWT: 'Kuwaitíes',
+  PAK: 'Pakistaníes', IND: 'Indios', NPL: 'Nepalíes', BTN: 'Butaneses', BGD: 'Bengalíes', LKA: 'Cingaleses', MDV: 'Maldivos',
+  CHN: 'Chinos han', TWN: 'Taiwaneses', MNG: 'Mongoles', KOR: 'Coreanos', PRK: 'Coreanos', JPN: 'Japoneses',
+  MMR: 'Bamar', THA: 'Tailandeses', LAO: 'Laosianos', KHM: 'Jemeres', VNM: 'Vietnamitas', MYS: 'Malayos', SGP: 'Singapurenses', BRN: 'Bruneanos', IDN: 'Indonesios', TLS: 'Timorenses', PHL: 'Filipinos',
+  // Oceanía
+  AUS: 'Australianos', NZL: 'Neozelandeses', PNG: 'Papúes', FJI: 'Fiyianos', SLB: 'Salomonenses', VUT: 'Vanuatuenses', WSM: 'Samoanos', TON: 'Tonganos', KIR: 'Kiribatianos', TUV: 'Tuvaluanos', NRU: 'Nauruanos', MHL: 'Marshaleses', FSM: 'Micronesios', PLW: 'Palauanos',
+  // África
+  MAR: 'Marroquíes', DZA: 'Argelinos', TUN: 'Tunecinos', LBY: 'Libios', EGY: 'Egipcios', SDN: 'Sudaneses', SDS: 'Sursudaneses', ERI: 'Eritreos', ETH: 'Etíopes', DJI: 'Yibutianos', SOL: 'Somalilandeses', KEN: 'Kenianos', UGA: 'Ugandeses', TZA: 'Tanzanos', RWA: 'Ruandeses', BDI: 'Burundeses',
+  MRT: 'Mauritanos', SEN: 'Senegaleses', GMB: 'Gambianos', GNB: 'Guineanos (Bisáu)', GIN: 'Guineanos', SLE: 'Sierraleoneses', LBR: 'Liberianos', CIV: 'Marfileños', GHA: 'Ghaneses', TGO: 'Togoleses', BEN: 'Beninenses', BFA: 'Burkineses', MLI: 'Malienses', NER: 'Nigerinos', NGA: 'Nigerianos', TCD: 'Chadianos', CPV: 'Caboverdianos',
+  CMR: 'Cameruneses', CAF: 'Centroafricanos', GNQ: 'Ecuatoguineanos', GAB: 'Gaboneses', COG: 'Congoleños', COD: 'Congoleños (RDC)', STP: 'Santotomenses', AGO: 'Angoleños', ZMB: 'Zambianos', MWI: 'Malauíes', MOZ: 'Mozambiqueños', ZWE: 'Zimbabuenses', NAM: 'Namibios', BWA: 'Botsuanos', ZAF: 'Sudafricanos', LSO: 'Basotos', SWZ: 'Suazis', MDG: 'Malgaches', COM: 'Comorenses', MUS: 'Mauricianos', SYC: 'Seychellenses',
+  // América
+  USA: 'Estadounidenses', CAN: 'Canadienses', MEX: 'Mexicanos', GTM: 'Guatemaltecos', BLZ: 'Beliceños', HND: 'Hondureños', SLV: 'Salvadoreños', NIC: 'Nicaragüenses', CRI: 'Costarricenses', PAN: 'Panameños', CUB: 'Cubanos', HTI: 'Haitianos', DOM: 'Dominicanos', JAM: 'Jamaicanos', BHS: 'Bahameños', TTO: 'Trinitenses',
+  BRB: 'Barbadenses', GRD: 'Granadinos', VCT: 'Sanvicentinos', LCA: 'Santalucenses', DMA: 'Dominiqueses', ATG: 'Antiguanos', KNA: 'Sancristobaleños', COL: 'Colombianos', VEN: 'Venezolanos', GUY: 'Guyaneses', SUR: 'Surinameses', ECU: 'Ecuatorianos', PER: 'Peruanos', BOL: 'Bolivianos', BRA: 'Brasileños', PRY: 'Paraguayos', URY: 'Uruguayos', ARG: 'Argentinos', CHL: 'Chilenos'
+}
+const conNacion = new Set(PUEBLOS.filter(p => p[1] === 'estado').flatMap(p => p[2].filter(([pais, fn]) => fn === 'resto' || prov.filter(f => f.properties.adm0_a3 === pais).every(f => fn(f.properties))).map(s => s[0])))
+const porNombre = {}
+for (const [pais, nombre] of Object.entries(NACIONES)) if (!conNacion.has(pais)) (porNombre[nombre] ||= []).push([pais, 'resto'])
+for (const [nombre, sel] of Object.entries(porNombre)) PUEBLOS.push([nombre, 'estado', sel])
 const usadas = new Set(), pueblos = []
 for (const [nombre, tipo, sel] of PUEBLOS) {
   const fs_ = sel.flatMap(([pais, fn]) => prov.filter(f => f.geometry && f.properties.adm0_a3 === pais && (fn === 'resto' ? !usadas.has(f) && !ULTRAMAR.includes(f.properties.region) && !ULTRAMAR.includes(f.properties.name) && f.properties.name !== 'Ceuta' && f.properties.name !== 'Melilla' : fn(f.properties))))
@@ -187,7 +215,7 @@ for (const [nombre, tipo, sel] of PUEBLOS) {
   if (faltan.length) console.log('PUEBLO SIN PROVINCIAS', nombre, faltan.map(f => f[0]))
   if (!fs_.length) continue
   fs_.forEach(f => usadas.add(f))
-  let r = topology({ r: fc(fs_) }, 1e5); r = presimplify(r); r = simplify(r, quantile(r, 0.15)) // cuantil bajo = más simplificado
+  let r = topology({ r: fc(fs_) }, 1e5); r = presimplify(r); r = simplify(r, quantile(r, tipo === 'estado' ? 0.04 : 0.15)) // cuantil bajo = más simplificado; las naciones de Estado son grandes y se ven de lejos
   const g = merge(r, r.objects.r.geometries)
   // Sin islotes diminutos: no se ven y pesan
   const area = a => { let t = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) t += a[j][0] * a[i][1] - a[i][0] * a[j][1]; return Math.abs(t / 2) }
@@ -204,9 +232,9 @@ const px = ([x, y]) => [(x + 180) / 360 * 512, (1 - Math.log(Math.tan(Math.PI / 
 const ll = ([x, y]) => [x / 512 * 360 - 180, (2 * Math.atan(Math.exp(Math.PI * (1 - 2 * y / 512))) - Math.PI / 2) * R]
 const area = a => { let s = 0; for (let i = 0, j = a.length - 1; i < a.length; j = i++) s += (a[j][0] * a[i][1] - a[i][0] * a[j][1]); return Math.abs(s / 2) }
 const CORTO = { X_SOC: 0, MMR: 'Myanmar', USA: 'Estados Unidos', GBR: 'Reino Unido', RUS: 'Rusia', CHN: 'China', COD: 'R. D. Congo', COG: 'Congo', CAF: 'Centroáfrica', ARE: 'Emiratos Árabes', BIH: 'Bosnia', PRK: 'Corea del Norte', KOR: 'Corea del Sur', ZAF: 'Sudáfrica', CZE: 'Chequia', SAH: 'Sáhara Occidental', CYN: 'Chipre del Norte', PSX: 'Palestina', TWN: 'Taiwán', SAU: 'Arabia Saudí', X_UCR: 0, X_CRI: 0, X_GOL: 0 }
-function rotular(nombre) {
+function rotular(nombre, lista = unidades.values()) {
 const letras = []
-for (const u of unidades.values()) {
+for (const u of lista) {
   if (CORTO[u.id] === 0 || !u.g.length || ['ATA', 'CNM', 'KAS', 'KAB', 'USG', 'WSB', 'ESB', 'SPI', 'BRI', 'BRT'].includes(u.id)) continue
   const texto = nombre(u)?.toLocaleUpperCase()
   if (!texto) continue
@@ -254,6 +282,8 @@ for (const u of unidades.values()) {
 return fc(letras)
 }
 escribir('rotulos', rotular(u => CORTO[u.id] || u.nombre))
+// Rótulos de la vista «Pueblos», con el mismo estilo que los de los países
+escribir('rotulos-pueblos', rotular(u => u.id, pueblos.map(f => ({ id: f.properties.nombre, g: f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates }))))
 // Un juego de rótulos por idioma, con los nombres de public/data/idioma-XX.json (scripts/idiomas.mjs)
 for (const lg of ['ca', 'en', 'fr', 'de', 'pt', 'it']) {
   const f = `public/data/idioma-${lg}.json`
