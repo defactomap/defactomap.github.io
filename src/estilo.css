@@ -137,6 +137,10 @@ figcaption em{font-style:normal;font-size:16px}
 .apoyo .duda{background:#8a7640}
 .apoyo .ns{background:#4a5456}
 .apoyo .no{background:#8fa3ab}
+.apoyo .s0{background:var(--oro)}
+.apoyo .s1{background:#c49a45}
+.apoyo .s2{background:#a3864a}
+.apoyo .s3{background:#8a7640}
 .cifras{display:flex;flex-wrap:wrap;gap:2px 16px;margin-bottom:4px}
 .cifras b{font-size:21px;font-weight:600}
 .viejo{color:#f0b840;font-size:16px}

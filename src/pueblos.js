@@ -1,4 +1,4 @@
-import { ENCUESTAS } from './pueblos-encuestas.js'
+import { bloqueEncuestas } from './pueblos-encuestas.js'
 
 // Pueblos y naciones culturales: textos de la ficha y colores de la vista «Pueblos».
 // Las zonas (pueblos.json, de scripts/geo.mjs) son aproximadas: provincias donde el pueblo es mayoritario o tiene su territorio histórico.
@@ -110,6 +110,6 @@ export function fichaPueblo(p, U, cerrar, esc) {
   return `${cerrar}<div class="cab"><div><h2>${esc(p.nombre)}</h2><p><i class="t" style="background:${p.color}"></i>${TIPOS[p.tipo]}</p></div></div>
   <dl class="uno">${lengua ? `<div><dt>Lengua</dt><dd>${esc(lengua)}</dd></div>` : ''}${paises.length ? `<div><dt>Repartidos entre</dt><dd>${esc(paises.join(', '))}</dd></div>` : ''}</dl>
   ${texto ? `<p class="situacion">${esc(texto)}</p>` : ''}
-  ${(ENCUESTAS[p.nombre] || []).length ? `<section><h3>Cuánta gente se siente así</h3>${ENCUESTAS[p.nombre].map(([dato, fuente, ano, url]) => `<p>${esc(dato)} <span class="sub">(${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(fuente)}</a>` : esc(fuente)}, ${ano})</span></p>`).join('')}</section>` : `<p class="sub">Sin encuesta ni censo de identidad conocidos.</p>`}
+  ${bloqueEncuestas(p.nombre, esc)}
   <p class="aviso">La zona marcada es aproximada: se ha hecho con provincias enteras. Fronteras: Natural Earth.</p>`
 }

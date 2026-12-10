@@ -1,50 +1,72 @@
 // Encuestas y censos sobre cuánta gente se identifica con cada pueblo del mapa.
-// Cada dato: [qué dice, fuente, año, enlace]. Solo datos con fuente; si no hay, la ficha lo dice.
+// Cada dato: { donde, partes: [[etiqueta, %, otra?]], fuente, ano, url }. «otra» marca una identidad distinta (color frío).
+// Las partes se dibujan en barra, como el apoyo a la independencia; lo que falta hasta 100 es «otros o no sabe».
+// Solo datos con fuente; si no hay, la ficha lo dice.
 export const ENCUESTAS = {
   'Catalanes': [
-    ['En Cataluña se siente solo catalán el 18 %', 'CEO, vía Ebre Digital', 2024, 'https://ebredigital.cat/?p=283844'],
-    ['Tan catalán como español: 44 %', 'CEO, vía NacióDigital', 2025, 'https://naciodigital.cat/politica/el-sentiment-didentificacio-catalana-entre-els-joves-cau-del-57-al-36-en-deu-anys.html']
+    { donde: 'Cataluña', partes: [['solo catalán', 18]], fuente: 'CEO, vía Ebre Digital', ano: 2024, url: 'https://ebredigital.cat/?p=283844' },
+    { donde: 'Cataluña', partes: [['tan catalán como español', 44]], fuente: 'CEO, vía NacióDigital', ano: 2025, url: 'https://naciodigital.cat/politica/el-sentiment-didentificacio-catalana-entre-els-joves-cau-del-57-al-36-en-deu-anys.html' }
   ],
   'Vascos': [
-    ['En Euskadi: solo vasco 19 %, más vasco que español 25 %, tan vasco como español 40 %', 'Sociómetro Vasco 85', 2025, 'https://bideoak2.euskadi.eus/2025/02/14/news_99291/85_Euskal_Soziometroa.pdf']
+    { donde: 'Euskadi', partes: [['solo vasco', 19], ['más vasco que español', 25], ['tan vasco como español', 40]], fuente: 'Sociómetro Vasco 85', ano: 2025, url: 'https://bideoak2.euskadi.eus/2025/02/14/news_99291/85_Euskal_Soziometroa.pdf' }
   ],
   'Baleares': [
-    ['Más balear que español 12,1 %; tan balear como español 39,4 %', 'CIS, vía Majorca Daily Bulletin', 2018, 'https://majorcadailybulletin.com/news/local/2018/12/26/54155/increased-public-support-for-eliminating-regional-government.html']
+    { donde: 'Islas Baleares', partes: [['más balear que español', 12.1], ['tan balear como español', 39.4]], fuente: 'CIS, vía Majorca Daily Bulletin', ano: 2018, url: 'https://majorcadailybulletin.com/news/local/2018/12/26/54155/increased-public-support-for-eliminating-regional-government.html' }
   ],
   'Escoceses': [
-    ['En Escocia, el 65,5 % se declara solo escocés', 'Censo de Escocia (NRS)', 2022, 'https://www.scotlandscensus.gov.uk/census-results/at-a-glance/national-identity']
+    { donde: 'Escocia', partes: [['solo escocés', 65.5]], fuente: 'Censo de Escocia (NRS)', ano: 2022, url: 'https://www.scotlandscensus.gov.uk/census-results/at-a-glance/national-identity' }
   ],
   'Galeses': [
-    ['En Gales, el 55,2 % se declara solo galés', 'Censo (ONS)', 2021, 'https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/bulletins/nationalidentityenglandandwales/census2021']
+    { donde: 'Gales', partes: [['solo galés', 55.2]], fuente: 'Censo (ONS)', ano: 2021, url: 'https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/bulletins/nationalidentityenglandandwales/census2021' }
   ],
   'Norirlandeses': [
-    ['En Irlanda del Norte: solo irlandés 29,1 %, solo británico 31,9 %, solo norirlandés 19,8 %', 'Censo (NISRA)', 2021, 'https://build.nisra.gov.uk/en/standard/MS-B15']
+    { donde: 'Irlanda del Norte', partes: [['solo norirlandés', 19.8], ['solo irlandés', 29.1, true], ['solo británico', 31.9, true]], fuente: 'Censo (NISRA)', ano: 2021, url: 'https://build.nisra.gov.uk/en/standard/MS-B15' }
   ],
   'Tiroleses del Sur': [
-    ['Declaración de grupo lingüístico en Bolzano: alemán 69,4 %, italiano 26,1 %, ladino 4,5 %', 'Censo (ASTAT)', 2011, 'https://astat.provinz.bz.it']
-  ],
-  'Mapuches': [
-    ['El 8,8 % de Chile se declara mapuche; en La Araucanía el 34,5 % se declara indígena', 'Censo (INE Chile)', 2024, 'https://www.elciudadano.com/en/census-2024-over-2-million-people-in-chile-identify-as-indigenous-with-the-mapuche-representing-77/12/21/']
-  ],
-  'Mayas': [
-    ['Se considera indígena: Yucatán 65,2 %, Campeche 47,3 %, Chiapas 36,8 %, Quintana Roo 33,2 %', 'Censo (INEGI), cuestionario ampliado', 2020, 'https://inmaya.qroo.gob.mx/wp-content/uploads/2025/02/ETNICIDAD-EN-QUINTANA-ROO0402-1.pdf']
-  ],
-  'Quechuas': [
-    ['En Perú, el 22,3 % (de 12 años o más) se identifica como quechua', 'Censo (INEI)', 2017, 'https://www.inei.gob.pe']
-  ],
-  'Aimaras': [
-    ['En Perú, el 2,4 % (de 12 años o más) se identifica como aimara', 'Censo (INEI)', 2017, 'https://www.inei.gob.pe']
+    { donde: 'Provincia de Bolzano, grupo lingüístico declarado', partes: [['alemán', 69.4], ['ladino', 4.5], ['italiano', 26.1, true]], fuente: 'Censo (ASTAT)', ano: 2011, url: 'https://astat.provinz.bz.it' }
   ],
   'Tártaros': [
-    ['Tártaros en Tatarstán: 53,6 % de quienes declararon nacionalidad', 'Censo de Rusia, vía Wikipedia', 2021, 'https://ru.wikipedia.org/wiki/Татарстан']
+    { donde: 'Tatarstán, entre quienes declararon nacionalidad', partes: [['tártaros', 53.6]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/Татарстан' }
   ],
   'Tibetanos': [
-    ['Tibetanos en el Tíbet (Xizang): 86 % de la población', 'Censo de China', 2020, 'http://www.stats.gov.cn']
+    { donde: 'Tíbet (Xizang)', partes: [['tibetanos', 86]], fuente: 'Censo de China', ano: 2020, url: 'http://www.stats.gov.cn' }
   ],
   'Uigures': [
-    ['Uigures en Xinjiang: 45 % de la población', 'Censo de China', 2020, 'http://www.stats.gov.cn']
+    { donde: 'Xinjiang', partes: [['uigures', 45]], fuente: 'Censo de China', ano: 2020, url: 'http://www.stats.gov.cn' }
+  ],
+  'Mapuches': [
+    { donde: 'Chile', partes: [['mapuches', 8.8]], fuente: 'Censo (INE Chile)', ano: 2024, url: 'https://www.elciudadano.com/en/census-2024-over-2-million-people-in-chile-identify-as-indigenous-with-the-mapuche-representing-77/12/21/' },
+    { donde: 'La Araucanía', partes: [['indígenas (sobre todo mapuches)', 34.5]], fuente: 'Censo (INE Chile)', ano: 2024, url: 'https://www.elciudadano.com/en/census-2024-over-2-million-people-in-chile-identify-as-indigenous-with-the-mapuche-representing-77/12/21/' }
+  ],
+  'Mayas': [
+    { donde: 'Yucatán', partes: [['se considera indígena', 65.2]], fuente: 'Censo (INEGI), cuestionario ampliado', ano: 2020, url: 'https://inmaya.qroo.gob.mx/wp-content/uploads/2025/02/ETNICIDAD-EN-QUINTANA-ROO0402-1.pdf' },
+    { donde: 'Campeche', partes: [['se considera indígena', 47.3]], fuente: 'Censo (INEGI), cuestionario ampliado', ano: 2020, url: 'https://inmaya.qroo.gob.mx/wp-content/uploads/2025/02/ETNICIDAD-EN-QUINTANA-ROO0402-1.pdf' },
+    { donde: 'Chiapas', partes: [['se considera indígena', 36.8]], fuente: 'Censo (INEGI), cuestionario ampliado', ano: 2020, url: 'https://inmaya.qroo.gob.mx/wp-content/uploads/2025/02/ETNICIDAD-EN-QUINTANA-ROO0402-1.pdf' },
+    { donde: 'Quintana Roo', partes: [['se considera indígena', 33.2]], fuente: 'Censo (INEGI), cuestionario ampliado', ano: 2020, url: 'https://inmaya.qroo.gob.mx/wp-content/uploads/2025/02/ETNICIDAD-EN-QUINTANA-ROO0402-1.pdf' }
+  ],
+  'Quechuas': [
+    { donde: 'Perú, de 12 años o más', partes: [['quechuas', 22.3]], fuente: 'Censo (INEI)', ano: 2017, url: 'https://www.inei.gob.pe' }
+  ],
+  'Aimaras': [
+    { donde: 'Perú, de 12 años o más', partes: [['aimaras', 2.4]], fuente: 'Censo (INEI)', ano: 2017, url: 'https://www.inei.gob.pe' }
   ],
   'Aborígenes australianos': [
-    ['En el Territorio del Norte, el 26,3 % se declara aborigen o isleño del estrecho de Torres', 'Censo (ABS)', 2021, 'https://www.abs.gov.au']
+    { donde: 'Territorio del Norte', partes: [['aborígenes o isleños del estrecho de Torres', 26.3]], fuente: 'Censo (ABS)', ano: 2021, url: 'https://www.abs.gov.au' }
   ]
+}
+
+// Barra con las partes de cada dato, con el mismo estilo que el apoyo a la independencia
+const num = v => String(v).replace('.', ',')
+export function bloqueEncuestas(nombre, esc) {
+  const ds = ENCUESTAS[nombre] || []
+  if (!ds.length) return `<section><h3>Cuánta gente se siente así</h3><p class="sub">Sin encuesta ni censo de identidad conocidos.</p></section>`
+  return `<section><h3>Cuánta gente se siente así</h3>${ds.map(d => {
+    const propias = d.partes.filter(p => !p[2]), otras = d.partes.filter(p => p[2])
+    const resto = Math.max(0, +(100 - d.partes.reduce((s, p) => s + p[1], 0)).toFixed(1))
+    const tramos = [...propias.map((p, i) => [p, `s${Math.min(i, 3)}`]), ...(resto ? [[['otros o no sabe', resto], 'ns']] : []), ...otras.map(p => [p, 'no'])]
+    return `<p class="sub">${esc(d.donde)}</p>
+  <div class="apoyo" aria-hidden="true">${tramos.map(([p, c]) => `<i class="${c}" style="width:${p[1]}%"></i>`).join('')}</div>
+  <p class="cifras">${tramos.map(([p]) => `<span><b>${num(p[1])} %</b> ${esc(p[0])}</span>`).join('')}</p>
+  <p class="fuente"><span>Fuente</span><b>${esc(d.fuente)}</b>, ${d.ano} · <a href="${esc(d.url)}" target="_blank" rel="noopener">ver la fuente</a></p>${new Date().getFullYear() - d.ano >= 4 ? `<p class="viejo">Dato antiguo: puede no reflejar la opinión actual.</p>` : ''}`
+  }).join('')}</section>`
 }
