@@ -133,7 +133,22 @@ export const INFO = {
   'Tayikos': ['tayiko (persa)', 'Nación de Tayikistán. También son el segundo pueblo de Afganistán, en el norte y el oeste.'],
   'Uzbekos': ['uzbeko', 'Nación de Uzbekistán. También viven en el norte de Afganistán.'],
   'Bengalíes': ['bengalí', 'Nación de Bangladés. En India son mayoría en Bengala Occidental y Tripura, donde se sienten indios.'],
-  'Taiwaneses': ['chino mandarín, taiwanés y hakka', 'La mayoría de la población de Taiwán se considera taiwanesa, no china.']
+  'Taiwaneses': ['chino mandarín, taiwanés y hakka', 'La mayoría de la población de Taiwán se considera taiwanesa, no china.'],
+  'Saharauis': ['árabe hasaní y español', 'Sáhara Occidental, excolonia española ocupada en su mayor parte por Marruecos desde 1975. El Frente Polisario controla el este y gobierna los campamentos de refugiados de Tinduf, en Argelia.'],
+  'Rifeños': ['tarifit (amazig) y árabe', 'El Rif, en el norte de Marruecos, de habla amazig. Hubo grandes protestas en 2016 y 2017 (Hirak).'],
+  'Oromos': ['oromo', 'El pueblo más numeroso de Etiopía. En Oromía actúa un grupo armado, el Ejército de Liberación Oromo.'],
+  'Amharas': ['amhárico', 'Pueblo históricamente dominante en Etiopía. Desde 2023 las milicias Fano luchan contra el Gobierno federal.'],
+  'Tigrinos': ['tigriña', 'Tigray, en el norte de Etiopía, tras la guerra de 2020-2022. En Eritrea también se habla tigriña.'],
+  'Afar': ['afar', 'Región Afar, en Etiopía. También viven en Yibuti y Eritrea.'],
+  'Pueblos de Darfur': ['fur, masalit, zaghawa y árabe', 'Darfur, en Sudán. Sus pueblos no árabes sufrieron un genocidio en los años 2000 y nuevas matanzas desde 2023; hoy lo controlan las Fuerzas de Apoyo Rápido.'],
+  'Zanzibareños': ['suajili', 'Zanzíbar, archipiélago semiautónomo de Tanzania. Fue un sultanato propio hasta 1964.'],
+  'Cabindeses': ['ibinda (kikongo) y portugués', 'Enclave de Angola, rico en petróleo, con un movimiento independentista (FLEC).'],
+  'Anglófonos de Camerún': ['inglés y pidgin', 'Las regiones anglófonas de Camerún, en guerra desde 2017 entre el Ejército y separatistas de «Ambazonia».'],
+  'Ijaw': ['ijaw', 'Delta del Níger, en Nigeria. Hay milicias que reclaman los beneficios del petróleo.'],
+  'Casamanceses': ['diola, francés y otras', 'Casamance, al sur de Senegal. Su conflicto separatista, desde 1982, está casi apagado.'],
+  'Ashanti': ['twi', 'Región Ashanti, en Ghana. Su reino tradicional sigue teniendo mucho peso social.'],
+  'Ndebele': ['ndebele', 'Matabelelandia, en Zimbabue, marcada por las matanzas de Gukurahundi en los años ochenta.'],
+  'Xhosas': ['xhosa', 'Cabo Oriental, en Sudáfrica. Es el segundo pueblo del país, después de los zulúes.']
 }
 
 export function fichaPueblo(p, U, cerrar, esc) {
