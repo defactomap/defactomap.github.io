@@ -13,6 +13,9 @@ export const ENCUESTAS = {
   'Baleares': [
     { donde: 'Islas Baleares', partes: [['más balear que español', 12.1], ['tan balear como español', 39.4]], fuente: 'CIS, vía Majorca Daily Bulletin', ano: 2018, url: 'https://majorcadailybulletin.com/news/local/2018/12/26/54155/increased-public-support-for-eliminating-regional-government.html' }
   ],
+  'Aragoneses': [
+    { donde: 'Aragón', partes: [['más aragonés que español', 4], ['tan aragonés como español', 72.7], ['más español que aragonés', 2, true], ['solo español', 16, true]], fuente: 'CIS, vía Heraldo de Aragón', ano: 2015, url: 'https://www.heraldo.es/noticias/aragon/2015/10/07/tan-espanoles-como-aragoneses-373255.html' }
+  ],
   'Escoceses': [
     { donde: 'Escocia', partes: [['solo escocés', 65.5]], fuente: 'Censo de Escocia (NRS)', ano: 2022, url: 'https://www.scotlandscensus.gov.uk/census-results/at-a-glance/national-identity' }
   ],

@@ -18,7 +18,7 @@ const parl = leer('public/data/parlamentos.json')
 const textos = new Set()
 // Las fechas se traducen solas (idioma.js, fechas)
 const FECHA = /^(?:Elecciones (?:de|del) )?(?:(?:\d{1,2} de )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de )?\d{4}$/
-const CODIGO = new Set(['mapa', 'style.load', 'paises', 'facciones', 'grupos', 'partidos', 'string', 'nombre', 'texto', 'url', 'capital', 'sistema', 'partido', 'cargo', 'tipo', 'sede', 'fuerza', 'apoyos', 'rival', 'situacion', 'meta', 'Feature', 'Point', 'Polygon', 'banderas', 'parlamentos', 'camara', 'fecha', 'orden', 'indicadores', 'vistas', 'leyenda', 'visibility', 'apoyo', 'tono', 'geojson', 'interpolate', 'zoom', 'Noto Sans Bold', '&amp;', '&lt;', '&gt;', '&quot;', 'ficha', 'afterend', 'id', 'salir', 'pista', 'modos', 'res', 'Enter', 'Escape', 'region:', ' selected', 'Español', 'Català', 'English', 'Français', 'Deutsch', 'Português', 'Italiano', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
+const CODIGO = new Set(['rotulo', 'anim', 'number', 'moveend', 'bottom', 'mapa', 'style.load', 'paises', 'facciones', 'grupos', 'partidos', 'string', 'nombre', 'texto', 'url', 'capital', 'sistema', 'partido', 'cargo', 'tipo', 'sede', 'fuerza', 'apoyos', 'rival', 'situacion', 'meta', 'Feature', 'Point', 'Polygon', 'banderas', 'parlamentos', 'camara', 'fecha', 'orden', 'indicadores', 'vistas', 'leyenda', 'visibility', 'apoyo', 'tono', 'geojson', 'interpolate', 'zoom', 'Noto Sans Bold', '&amp;', '&lt;', '&gt;', '&quot;', 'ficha', 'afterend', 'id', 'salir', 'pista', 'modos', 'res', 'Enter', 'Escape', 'region:', ' selected', 'Español', 'Català', 'English', 'Français', 'Deutsch', 'Português', 'Italiano', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
 const pon = s => { if (CODIGO.has(s) || /^[([]|^rgba/.test(s) || FECHA.test(s)) return; if (typeof s === 'string' && /\p{L}{2}/u.test(s) && !/^https?:/.test(s)) textos.add(s) }
 // Interfaz: cadenas entre comillas simples del código que parecen frases (no clases, colores ni rutas)
 for (const f of ['main', 'ficha', 'vistas', 'apoyo', 'idioma'].map(n => `src/${n}.js`)) {
@@ -28,6 +28,20 @@ for (const f of ['main', 'ficha', 'vistas', 'apoyo', 'idioma'].map(n => `src/${n
     if (/[#<>=$/\\]|^\.|^[\w-]*$/.test(s) && !/^[A-ZÁÉÍÓÚ][a-záéíóúñ]+$|^[a-záéíóúñ]+$/.test(s)) continue
     if (/^(es|ca|en|fr|de|pt|it|[a-z]{2}-[A-Z]{2}|numeric|short|long|visible|none|pointer|globe|mercator|button|modo|visto|lengua|click|mousemove|mouseout|hashchange|fill|circle|symbol|linear|get|coalesce|literal|in|idle|indicador|bloque|nuclear|separatismos|conflictos|politica|demografia|militar|ficcion|facto|provincias|globo|regiones|unidades|estados|rayas|puntos|frentes|dependencias|novedades|rotulos|elegido|personas|politico|autonomia|armado|interactive|all|Declarada|OTAN|OTSC|OCS|width|height)$/.test(s)) continue
     pon(s.replace(/\\'/g, "'"))
+  }
+}
+// Ficción: solo lo marcado para traducir, tx('…') y plantillas T`…` (cada ${…} pasa a {0}, {1}…)
+{
+  const c = fs.readFileSync('src/ficcion.js', 'utf8')
+  for (const m of c.matchAll(/\btx\('((?:[^'\\\n]|\\.)*)'\)/g)) pon(m[1].replace(/\\'/g, "'"))
+  for (let i = c.indexOf('T`'); i >= 0; i = c.indexOf('T`', i + 1)) {
+    if (/\w/.test(c[i - 1])) continue
+    let k = '', n = 0, j = i + 2
+    while (c[j] !== '`') {
+      if (c[j] === '$' && c[j + 1] === '{') { let d = 1; j += 2; while (d) { if (c[j] === '{') d++; else if (c[j] === '}') d--; j++ } k += '{' + n++ + '}' }
+      else k += c[j++]
+    }
+    pon(k.trim())
   }
 }
 for (const m of fs.readFileSync('index.html', 'utf8').matchAll(/data-t="([^"]+)"|(?:placeholder|aria-label)="([^"]+)"/g)) pon(m[1] || m[2])

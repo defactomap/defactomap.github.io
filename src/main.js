@@ -125,14 +125,56 @@ $('vistas').onclick = e => { const b = e.target.closest('button'); if (b) { menu
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu-vistas')) menuVistas(false) })
 const ponerLeyendaFiccion = () => { if (modo === 'ficcion') $('leyenda').innerHTML = leyendaFiccion() }
 $('leyenda').onclick = e => {
-  if (!e.target.closest('[data-reiniciar]') || !confirm('¿Borrar la partida y volver al mundo real?')) return
+  if (!e.target.closest('[data-reiniciar]') || !confirm(t('¿Borrar la partida y volver al mundo real?'))) return
   reiniciar(); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); if (actual) elegir(actual, elegido)
 }
 $('leyenda').onchange = e => { if (e.target.id === 'indicador') { indicador = e.target.value; ponerModo(modo) } }
 mapa.addSource('ficcion', { type: 'geojson', data: fc([]) })
 mapa.addLayer({ id: 'ficcion', type: 'fill', source: 'ficcion', layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.9 } }, 'regiones')
 mapa.addLayer({ id: 'ficcion-l', type: 'line', source: 'ficcion', layout: { visibility: 'none' }, paint: { 'line-color': '#101314', 'line-width': 1.6 } }, 'regiones')
-mapa.addLayer({ id: 'ficcion-t', type: 'symbol', source: 'ficcion', layout: { visibility: 'none', 'text-field': ['upcase', ['get', 'nombre']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 7, 'text-letter-spacing': 0.08 }, paint: { 'text-color': '#121516', 'text-halo-color': 'rgba(255,255,255,0.45)', 'text-halo-width': 1 } })
+mapa.addLayer({ id: 'ficcion-t', type: 'symbol', source: 'ficcion', layout: { visibility: 'none', 'text-field': ['upcase', ['get', 'rotulo']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 7, 'text-letter-spacing': 0.08 }, paint: { 'text-color': '#121516', 'text-halo-color': 'rgba(255,255,255,0.45)', 'text-halo-width': 1 } })
+// Animación de los cambios de la partida: lo que cambia de manos parpadea con su nuevo color y el mapa va hasta allí
+mapa.addSource('anim', { type: 'geojson', data: fc([]) })
+mapa.addLayer({ id: 'anim-f', type: 'fill', source: 'anim', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0 } })
+mapa.addLayer({ id: 'anim-l', type: 'line', source: 'anim', paint: { 'line-color': '#fff4c8', 'line-width': 0, 'line-blur': 2 } })
+const fotoFiccion = () => ({ d: Object.fromEntries(geos.map(g => [g.id, duenoF(g.properties)])), n: new Set(Object.keys(F.nuevos)) })
+const cajaGeo = g => { let c = [180, 90, -180, -90]; const r = a => typeof a[0] === 'number' ? (c = [Math.min(c[0], a[0]), Math.min(c[1], a[1]), Math.max(c[2], a[0]), Math.max(c[3], a[1])]) : a.forEach(r); r(g.coordinates); return c }
+let animando = 0
+function animarCambios(antes) {
+  const ahora = fotoFiccion()
+  const fs = [
+    ...geos.filter(g => ahora.d[g.id] !== antes.d[g.id]).map(g => ({ type: 'Feature', properties: { color: color[ahora.d[g.id]] || colorNuevo(g.id) }, geometry: porId[g.id].geometry })),
+    ...regiones.features.filter(f => ahora.n.has(f.properties.nombre) !== antes.n.has(f.properties.nombre)).map(f => {
+      const n = F.nuevos[f.properties.nombre]
+      return { type: 'Feature', properties: { color: n ? (n.une ? color[n.une] : colorNuevo(f.properties.nombre)) : color[f.properties.pais] }, geometry: f.geometry }
+    }),
+  ]
+  if (!fs.length) return
+  mapa.getSource('anim').setData(fc(fs))
+  const c = fs.map(f => cajaGeo(f.geometry)).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])])
+  // Zona libre del mapa: sin la ficha (a la izquierda en escritorio, abajo en el móvil)
+  const lienzo = mapa.getCanvas().getBoundingClientRect(), f = $('ficha').getBoundingClientRect(), ficha = !$('ficha').hidden && f.width > 0
+  const pad = { top: 90, right: 60, bottom: 60, left: 60 }
+  if (ficha && f.left < lienzo.width / 3 && f.width < lienzo.width * 0.7) pad.left = f.right - lienzo.left + 30
+  else if (ficha) pad.bottom = lienzo.bottom - f.top + 30
+  const p1 = mapa.project([c[0], c[3]]), p2 = mapa.project([c[2], c[1]])
+  const visible = p1.x >= pad.left - 30 && p1.y >= pad.top - 40 && p2.x <= lienzo.width - 20 && p2.y <= lienzo.height - pad.bottom + 30
+  const id = ++animando
+  const empezar = () => {
+    const t0 = performance.now(), dur = 3200
+    const paso = now => {
+      if (id !== animando) return
+      const x = Math.min(1, (now - t0) / dur), pulso = (1 - Math.cos(x * Math.PI * 6)) / 2, fin = x < 0.8 ? 1 : 1 - (x - 0.8) / 0.2
+      mapa.setPaintProperty('anim-f', 'fill-opacity', 0.25 + 0.7 * pulso * fin)
+      mapa.setPaintProperty('anim-l', 'line-width', (1 + 5 * pulso) * fin)
+      if (x < 1) requestAnimationFrame(paso)
+      else { mapa.setPaintProperty('anim-f', 'fill-opacity', 0); mapa.getSource('anim').setData(fc([])) }
+    }
+    requestAnimationFrame(paso)
+  }
+  if (visible) empezar()
+  else { mapa.once('moveend', empezar); mapa.fitBounds([[c[0], c[1]], [c[2], c[3]]], { padding: pad, maxZoom: 6, duration: 1100 }) }
+}
 mapa.addLayer({ id: 'apoyo', type: 'fill', source: 'regiones', paint: { 'fill-color': ['coalesce', ['get', 'tono'], 'rgba(0,0,0,0)'], 'fill-opacity': 0.88 } }, 'regiones')
 const puntoDe = id => {
   const ls = rotulos.features.filter(f => f.properties.id === id)
@@ -210,7 +252,7 @@ function pintar(v) {
   // Estados nacidos en la partida: se pintan encima, con su nombre
   mapa.getSource('ficcion').setData(fc(fic ? regiones.features.filter(f => F.nuevos[f.properties.nombre]).map(f => {
     const n = F.nuevos[f.properties.nombre], c = n.une ? color[n.une] : colorNuevo(f.properties.nombre)
-    return { ...f, properties: { nombre: f.properties.nombre, color: c, borde: c } }
+    return { ...f, properties: { nombre: f.properties.nombre, rotulo: t(f.properties.nombre), color: c, borde: c } }
   }) : []))
   mapa.setFilter('rotulos', ['!', ['in', ['get', 'id'], ['literal', ocultos]]])
   mapa.setFilter('elegido', ['==', ['get', 'id'], v || ''])
@@ -307,8 +349,8 @@ if (matchMedia('(hover: hover)').matches) {
     const d = DISPUTAS[u.id], w = d && dueno(u, elegido)
     const ap = modo === 'secesionismos' && (resumenApoyo(r?.nombre) || resumenApoyo(u.es ?? u.nombre))
     const fn = modo === 'ficcion' && mapa.queryRenderedFeatures(e.point, { layers: ['ficcion'] })[0]?.properties.nombre
-    if (fn) { p.textContent = `${fn} (nuevo Estado en la ficción)`; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
-    if (modo === 'ficcion' && F.dueno[u.id]) { p.textContent = F.dueno[u.id] === u.id ? `${u.nombre} (independiente en la ficción)` : `${u.nombre}, ahora de ${U[F.dueno[u.id]].nombre}`; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
+    if (fn) { p.textContent = t('{0} (nuevo Estado en la ficción)', t(fn)); p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
+    if (modo === 'ficcion' && F.dueno[u.id]) { p.textContent = F.dueno[u.id] === u.id ? t('{0} (independiente en la ficción)', u.nombre) : t('{0}, ahora de {1}', u.nombre, U[F.dueno[u.id]].nombre); p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
     p.textContent = ap ? `${r?.nombre || u.nombre}: ${ap}` : r ? `${r.nombre}, en ${U[r.pais].nombre}` : d ? d.nombre + (w !== u.id ? `, ${elegido ? 'parte de' : 'bajo control de'} ${U[w].nombre}` : '') : u.nombre + (u.sov !== u.id ? `, territorio de ${U[u.sov].nombre}` : '')
     p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`
   })
@@ -324,12 +366,14 @@ $('ficha').onclick = e => {
     pintar(elegido); pintarRegiones(); ponerLeyendaFiccion()
     const arriba = $('ficha').scrollTop
     elegir(actual, elegido)
+    const antes = fotoFiccion()
     $('ficha').scrollTop = arriba
     $('ficha').querySelector('.resultado')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     return
   }
-  if (b.dataset.reintegrar) { reintegrar(b.dataset.reintegrar); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); return ir(F.nuevos[b.dataset.reintegrar]?.de || R[actual]?.pais) }
+  if (b.dataset.reintegrar) { const antes = fotoFiccion(); reintegrar(b.dataset.reintegrar); animarCambios(antes); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); return ir(F.nuevos[b.dataset.reintegrar]?.de || R[actual]?.pais) }
   if (b.dataset.vista) ir(actual, elegido === b.dataset.vista ? null : b.dataset.vista)
+    setTimeout(() => animarCambios(antes), 60)
   else if (b.dataset.cerrar != null) ir(null)
   else if (b.dataset.region && grupos[b.dataset.region]) ir(claveR(b.dataset.region))
   else if (b.dataset.region) volar(regiones.features.find(f => f.properties.nombre === b.dataset.region).properties.caja, 8)
