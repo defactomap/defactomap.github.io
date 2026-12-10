@@ -38,11 +38,41 @@ for (let i = 0; i < titulos.length; i += 40) {
   const red = Object.fromEntries([...(r.query.redirects || []), ...(r.query.normalized || [])].map(x => [x.to, x.from]))
   for (const p of r.query.pages) { const c = p.revisions?.[0].slots.main.content; if (c) { texto[p.title] = c; if (red[p.title]) texto[red[p.title]] = c } }
 }
+// Valor de un campo del recuadro: llega hasta el siguiente campo o el cierre del recuadro, contando llaves y corchetes
+// para no cortar en un «}}» o un «|x=» que pertenezcan a una plantilla interna (p. ej. una nota {{efn|…}} de varias líneas)
 const campo = (w, n) => {
-  const m = w.match(new RegExp(`\\n\\s*\\|\\s*${n}\\s*=([\\s\\S]*?)(?=\\n\\s*\\|\\s*[a-z_0-9]+\\s*=|\\n}})`))
-  return m ? m[1] : ''
+  const m = w.match(new RegExp(`\\n\\s*\\|\\s*${n}\\s*=`))
+  if (!m) return ''
+  const i = m.index + m[0].length
+  let d = 0, j = i
+  for (; j < w.length; j++) {
+    const dos = w.slice(j, j + 2)
+    if (dos === '{{' || dos === '[[') { d++; j++ }
+    else if (dos === ']]') { d = Math.max(0, d - 1); j++ }
+    else if (dos === '}}') { if (!d) break; d--; j++ }
+    else if (!d && w[j] === '\n' && /^\n\s*\|\s*[a-z_0-9]+\s*=/.test(w.slice(j, j + 60))) break
+  }
+  return w.slice(i, j)
 }
-const limpio = s => s.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '').replace(/<!--[\s\S]*?-->/g, '')
+// Quita notas al pie, también anidadas (una nota que desglosa un grupo y dentro otra que desglosa un partido):
+// sus listas de partidos repetirían escaños ya contados
+function sinNotas(s) {
+  // Notas sin expandir ({{efn|…}}, {{refn|…}}…), contando llaves para respetar plantillas internas
+  for (let i; (i = s.search(/\{\{\s*(efn|refn|notetag|efn-[a-z]+|sfn|ref label)\s*[|}]/i)) >= 0;) {
+    let d = 0, j = i
+    for (; j < s.length; j++) { if (s.startsWith('{{', j)) { d++; j++ } else if (s.startsWith('}}', j)) { d--; j++; if (!d) break } }
+    s = s.slice(0, i) + s.slice(j + 1)
+  }
+  let out = '', d = 0
+  for (const t of s.split(/(<ref\b[^>]*?\/>|<ref\b[^>]*>|<\/ref\s*>)/i)) {
+    if (/^<ref\b[^>]*\/>$/i.test(t)) continue
+    if (/^<ref\b/i.test(t)) d++
+    else if (/^<\/ref/i.test(t)) d = Math.max(0, d - 1)
+    else if (!d) out += t
+  }
+  return out
+}
+const limpio = s => sinNotas(s.replace(/<!--[\s\S]*?-->/g, '')).replace(/&#35;/g, '#')
 const enlace = s => { const m = s.match(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/); return m && { art: m[1].trim(), nombre: (m[2] || m[1]).replace(/'''?/g, '').trim() } }
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b/i
 
