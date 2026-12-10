@@ -27,6 +27,8 @@ if (datos.MMR && (!datos.MMR.estado || datos.MMR.estado.nombre === datos.MMR.gob
   const m = datos.MMR.gobierno?.q === 'Q3462649' ? datos.MMR.gobierno : null
   if (m) { m.desde = '2024-07-22'; datos.MMR.estado = { ...m } }
 }
+// Esuatini: Mbabane es la capital administrativa; Lobamba, la legislativa y real (Wikipedia)
+if (datos.SWZ) datos.SWZ.capital = 'Mbabane'
 for (const e of datos.SMR.estados || []) e.cargo = 'Capitanía regente'
 for (const e of datos.BIH.estados || []) e.cargo = 'Presidencia colegiada'
 // Si Wikidata responde a medias, es mejor conservar los datos de ayer

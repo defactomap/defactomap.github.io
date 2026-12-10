@@ -62,7 +62,7 @@ function estatus(id, d, U) {
     : d.pendiente ? t('Territorio pendiente de descolonización, en gran parte bajo control de {0}.', de)
     : d.de === id ? t('Estado con reconocimiento parcial.')
     : t('Funciona como Estado propio. {0} lo reclama.', de))
-  return `<section><h3>${t('Estatus')}</h3><p>${txt}</p>${d.de !== id && !d.amplio ? `<button class="fila" data-ir="${d.de}" data-v><span>${t('Ver el mundo según {0}', de)}</span></button>` : ''}${d.anexion || d.rebelde ? `<p class="aviso">${t('Contorno aproximado, todavía sin fuente diaria.')}</p>` : ''}</section>`
+  return `<section><h3>${t('Estatus')}</h3><p>${txt}</p>${d.nota ? `<p>${t(d.nota)}</p>` : ''}${d.de !== id && !d.amplio ? `<button class="fila" data-ir="${d.de}" data-v><span>${t('Ver el mundo según {0}', de)}</span></button>` : ''}${d.anexion || d.rebelde ? `<p class="aviso">${t('Contorno aproximado, todavía sin fuente diaria.')}</p>` : ''}</section>`
 }
 
 function faccion(id, f, d, { U, info, regiones }) {
@@ -149,5 +149,5 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo 
   ${bloque('No reconoce', otras.filter(([k, d]) => !d.anexion && !reconoce(k, id)))}
   ${bloque('Sí reconoce', otras.filter(([k, d]) => !d.anexion && reconoce(k, id)))}
   ${bloque('Territorios ocupados o anexionados', otras.filter(([, d]) => d.anexion))}
-  <p class="aviso">${t('Cargos y cifras: Wikidata, {0}. Reconocimientos: borrador pendiente de verificar.', info.fecha.split('-').reverse().join('/'))}</p>`
+  <p class="aviso">${t('Cargos y cifras: Wikidata, {0}. Reconocimientos: Wikipedia, diciembre de 2026.', info.fecha.split('-').reverse().join('/'))}</p>`
 }

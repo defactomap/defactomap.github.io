@@ -40,7 +40,9 @@ const PIEZAS = [
   ['GEO', 'X_OSE', 'Osetia del Sur', disp('B37')],
   ['MDA', 'X_TRA', 'Transnistria', disp('B36')],
   ['ISR', 'X_GOL', 'Altos del Golán', disp('B16')],
-  ['SDN', 'X_FAR', 'Sudán (FAR)', provs('SDN', p => p.region === 'Darfur')],
+  // FAR: Darfur y Kordofán Occidental (Babanusa, Heglig, El Fula, En Nahud), según Wikipedia en diciembre de 2026.
+  // Natural Earth no separa Kordofán Occidental: se dibuja un contorno aproximado y se recorta con la frontera de Sudán.
+  ['SDN', 'X_FAR', 'Sudán (FAR)', [...provs('SDN', p => p.region === 'Darfur'), [[[26.5, 14.0], [28.3, 14.0], [28.9, 13.2], [29.4, 12.4], [29.3, 11.2], [29.7, 10.4], [29.7, 9.0], [26.5, 9.0], [26.5, 14.0]]]]],
   ['YEM', 'X_HUT', 'Yemen (hutíes)', provs('YEM', p => /^(Sa`dah|Hajjah|Al Hudaydah|Sana'a|Raymah|Amran|Ibb|Al Mahwit|Dhamar|Amanat|Al Bayda)/.test(p.name))],
   ['MMR', 'X_AA', 'Rakáin (Ejército de Arakán)', [pc.difference(...provs('MMR', p => p.name === 'Rakhine'), ...JUNTA_RAKAIN)]],
   ['LBY', 'X_LNA', 'Libia (este)', provs('LBY', p => /^(Al Kufrah|Murzuq|Al Butnan|Ajdabiya|Ash Shati|Surt|Al Qubbah|Al Jabal|Al Marj|Benghazi|Al Jufrah|Sabha|Wadi)/.test(p.name))]

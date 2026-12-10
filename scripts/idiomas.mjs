@@ -18,7 +18,7 @@ const parl = leer('public/data/parlamentos.json')
 const textos = new Set()
 // Las fechas se traducen solas (idioma.js, fechas)
 const FECHA = /^(?:Elecciones (?:de|del) )?(?:(?:\d{1,2} de )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de )?\d{4}$/
-const CODIGO = new Set(['rotulo', 'gobiernos', 'toggle', ' open', 'anim', 'number', 'moveend', 'bottom', 'mapa', 'style.load', 'paises', 'facciones', 'grupos', 'partidos', 'string', 'nombre', 'texto', 'url', 'capital', 'sistema', 'partido', 'cargo', 'tipo', 'sede', 'fuerza', 'apoyos', 'rival', 'situacion', 'meta', 'Feature', 'Point', 'Polygon', 'banderas', 'parlamentos', 'camara', 'fecha', 'orden', 'indicadores', 'vistas', 'leyenda', 'visibility', 'apoyo', 'tono', 'geojson', 'interpolate', 'zoom', 'Noto Sans Bold', '&amp;', '&lt;', '&gt;', '&quot;', 'ficha', 'afterend', 'id', 'salir', 'pista', 'modos', 'res', 'Enter', 'Escape', 'region:', ' selected', 'Español', 'Català', 'English', 'Français', 'Deutsch', 'Português', 'Italiano', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
+const CODIGO = new Set(['rotulo', 'gobiernos', 'toggle', ' open', 'anim', 'number', 'moveend', 'bottom', 'mapa', 'style.load', 'paises', 'facciones', 'grupos', 'partidos', 'string', 'nombre', 'texto', 'nota', 'url', 'capital', 'sistema', 'partido', 'cargo', 'tipo', 'sede', 'fuerza', 'apoyos', 'rival', 'situacion', 'meta', 'Feature', 'Point', 'Polygon', 'banderas', 'parlamentos', 'camara', 'fecha', 'orden', 'indicadores', 'vistas', 'leyenda', 'visibility', 'apoyo', 'tono', 'geojson', 'interpolate', 'zoom', 'Noto Sans Bold', '&amp;', '&lt;', '&gt;', '&quot;', 'ficha', 'afterend', 'id', 'salir', 'pista', 'modos', 'res', 'Enter', 'Escape', 'region:', ' selected', 'Español', 'Català', 'English', 'Français', 'Deutsch', 'Português', 'Italiano', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
 const pon = s => { if (CODIGO.has(s) || /^[([]|^rgba/.test(s) || FECHA.test(s)) return; if (typeof s === 'string' && /\p{L}{2}/u.test(s) && !/^https?:/.test(s)) textos.add(s) }
 // Interfaz: cadenas entre comillas simples del código que parecen frases (no clases, colores ni rutas)
 for (const f of ['main', 'ficha', 'vistas', 'apoyo', 'idioma'].map(n => `src/${n}.js`)) {
@@ -48,7 +48,7 @@ for (const m of fs.readFileSync('index.html', 'utf8').matchAll(/data-t="([^"]+)"
 // Datos hechos a mano
 pon(FRENTES_FECHA)
 for (const a of Object.values(APOYO)) for (const [k, v] of Object.entries(a)) if (k !== 'url') pon(v)
-for (const d of Object.values(DISPUTAS)) { pon(d.nombre); pon(d.texto) }
+for (const d of Object.values(DISPUTAS)) { pon(d.nombre); pon(d.texto); pon(d.nota) }
 for (const p of Object.values(PARLAMENTOS)) { pon(p.camara); pon(p.fecha); pon(p.orden); for (const g of p.g) if (!g[3] || /^(Otros|Verdes|Laboristas|Conservadores)| y /.test(g[0])) pon(g[0]) }
 for (const p of Object.values(parl)) if (!/^Elecciones: /.test(p.fecha)) pon(p.fecha)
 for (const g of Object.values(leer('public/data/grupos.json'))) { pon(g.situacion); for (const x of g.grupos) { for (const k of ['nombre', 'meta', 'fuerza', 'apoyos']) pon(x[k]); for (const l of x.lideres) pon(l.cargo) } }
