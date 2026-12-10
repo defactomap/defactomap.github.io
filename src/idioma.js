@@ -1,3 +1,4 @@
+import { articles } from './catala.js'
 // Idioma de la interfaz y de los datos. Los textos se escriben en castellano y se traducen por su texto original:
 // t('Capital') busca 'Capital' en public/data/idioma-XX.json (generado por scripts/idiomas.mjs).
 export const LENGUAS = [['es', 'Español'], ['ca', 'Català'], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['pt', 'Português'], ['it', 'Italiano']]
@@ -8,12 +9,14 @@ export const lengua = LENGUAS.some(l => l[0] === guardada) ? guardada : LENGUAS.
 export const locale = LOCALE[lengua]
 if (globalThis.document) document.documentElement.lang = lengua
 
-let D = {}, PAISES = {}
+let D = {}, PAISES = {}, PERSONAS = {}
 export async function cargarIdioma(json) {
   if (lengua === 'es') return
-  try { const d = await json('idioma-' + lengua); D = d.t || {}; PAISES = d.paises || {} } catch { }
+  try { const d = await json('idioma-' + lengua); D = d.t || {}; PAISES = d.paises || {}; PERSONAS = d.personas || {} } catch { }
 }
 export const nombrePais = (id, es) => PAISES[id] || t(es)
+// Nombres de persona en cada idioma (etiquetas de Wikidata): Felipe VI de España → Felip VI d'Espanya
+export const nombrePersona = es => PERSONAS[es] || es
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const RE_FECHA = new RegExp(`(?:(\\d{1,2}) de )?(${MESES.join('|')}) de (\\d{4})`, 'g')
@@ -30,7 +33,8 @@ export function t(s, ...a) {
   }
   r ??= s
   a.forEach((x, i) => { r = r.replaceAll('{' + i + '}', x) })
-  return fechas(r)
+  return fechas(a.length && lengua === 'ca' ? articles(r) : r)
 }
 let pat
 const PATRONES = () => pat ??= Object.keys(D).filter(k => k.includes('{0}') && !k.startsWith('{')).map(k => [new RegExp('^' + k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '(.+?)') + '$'), D[k]])
+

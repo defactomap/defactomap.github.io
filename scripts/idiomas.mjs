@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import { sparql } from './sparql.mjs'
 import { APOYO } from '../src/apoyo.js'
-import { DISPUTAS, PARLAMENTOS } from '../src/reconocimiento.js'
+import { DISPUTAS, PARLAMENTOS, FRENTES_FECHA } from '../src/reconocimiento.js'
 
 const LENG = ['ca', 'en', 'fr', 'de', 'pt', 'it']
 const leer = (f, d = {}) => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : d
@@ -18,7 +18,7 @@ const parl = leer('public/data/parlamentos.json')
 const textos = new Set()
 // Las fechas se traducen solas (idioma.js, fechas)
 const FECHA = /^(?:Elecciones (?:de|del) )?(?:(?:\d{1,2} de )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de )?\d{4}$/
-const CODIGO = new Set(['rotulo', 'anim', 'number', 'moveend', 'bottom', 'mapa', 'style.load', 'paises', 'facciones', 'grupos', 'partidos', 'string', 'nombre', 'texto', 'url', 'capital', 'sistema', 'partido', 'cargo', 'tipo', 'sede', 'fuerza', 'apoyos', 'rival', 'situacion', 'meta', 'Feature', 'Point', 'Polygon', 'banderas', 'parlamentos', 'camara', 'fecha', 'orden', 'indicadores', 'vistas', 'leyenda', 'visibility', 'apoyo', 'tono', 'geojson', 'interpolate', 'zoom', 'Noto Sans Bold', '&amp;', '&lt;', '&gt;', '&quot;', 'ficha', 'afterend', 'id', 'salir', 'pista', 'modos', 'res', 'Enter', 'Escape', 'region:', ' selected', 'Español', 'Català', 'English', 'Français', 'Deutsch', 'Português', 'Italiano', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
+const CODIGO = new Set(['rotulo', 'gobiernos', 'toggle', ' open', 'anim', 'number', 'moveend', 'bottom', 'mapa', 'style.load', 'paises', 'facciones', 'grupos', 'partidos', 'string', 'nombre', 'texto', 'url', 'capital', 'sistema', 'partido', 'cargo', 'tipo', 'sede', 'fuerza', 'apoyos', 'rival', 'situacion', 'meta', 'Feature', 'Point', 'Polygon', 'banderas', 'parlamentos', 'camara', 'fecha', 'orden', 'indicadores', 'vistas', 'leyenda', 'visibility', 'apoyo', 'tono', 'geojson', 'interpolate', 'zoom', 'Noto Sans Bold', '&amp;', '&lt;', '&gt;', '&quot;', 'ficha', 'afterend', 'id', 'salir', 'pista', 'modos', 'res', 'Enter', 'Escape', 'region:', ' selected', 'Español', 'Català', 'English', 'Français', 'Deutsch', 'Português', 'Italiano', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
 const pon = s => { if (CODIGO.has(s) || /^[([]|^rgba/.test(s) || FECHA.test(s)) return; if (typeof s === 'string' && /\p{L}{2}/u.test(s) && !/^https?:/.test(s)) textos.add(s) }
 // Interfaz: cadenas entre comillas simples del código que parecen frases (no clases, colores ni rutas)
 for (const f of ['main', 'ficha', 'vistas', 'apoyo', 'idioma'].map(n => `src/${n}.js`)) {
@@ -46,9 +46,10 @@ for (const f of ['main', 'ficha', 'vistas', 'apoyo', 'idioma'].map(n => `src/${n
 }
 for (const m of fs.readFileSync('index.html', 'utf8').matchAll(/data-t="([^"]+)"|(?:placeholder|aria-label)="([^"]+)"/g)) pon(m[1] || m[2])
 // Datos hechos a mano
+pon(FRENTES_FECHA)
 for (const a of Object.values(APOYO)) for (const [k, v] of Object.entries(a)) if (k !== 'url') pon(v)
 for (const d of Object.values(DISPUTAS)) { pon(d.nombre); pon(d.texto) }
-for (const p of Object.values(PARLAMENTOS)) { pon(p.camara); pon(p.fecha); pon(p.orden); for (const g of p.g) if (!g[3] || /^(Otros|Verdes|Laboristas|Conservadores)/.test(g[0])) pon(g[0]) }
+for (const p of Object.values(PARLAMENTOS)) { pon(p.camara); pon(p.fecha); pon(p.orden); for (const g of p.g) if (!g[3] || /^(Otros|Verdes|Laboristas|Conservadores)| y /.test(g[0])) pon(g[0]) }
 for (const p of Object.values(parl)) if (!/^Elecciones: /.test(p.fecha)) pon(p.fecha)
 for (const g of Object.values(leer('public/data/grupos.json'))) { pon(g.situacion); for (const x of g.grupos) { for (const k of ['nombre', 'meta', 'fuerza', 'apoyos']) pon(x[k]); for (const l of x.lideres) pon(l.cargo) } }
 for (const m of Object.values(leer('public/data/movimientos.json', {}))) { m.motivos.forEach(pon); for (const e of m.entidades) { pon(e.tipo); pon(e.postura); for (const l of e.lideres) pon(l.cargo) } }
@@ -84,6 +85,14 @@ const qs = [...new Set([...conQ.map(u => u.qid), ...await valores('P36'), ...awa
   ...Object.values(paises).flatMap(p => [p.gobierno, p.estado, ...(p.estados || [])].map(l => l?.partidoId).filter(Boolean)),
   ...Object.values(leer('public/data/gobiernos.json', {})).map(l => l.partidoId).filter(Boolean)])]
 const E = await etiquetas(qs)
+// Personas (jefaturas y líderes de facto) y cámaras de los parlamentos: su nombre en cada idioma
+const facc = leer('public/data/facciones.json')
+const gente = [...new Set([...Object.values(paises).flatMap(p => [p.gobierno, p.estado, ...(p.estados || [])].map(l => l?.q)), ...Object.values(facc).flatMap(f => f.lideres.map(l => l.q))].filter(Boolean))]
+const EP = await etiquetas(gente)
+const camaras = [...new Set(Object.values(parl).map(p => p.camara))]
+const qCam = []
+for (let i = 0; i < camaras.length; i += 100) for (const b of await sparql(`SELECT DISTINCT ?x WHERE { VALUES ?l { ${camaras.slice(i, i + 100).map(c => JSON.stringify(c) + '@es ' + JSON.stringify(c[0].toLowerCase() + c.slice(1)) + '@es').join(' ')} } ?x rdfs:label ?l }`)) qCam.push(b.x.value.split('/').pop())
+const EC = await etiquetas(qCam)
 if (Object.keys(E).length < qs.length * 0.8) throw new Error('Wikidata respondió a medias: no se guarda')
 
 const pend = {}
@@ -99,11 +108,22 @@ for (const lg of LENG) {
     const min = s => s[0].toLowerCase() + s.slice(1)
     t[min(es)] ??= lg === 'de' ? v : min(v)
   }
+  // Cámaras: con mayúscula inicial, como se guardan en parlamentos.json
+  for (const l of Object.values(EC)) { const es = enEs(l), v = l[lg]; if (es && v) { const may = x => x[0].toUpperCase() + x.slice(1); t[may(es)] ??= may(v) } }
+  const pers = {}
+  // Solo si el nombre cambia de verdad: ni tildes sueltas (Pedro Sanchez), ni nombres completos largos, ni otro nombre sin nada en común
+  const pal = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[\s-]+/)
+  for (const l of Object.values(EP)) {
+    const es = enEs(l), v = l[lg]
+    if (!es || !v || pal(v).join(' ') === pal(es).join(' ')) continue
+    if (pal(v).length > pal(es).length + 1 || !pal(v).some(w => w.length > 2 && pal(es).some(x => x.slice(0, 4) === w.slice(0, 4)))) continue
+    pers[es] = v
+  }
   // Los nombres cortos traducidos a mano (China, Chipre del Norte...) tienen prioridad sobre el nombre oficial de Wikidata
   for (const u of conQ) { const v = mano[u.nombre] || E[u.qid]?.[lg]; if (v) P[u.id] = v }
   Object.assign(t, mano)
   pend[lg] = [...textos].filter(s => !(s in t))
-  fs.writeFileSync(`public/data/idioma-${lg}.json`, JSON.stringify({ t, paises: P }))
+  fs.writeFileSync(`public/data/idioma-${lg}.json`, JSON.stringify({ t, paises: P, personas: pers }))
   console.log(lg, Object.keys(t).length, 'textos;', Object.keys(P).length, 'países;', pend[lg].length, 'sin traducir')
 }
 fs.mkdirSync('idiomas', { recursive: true })

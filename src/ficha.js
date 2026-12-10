@@ -65,14 +65,17 @@ function estatus(id, d, U) {
   return `<section><h3>${t('Estatus')}</h3><p>${txt}</p>${d.de !== id && !d.amplio ? `<button class="fila" data-ir="${d.de}" data-v><span>${t('Ver el mundo según {0}', de)}</span></button>` : ''}${d.anexion || d.rebelde ? `<p class="aviso">${t('Contorno aproximado, todavía sin fuente diaria.')}</p>` : ''}</section>`
 }
 
-function faccion(id, f, d, { U, info }) {
+function faccion(id, f, d, { U, info, regiones }) {
   const dato = (k, v) => v ? `<div><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>` : ''
   const of = info.paises[d.facto !== id ? d.facto : d.de], quien = U[d.facto !== id ? d.facto : d.de].nombre
-  const jefe = of?.gobierno || of?.estado
+  // Quien manda en el país que lo controla: la jefatura de Estado (Putin, no su primer ministro)
+  const jefe = of?.estado || of?.gobierno
+  const reg = d.region && regiones?.features.find(r => r.properties.nombre === d.region)
   return `${cerrar()}<div class="cab">${cabB(id)}<div><h2>${esc(d.nombre)}</h2><p>${esc(f.tipo)}</p></div></div>
-  <dl class="largo">${dato('Sede', f.sede)}${dato('Fuerza dominante', f.fuerza)}${dato('Apoyo exterior', f.apoyos)}${dato('Enfrente', f.rival)}</dl>
+  <dl class="largo">${dato('Sede', f.sede)}${dato('Fuerza dominante', f.fuerza)}${dato('Apoyo exterior', f.apoyos)}${dato('Rival', f.rival)}</dl>
   ${f.lideres.length ? `<section class="lideres">${f.lideres.map(l => persona(l, l.cargo)).join('')}</section>` : ''}
   ${estatus(id, d, U)}
+  ${reg ? `<section><button class="fila" data-region="${esc(d.region)}"><span>${esc(t('Grupos armados y situación en {0}', t(d.region)))}</span></button></section>` : ''}
   ${jefe ? `<section><h3>${t(d.facto !== id ? 'País que lo controla' : 'Gobierno que lo reclama')}</h3><button class="fila" data-ir="${d.facto !== id ? d.facto : d.de}"><span>${esc(quien)}</span><em>${esc(jefe.nombre)}</em></button></section>` : ''}
   <p class="aviso">${t('Fotos y nombres: Wikidata. Cargos, sede y apoyos: borrador pendiente de verificar.')}</p>`
 }
@@ -109,7 +112,7 @@ function bloqueEje(id, info, partidos) {
 }
 export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo }) {
   const p = info.paises[id], propia = DISPUTAS[id], est = propia ? estatus(id, propia, U) : ''
-  if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info })
+  if (!(p?.estado || p?.gobierno) && facciones[id]) return faccion(id, facciones[id], propia, { U, info, regiones })
   if (!p && U[id].sov !== id) {
     const rec = RECLAMADOS[id], fila = (k, t) => `<button class="fila" data-ir="${k}"><span>${bd(k)}${esc(U[k].nombre)}</span><em>${t}</em></button>`
     return `${cerrar()}<div class="cab">${cabB(id, modo === 'secesionismos' && banderaIndep(U[id].es))}<div><h2>${esc(U[id].nombre)}</h2><p>${esc(t('Territorio de {0}', U[U[id].sov].nombre))}</p></div></div><section>${fila(U[id].sov, t('Lo administra'))}${rec ? fila(rec, t('Lo reclama')) : ''}</section>${bloqueApoyo(U[id].es)}${bloqueMov(U[id].es)}`
@@ -120,14 +123,16 @@ export function ficha(id, { U, info, regiones, facciones, partidos, vista, modo 
   const rs = regiones.features.map(f => f.properties).filter(r => r.pais === id)
   // Partidos de quienes ocupan la jefatura, si no salen ya en el hemiciclo
   const enCamara = new Set((PARLAMENTOS[id]?.g || []).map(g => g[3]))
-  const poder = [...new Map([p.gobierno, p.estado, ...(p.estados || [])].filter(l => l?.partidoId && !/independiente/i.test(l.partido) && !enCamara.has(l.partidoId)).map(l => [l.partidoId, l.partido]))]
+  const deFuera = l => Object.entries(info.paises).some(([k, q]) => k !== id && q.estado?.nombre === l.nombre)
+  const poder = [...new Map([p.gobierno, p.estado, ...(p.estados || [])].filter(l => l && !deFuera(l)).filter(l => l?.partidoId && !/independiente/i.test(l.partido) && !enCamara.has(l.partidoId)).map(l => [l.partidoId, l.partido]))]
   const reclama = Object.keys(RECLAMADOS).filter(k => RECLAMADOS[k] === id)
-  const otras = Object.entries(DISPUTAS).filter(([k, d]) => k !== id && !d.rebelde)
+  const otras = Object.entries(DISPUTAS).filter(([k, d]) => k !== id && !d.rebelde && !d.pendiente)
   const perdidas = Object.entries(DISPUTAS).filter(([k, d]) => d.de === id && k !== id && d.facto !== id && !d.amplio)
   const val = (k, d) => {
     const r = reconoce(k, id)
     const parte = x => bd(x) + t('Parte de {0}', U[x].nombre)
-    if (d.pendiente) return r ? t('Estatus pendiente') : parte(d.de)
+    // Sáhara Occidental: o parte de Marruecos, o territorio pendiente de descolonización (postura de la ONU)
+    if (d.anexion && DISPUTAS[d.de]?.pendiente) return r ? parte(d.facto) : t('Pendiente de descolonización')
     if (d.anexion) return parte(r ? d.facto : d.de)
     return r ? t('Estado') : d.de === k ? t('No reconocido') : parte(d.de)
   }

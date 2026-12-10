@@ -7,12 +7,12 @@ import './estilo.css'
 import { feature, merge, mesh } from 'topojson-client'
 import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
-import { VISTAS, vista as hacerVista } from './vistas.js'
-import { DISPUTAS, dueno, rayada, PARLAMENTOS } from './reconocimiento.js'
+import { VISTAS, vista as hacerVista, leyendaFacto } from './vistas.js'
+import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA } from './reconocimiento.js'
 import { ficha, fichaRegion, ponerBanderas, ponerMovimientos, ponerGobiernos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
 import { banderaIndep } from './banderas-indep.js'
-import { t, cargarIdioma, nombrePais, LENGUAS, lengua, locale } from './idioma.js'
+import { t, cargarIdioma, nombrePais, nombrePersona, LENGUAS, lengua, locale } from './idioma.js'
 import { ponerConflictos } from './conflictos.js'
 import { colorear, fichaPueblo } from './pueblos.js'
 import { F, ponerContexto, duenoF, bloqueFiccion, actuar, fichaNueva, reintegrar, leyendaFiccion, colorNuevo, reiniciar } from './ficcion.js'
@@ -45,8 +45,10 @@ const tr = (o, ks) => { if (o) for (const k of ks) if (typeof o[k] === 'string')
 for (const u of Object.values(U)) { u.es = u.nombre; u.nombre = nombrePais(u.id, u.nombre) }
 for (const d of Object.values(DISPUTAS)) tr(d, ['nombre', 'texto'])
 for (const a of Object.values(APOYO)) tr(a, Object.keys(a).filter(k => k !== 'url'))
-for (const p of Object.values(info.paises)) for (const x of [p, p.gobierno, p.estado, ...(p.estados || [])]) tr(x, ['capital', 'sistema', 'partido', 'cargo'])
-for (const f of Object.values(facciones)) { tr(f, ['tipo', 'sede', 'fuerza', 'apoyos', 'rival']); f.lideres.forEach(l => tr(l, ['cargo'])) }
+// Los nombres de persona, con la forma de cada idioma (Felipe VI de España → Felip VI d'Espanya)
+const persona = l => { if (l?.nombre) l.nombre = nombrePersona(l.nombre) }
+for (const p of Object.values(info.paises)) for (const x of [p, p.gobierno, p.estado, ...(p.estados || [])]) { tr(x, ['capital', 'sistema', 'partido', 'cargo']); if (x !== p) persona(x) }
+for (const f of Object.values(facciones)) { tr(f, ['tipo', 'sede', 'fuerza', 'apoyos', 'rival']); f.lideres.forEach(l => { tr(l, ['cargo']); persona(l) }) }
 for (const g of Object.values(grupos)) { tr(g, ['situacion']); for (const x of g.grupos) { tr(x, ['nombre', 'meta', 'fuerza', 'apoyos']); x.lideres.forEach(l => tr(l, ['cargo'])) } }
 const oscuro = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.52).toString(16).padStart(2, '0')).join('')
 const unidades = feature(topo, topo.objects.u)
@@ -111,8 +113,10 @@ function ponerModo(m) {
   for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.vistaM === m)
   const v = VISTAS.find(x => x[0] === m)
   if (v) $('vistas-btn').innerHTML = `<span aria-hidden="true">${v[1]}</span><b>${v[2]}</b><i aria-hidden="true">▾</i>`
-  $('leyenda').hidden = !tema && m !== 'ficcion'
-  $('leyenda').innerHTML = m === 'ficcion' ? leyendaFiccion() : tema?.leyenda || ''
+  $('leyenda').hidden = !tema && m !== 'ficcion' && m !== 'facto'
+  // De facto: plegada en el móvil hasta que se abra; luego se recuerda
+  const abierta = (localStorage.getItem('leyenda-facto') ?? (movil() ? '0' : '1')) === '1'
+  $('leyenda').innerHTML = m === 'ficcion' ? leyendaFiccion() : m === 'facto' ? leyendaFacto(FRENTES_FECHA, abierta) : tema?.leyenda || ''
   for (const c of ['ficcion', 'ficcion-l', 'ficcion-t']) mapa.setLayoutProperty(c, 'visibility', m === 'ficcion' ? 'visible' : 'none')
   mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' || m === 'pueblos' ? 'none' : 'visible')
   for (const c of ['pueblos', 'pueblos-l', 'pueblos-t']) mapa.setLayoutProperty(c, 'visibility', m === 'pueblos' ? 'visible' : 'none')
@@ -132,6 +136,7 @@ $('leyenda').onclick = e => {
   if (!e.target.closest('[data-reiniciar]') || !confirm(t('¿Borrar la partida y volver al mundo real?'))) return
   reiniciar(); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); if (actual) elegir(actual, elegido)
 }
+$('leyenda').addEventListener('toggle', e => { if (e.target.classList?.contains('ley-facto')) localStorage.setItem('leyenda-facto', e.target.open ? '1' : '0') }, true)
 $('leyenda').onchange = e => { if (e.target.id === 'indicador') { indicador = e.target.value; ponerModo(modo) } }
 mapa.addSource('ficcion', { type: 'geojson', data: fc([]) })
 mapa.addLayer({ id: 'ficcion', type: 'fill', source: 'ficcion', layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.9 } }, 'regiones')
@@ -213,7 +218,6 @@ mapa.addSource('novedades', { type: 'geojson', data: fc([]) })
 mapa.addLayer({ id: 'novedades', type: 'circle', source: 'novedades', paint: { 'circle-color': '#e0452f', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 7, 6, 11], 'circle-stroke-color': '#ece5cf', 'circle-stroke-width': 1.5, 'circle-translate': [0, -18] } })
 mapa.addLayer({ id: 'novedades-t', type: 'symbol', source: 'novedades', layout: { 'text-field': '!', 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 6, 16], 'text-allow-overlap': true, 'icon-allow-overlap': true }, paint: { 'text-color': '#ffffff', 'text-translate': [0, -18] } })
 marcarNovedades()
-const nNov = Object.keys(novedades).filter(pendiente).length
 const fmt = f => new Date(f + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 const bloqueNovedades = id => {
   const cs = recientes(id)
@@ -224,10 +228,22 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const verNovedades = id => {
   const b = bloqueNovedades(id)
   if (b) $('ficha').querySelector('.cab')?.insertAdjacentHTML('afterend', b)
-  if (pendiente(id)) { visto[id] = recientes(id).at(-1).fecha; localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades() }
+  if (pendiente(id)) { visto[id] = recientes(id).at(-1).fecha; localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades(); cabecera() }
+}
+// Cabecera: fecha de los datos y cuántos territorios tienen novedades sin mirar; el botón las marca todas como vistas
+function cabecera() {
+  const n = Object.keys(novedades).filter(pendiente).length
+  $('fecha').title = $('fecha').textContent = t('Cargos y cifras: {0}. Frentes: aproximados, a {1}', new Date(info.fecha + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }), t(FRENTES_FECHA)) + (n ? ' · ' + t('{0} con novedades (!)', n) : '')
+  $('nov-ok').hidden = !n
+  $('nov-ok').title = $('nov-ok').ariaLabel = t('Marcar las {0} novedades como vistas', n)
+  $('nov-ok').querySelector('b').textContent = n
+}
+$('nov-ok').onclick = () => {
+  for (const id of Object.keys(novedades).filter(pendiente)) visto[id] = recientes(id).at(-1).fecha
+  localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades(); cabecera()
 }
 
-$('fecha').title = $('fecha').textContent = t('Cargos y cifras: {0}. Frentes: aproximados, sin fecha', new Date(info.fecha + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })) + (nNov ? ' · ' + t('{0} con novedades (!)', nNov) : '')
+cabecera()
 
 // elegido: el país desde cuyo punto de vista se pinta el mundo (nulo: de facto). abierto: el país de la ficha abierta
 let elegido = null, abierto = null, actual = null, pintado = false, resultado = null
@@ -250,7 +266,7 @@ function pintar(v) {
   mapa.getSource('rayas').setData(fc(geos.filter(g => rayada(g.properties, v) && !(fic && (F.dueno[g.id] || F.renuncia[g.id] || (DISPUTAS[g.id] && U[DISPUTAS[g.id].de] && duenoF(U[DISPUTAS[g.id].de]) === duenoF(g.properties))))).map(g => porId[g.id])))
   mapa.getSource('puntos').setData({
     type: 'Feature', properties: {},
-    geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && duenoV(a.properties, v) === duenoV(b.properties, v) && (fic ? a.properties.sov !== b.properties.sov && !DISPUTAS[a.id] && !DISPUTAS[b.id] : dueno(a.properties) !== dueno(b.properties)))
+    geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && duenoV(a.properties, v) === duenoV(b.properties, v) && (fic ? a.properties.sov !== b.properties.sov && !DISPUTAS[a.id] && !DISPUTAS[b.id] : dueno(a.properties) !== dueno(b.properties) || (!v && (DISPUTAS[a.id] || DISPUTAS[b.id]) && !DISPUTAS[a.id]?.amplio && !DISPUTAS[b.id]?.amplio)))
   })
   const ocultos = (fic ? Object.keys(DISPUTAS).concat(Object.keys(F.dueno)) : Object.keys(DISPUTAS)).filter(id => duenoV(U[id], v) !== id)
   // Estados nacidos en la partida: se pintan encima, con su nombre
@@ -264,7 +280,9 @@ function pintar(v) {
 }
 function pintarRegiones() {
   if (tema?.region) return mapa.getSource('regiones').setData(fc(regiones.features.filter(f => tema.region(f.properties.nombre)).map(f => ({ ...f, properties: { ...f.properties, tono: tema.region(f.properties.nombre) } }))))
-  const r = regiones.features.filter(f => abierto ? f.properties.pais === abierto : f.properties.tipo === 'armado').filter(f => modo !== 'ficcion' || !(F.nuevos[f.properties.nombre] || F.sofocadas[f.properties.nombre]))
+  // Las regiones que ya son un territorio de facto propio (Rakáin) no se pintan encima en el mapa general
+  const propias = new Set(Object.values(DISPUTAS).map(d => d.region).filter(Boolean))
+  const r = regiones.features.filter(f => abierto ? f.properties.pais === abierto : f.properties.tipo === 'armado' && !propias.has(f.properties.nombre)).filter(f => modo !== 'ficcion' || !(F.nuevos[f.properties.nombre] || F.sofocadas[f.properties.nombre]))
   mapa.getSource('regiones').setData(fc(capas.conflictos || modo === 'conflictos' ? r : []))
 }
 // Encaja la pieza más grande, para no abrir el plano por islas lejanas

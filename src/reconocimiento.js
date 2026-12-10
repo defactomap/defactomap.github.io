@@ -15,12 +15,16 @@ export const DISPUTAS = {
   X_FAR: { nombre: 'Zona de las FAR', de: 'SDN', facto: 'X_FAR', si: ['X_FAR'], rebelde: true, frente: 'SDN' },
   X_HUT: { nombre: 'Zona hutí', de: 'YEM', facto: 'X_HUT', si: ['X_HUT'], rebelde: true, frente: 'YEM' },
   X_LNA: { nombre: 'Zona del Ejército Nacional Libio', de: 'LBY', facto: 'X_LNA', si: ['X_LNA'], rebelde: true, frente: 'LBY' },
+  // region: la región de tensión que ocupa casi entera; en el mapa de facto no se pinta encima
+  X_AA: { nombre: 'Rakáin (Ejército de Arakán)', de: 'MMR', facto: 'X_AA', si: ['X_AA'], rebelde: true, frente: 'MMR', region: 'Rakáin', texto: 'El Ejército de Arakán controla 14 de los 17 municipios del estado de Rakáin. La junta militar conserva la capital, Sittwe, el puerto de Kyaukphyu y la isla de Manaung.' },
   SAH: { nombre: 'Sáhara Occidental', de: 'MAR', facto: 'SAH', no: l('MAR USA ISR FRA'), pendiente: true, texto: 'Para la ONU, territorio pendiente de descolonización. El Frente Polisario controla la franja al este del muro; Marruecos ocupa el resto y lo reclama entero.' },
   X_SOC: { nombre: 'Sáhara Occidental ocupado', de: 'SAH', facto: 'MAR', si: l('MAR USA ISR FRA'), anexion: true, frente: 'SAH', texto: 'Bajo control de Marruecos, al oeste del muro. Para la ONU es un territorio pendiente de descolonización.' },
   // amplio: lo reconoce la gran mayoría; solo cambia en la vista de quien no lo reconoce. Lista: Wikipedia, «International recognition of Israel», febrero de 2026
   ISR: { nombre: 'Israel', de: 'PSX', facto: 'ISR', no: l('AFG DZA BGD BRN COM DJI IDN IRN IRQ KWT LBN LBY MYS PRK OMN PAK QAT SAH SAU SOM SDN SYR TUN YEM X_HUT'), amplio: true, texto: 'Miembro de la ONU desde 1949. Lo reconocen 169 de los otros 192 Estados miembros; 23 no lo reconocen, casi todos de mayoría musulmana.' },
   PSX: { nombre: 'Palestina', de: 'PSX', facto: 'PSX', no: l('ISR USA DEU ITA JPN KOR CHE AUT NLD DNK FIN GRC HRV EST LVA LTU SGP PAN CMR ERI MKD MDA NZL FJI TON PLW FSM NRU WSM KIR TUV SLB MHL') }
 }
+// Fecha del trazado de los frentes (scripts/geo.mjs): se muestra en la cabecera y en la leyenda
+export const FRENTES_FECHA = 'principios de 2026'
 // Territorios dependientes que otro Estado reclama
 export const RECLAMADOS = { GIB: 'ESP', FLK: 'ARG', SGS: 'ARG' }
 export const reconoce = (id, v) => {

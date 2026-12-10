@@ -13,6 +13,10 @@ h2,h3,p,dl,dd,ul,figure{margin:0;padding:0;list-style:none}
 #marca{line-height:54px;font-size:25px;font-weight:600;color:var(--oro);white-space:nowrap}
 #vista{flex:1;display:flex;align-items:center;gap:12px;font-size:19px;min-width:0;padding-left:18px;border-left:1px solid var(--ln);height:34px}
 #vista-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nov-ok{display:flex;align-items:center;gap:5px;flex:none;border:1px solid var(--ln);padding:2px 8px 2px 4px;font-size:14px;color:var(--mu);background:var(--ac2);white-space:nowrap}
+#nov-ok:hover{color:var(--tx);border-color:var(--luz)}
+#nov-ok .exc{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--rojo);color:#fff;font-weight:600;font-size:12px;border:1px solid var(--tx)}
+#nov-ok b{font-weight:600;color:var(--tx)}
 #salir{border:1px solid var(--luz);padding:4px 11px;font-size:16px;white-space:nowrap;background:var(--ac2)}
 #busca{position:relative;width:230px;flex:none}
 #lupa,#vistas-btn,.corto-txt{display:none}
@@ -79,6 +83,18 @@ figcaption em{font-style:normal;font-size:16px}
 #leyenda i{width:16px;height:12px;flex:none;border:1px solid #0006}
 #leyenda select{width:100%;margin:2px 0 6px;background:#151a1b;color:var(--tx);border:1px solid var(--ln);font:inherit;padding:3px}
 #leyenda .sub{display:block;margin-top:6px;font-size:13px;color:var(--mu)}
+.ley-facto summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.ley-facto summary::-webkit-details-marker{display:none}
+.ley-facto summary::after{content:"▾";color:var(--mu);font-size:13px}
+.ley-facto:not([open]) summary::after{content:"▸"}
+.ley-facto .sub:first-of-type{margin:2px 0 4px}
+#leyenda .sw-raya{background:repeating-linear-gradient(-45deg,#141616bf 0 2px,transparent 2px 5px),#8a8f86}
+#leyenda .sw-armado{background:repeating-linear-gradient(-45deg,#e03e28cc 0 3px,transparent 3px 6px),#6b706a;border-color:#e0452f}
+#leyenda .sw-politico{background:repeating-linear-gradient(45deg,#faf5e48c 0 1.5px,transparent 1.5px 5px),#6b706a;border-color:#f4efe0}
+#leyenda .sw-autonomia{background:repeating-linear-gradient(45deg,#f0b840c0 0 2.5px,transparent 2.5px 6px),#6b706a;border-color:#f0b840}
+#leyenda .ln-frente{height:0;border:0;border-top:3px dashed #f0503a;box-shadow:0 0 0 1px #2a0c08}
+#leyenda .ln-puntos{height:0;border:0;border-top:2px dashed #f4efe0}
+#leyenda .sw-nov{width:14px;height:14px;border-radius:50%;background:var(--rojo);border:1.5px solid #ece5cf;margin-inline:1px}
 @media(max-width:760px){
 #leyenda{top:auto;bottom:calc(66px + var(--sb));left:8px;right:auto;width:200px;font-size:13px;padding:7px 9px}
 .con-ficha #leyenda{display:none}
@@ -103,6 +119,9 @@ figcaption em{font-style:normal;font-size:16px}
 #salir{padding:0;width:36px;height:36px;flex:none}
 #salir .largo-txt{display:none}
 #salir .corto-txt{display:inline}
+#nov-ok{padding:2px 6px 2px 3px;height:30px}
+#nov-ok .largo-txt{display:none}
+#nov-ok .corto-txt{display:inline}
 #ficha{top:auto;bottom:0;left:0;right:0;width:auto;max-height:46%;padding-bottom:calc(18px + var(--sb))}
 .x{position:sticky;float:right;top:-8px;width:44px;height:44px;margin:-8px -8px 0 0;background:var(--ac)}
 #modos{left:8px;right:8px;transform:none}

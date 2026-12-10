@@ -71,6 +71,22 @@ function cortes(vals) {
   return ESC.slice(1).map((_, i) => s[Math.floor(s.length * (i + 1) / ESC.length)])
 }
 
+// Leyenda del mapa de facto: qué significan los rayados y las líneas. Se puede plegar (se recuerda en localStorage)
+export function leyendaFacto(fecha, abierta) {
+  const fila = (cls, txt) => `<p><i class="${cls}"></i>${t(txt)}</p>`
+  return `<details class="ley-facto"${abierta ? ' open' : ''}><summary><b>${t('Leyenda')}</b></summary>
+  <p class="sub">${t('Cada color es quien controla el territorio de verdad, lo reconozca el mundo o no.')}</p>
+  ${fila('sw-raya', 'Ocupado, anexionado o con estatus en disputa')}
+  ${fila('sw-armado', 'Conflicto armado')}
+  ${fila('ln-frente', 'Frente de guerra')}
+  ${fila('ln-puntos', 'Límite de un territorio ocupado o en disputa')}
+  ${fila('sw-politico', 'Movimiento político')}
+  ${fila('sw-autonomia', 'Autonomía en disputa')}
+  <p class="sub">${t('Los movimientos políticos y las autonomías se marcan al abrir la ficha de su país.')}</p>
+  ${fila('sw-nov', 'Novedad de la última semana sin mirar')}
+  <p class="sub">${t('Frentes y zonas de guerra: trazado aproximado, a {0}.', t(fecha))}</p></details>`
+}
+
 // Devuelve { tono(id, unidad), leyenda } para la vista elegida
 export function vista(modo, ind, { info, partidos, armados }, indicador) {
   const P = ind.paises || {}
