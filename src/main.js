@@ -68,18 +68,24 @@ const rotulos = await json(ruta('rotulos'))
 const indicadores = await alDia('indicadores').catch(() => ({}))
 const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
 let modo = localStorage.getItem('modo') || 'facto', indicador = null, tema = null
-$('vistas').innerHTML = VISTAS.map(([k, ic, t]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t}"><span aria-hidden="true">${ic}</span>${t}</button>`).join('')
+$('vistas').innerHTML = VISTAS.map(([k, ic, t]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t}"><span aria-hidden="true">${ic}</span><b>${t}</b></button>`).join('')
 function ponerModo(m) {
   modo = m; localStorage.setItem('modo', m)
   tema = hacerVista(m, indicadores, { info, partidos, armados }, indicador)
   indicador = tema?.indicador || indicador
   for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.vistaM === m)
+  const v = VISTAS.find(x => x[0] === m)
+  if (v) $('vistas-btn').innerHTML = `<span aria-hidden="true">${v[1]}</span><b>${v[2]}</b><i aria-hidden="true">▾</i>`
   $('leyenda').hidden = !tema && m !== 'ficcion'
   $('leyenda').innerHTML = m === 'ficcion' ? '<b>Política ficción</b><p class="sub">En diseño: aquí podrás crear escenarios y «qué pasaría si» sin tocar el mapa real.</p>' : tema?.leyenda || ''
   mapa.setLayoutProperty('regiones', 'visibility', m === 'separatismos' ? 'none' : 'visible')
   if (pintado) { pintar(elegido); pintarRegiones() }
 }
-$('vistas').onclick = e => { const b = e.target.closest('button'); if (b) ponerModo(b.dataset.vistaM) }
+// En móvil las vistas son un menú desplegable dentro de la barra
+const menuVistas = abierto => { $('barra').classList.toggle('vistas-abiertas', abierto); $('vistas-btn').setAttribute('aria-expanded', abierto) }
+$('vistas-btn').onclick = () => menuVistas(!$('barra').classList.contains('vistas-abiertas'))
+$('vistas').onclick = e => { const b = e.target.closest('button'); if (b) { menuVistas(false); ponerModo(b.dataset.vistaM) } }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu-vistas')) menuVistas(false) })
 $('leyenda').onchange = e => { if (e.target.id === 'indicador') { indicador = e.target.value; ponerModo(modo) } }
 mapa.addLayer({ id: 'apoyo', type: 'fill', source: 'regiones', paint: { 'fill-color': ['coalesce', ['get', 'tono'], 'rgba(0,0,0,0)'], 'fill-opacity': 0.88 } }, 'regiones')
 const puntoDe = id => {
@@ -107,7 +113,7 @@ const verNovedades = id => {
   if (pendiente(id)) { visto[id] = recientes(id).at(-1).fecha; localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades() }
 }
 
-$('fecha').textContent = `Cargos y cifras: ${new Date(info.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}. Frentes: aproximados, sin fecha` + (nNov ? ` · ${nNov} con novedades (!)` : '')
+$('fecha').title = $('fecha').textContent = `Cargos y cifras: ${new Date(info.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}. Frentes: aproximados, sin fecha` + (nNov ? ` · ${nNov} con novedades (!)` : '')
 
 // elegido: el país desde cuyo punto de vista se pinta el mundo (nulo: de facto). abierto: el país de la ficha abierta
 let elegido = null, abierto = null, actual = null, pintado = false
@@ -236,7 +242,11 @@ $('q').oninput = () => {
   $('res').hidden = !t
   $('res').innerHTML = r.map(([, id, n]) => `<li><button data-id="${id}">${n}</button></li>`).join('') || '<li class="nada">Ningún país con ese nombre</li>'
 }
-const cerrarBusca = () => { $('q').value = ''; $('res').hidden = true; $('q').blur() }
+// En móvil el buscador se despliega sobre la barra al pulsar la lupa
+const buscando = on => { $('barra').classList.toggle('buscando', on); $('lupa').setAttribute('aria-expanded', on) }
+$('lupa').onclick = () => { buscando(true); $('q').focus() }
+$('q').onblur = () => setTimeout(() => { if (!$('q').value) buscando(false) }, 150)
+const cerrarBusca = () => { $('q').value = ''; $('res').hidden = true; $('q').blur(); buscando(false) }
 $('res').onclick = e => { const b = e.target.closest('button'); if (b) { cerrarBusca(); ir(b.dataset.id) } }
 $('q').onkeydown = e => {
   const b = $('res').querySelector('button')

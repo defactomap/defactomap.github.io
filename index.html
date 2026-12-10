@@ -11,9 +11,10 @@
 <div id="mapa"></div>
 <header id="barra">
   <strong id="marca">Defactomap</strong>
-  <div id="vista"><div id="vista-caja"><span id="vista-txt">Mundo de facto</span><small id="fecha"></small></div><button id="salir" hidden>Volver a de facto</button></div>
+  <div id="menu-vistas"><button id="vistas-btn" aria-expanded="false" aria-controls="vistas" aria-label="Cambiar vista del mapa"></button><nav id="vistas" aria-label="Vistas del mapa"></nav></div>
+  <div id="vista"><div id="vista-caja"><span id="vista-txt">Mundo de facto</span><small id="fecha"></small></div><button id="salir" hidden title="Volver a de facto"><span class="largo-txt">Volver a de facto</span><span class="corto-txt" aria-hidden="true">✕</span></button></div>
+  <button id="lupa" aria-label="Buscar país" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <div id="busca"><input id="q" type="search" placeholder="Buscar país" aria-label="Buscar país" autocomplete="off"><ul id="res" hidden></ul></div>
-  <nav id="vistas" aria-label="Vistas del mapa"></nav>
 </header>
 <div id="leyenda" hidden></div>
 <aside id="ficha" hidden></aside>
