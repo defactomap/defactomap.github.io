@@ -366,18 +366,18 @@ $('ficha').onclick = e => {
   if (!b) return
   if (b.dataset.accion) {
     const quien = R[actual] ? R[actual].pais : info.paises[actual] || F.dueno[actual] === actual ? actual : U[actual].sov
+    const antes = fotoFiccion()
     resultado = actuar(quien, b.dataset.accion, b.dataset.op)
     pintar(elegido); pintarRegiones(); ponerLeyendaFiccion()
     const arriba = $('ficha').scrollTop
     elegir(actual, elegido)
-    const antes = fotoFiccion()
     $('ficha').scrollTop = arriba
     $('ficha').querySelector('.resultado')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    setTimeout(() => animarCambios(antes), 60)
     return
   }
   if (b.dataset.reintegrar) { const antes = fotoFiccion(); reintegrar(b.dataset.reintegrar); animarCambios(antes); pintar(elegido); pintarRegiones(); ponerLeyendaFiccion(); return ir(F.nuevos[b.dataset.reintegrar]?.de || R[actual]?.pais) }
   if (b.dataset.vista) ir(actual, elegido === b.dataset.vista ? null : b.dataset.vista)
-    setTimeout(() => animarCambios(antes), 60)
   else if (b.dataset.cerrar != null) ir(null)
   else if (b.dataset.region && grupos[b.dataset.region]) ir(claveR(b.dataset.region))
   else if (b.dataset.region) volar(regiones.features.find(f => f.properties.nombre === b.dataset.region).properties.caja, 8)
