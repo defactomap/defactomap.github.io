@@ -21,9 +21,33 @@ async function api(params, post) {
 }
 const unidades = JSON.parse(fs.readFileSync('public/data/unidades.json')).objects.u.geometries.map(g => g.properties).filter(u => u.qid && u.sov === u.id)
 const salida = JSON.parse(fs.readFileSync('public/data/historia-parlamentos.json'))
+// Limpieza de lo sacado de Wikipedia: partidos sin nombre pasan a «Otros» y se quitan las elecciones parciales
+// (especiales, parciales o de una parte de la cámara: menos de la mitad de escaños que la mediana del país)
+function limpiarWiki(sal) {
+  for (const [p, es] of Object.entries(sal)) {
+    const w = es.filter(e => e.fuente)
+    if (!w.length) continue
+    for (const e of w) {
+      let otros = 0
+      e.g = e.g.filter(([n, s]) => { if (!n || !n.trim()) { otros += s; return false } return true })
+      if (otros) { const o = e.g.find(g => g[0] === 'Otros'); if (o) o[1] += otros; else e.g.push(['Otros', otros, '#9a958a', '']) }
+    }
+    const tot = w.map(e => e.total).sort((a, b) => a - b), med = tot[Math.floor(tot.length / 2)]
+    sal[p] = es.filter(e => !e.fuente || (e.total >= med / 2 && e.g.filter(g => g[0] !== 'Otros').length >= 2))
+    if (!sal[p].length) delete sal[p]
+  }
+  return sal
+}
+if (process.argv.includes('--limpiar')) {
+  fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(limpiarWiki(salida)))
+  console.log('Parlamentos de Wikipedia limpiados')
+  process.exit(0)
+}
 const parlgov = new Set(Object.entries(salida).filter(([, es]) => es.some(e => !e.fuente)).map(([p]) => p))
 const pedidos = process.argv.slice(2)
-const lista = unidades.filter(u => pedidos.length ? pedidos.includes(u.id) : !parlgov.has(u.id))
+// Con --antes: los países de ParlGov, solo con las elecciones anteriores a la primera de ParlGov
+const antes = process.argv.includes('--antes')
+const lista = unidades.filter(u => pedidos.filter(x => !x.startsWith('--')).length ? pedidos.includes(u.id) : antes ? parlgov.has(u.id) : !parlgov.has(u.id))
 
 // Título del artículo del país en la Wikipedia inglesa
 const art = {}
@@ -85,8 +109,10 @@ const numero = s => { const m = limpio(s || '').replace(/,/g, '').match(/\d+/); 
 const nuevos = {}
 for (const u of lista) {
   if (!art[u.id]) continue
-  let cat = await miembros('Category:Elections in ' + art[u.id])
-  if (!cat.length) cat = await miembros('Category:Elections in the ' + art[u.id])
+  // Países cuya categoría mezcla elecciones de estados o territorios: lista exacta de artículos
+  const FIJOS = { USA: Array.from({ length: 63 }, (_, i) => `${1900 + 2 * i} United States House of Representatives elections`) }
+  let cat = FIJOS[u.id] || await miembros('Category:Elections in ' + art[u.id])
+  if (!cat.length && !FIJOS[u.id]) cat = await miembros('Category:Elections in the ' + art[u.id])
   const titulos = [...new Set(cat)].filter(t => +t.slice(0, 4) >= 1900).sort()
   const elecciones = []
   for (let i = 0; i < titulos.length; i += 40) {
@@ -139,13 +165,15 @@ for (let i = 0; i < sin.length; i += 15) {
   const r = await api({ action: 'expandtemplates', prop: 'wikitext', text: parte.map((t, j) => `${j}=={{party color|${t}}}`).join('\n') }, true)
   for (const l of (r.expandtemplates?.wikitext || '').split('\n')) { const m = l.match(/^(\d+)==(?:&#35;|#)([0-9a-f]{6})/i); if (m && !/^(f8f9fa|dcdcdc|ffffff|cccccc)$/i.test(m[2])) colW[parte[m[1]]] = '#' + m[2].toUpperCase() }
 }
-for (const [p, es] of Object.entries(nuevos)) {
-  salida[p] = es.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => {
+for (const [p, es0] of Object.entries(nuevos)) {
+  const pg = parlgov.has(p) ? salida[p].filter(e => !e.fuente) : [], primera = pg[0]?.fecha || '9999'
+  const es = es0.filter(e => e.fecha < primera)
+  salida[p] = [...es.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => {
     const suma = e.g.reduce((a, x) => a + x.s, 0)
     const g = e.g.map(x => [x.n, x.s, x.c || colW[x.art] || '#9a958a', x.art || ''])
     if (e.total > suma) g.push(['Otros', e.total - suma, '#9a958a', ''])
     return { fecha: e.fecha, total: e.total, g, fuente: e.fuente }
-  })
+  }), ...pg]
 }
-fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(salida))
+fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(limpiarWiki(salida)))
 console.log('Wikipedia:', Object.keys(nuevos).length, 'países,', Object.values(nuevos).flat().length, 'elecciones')

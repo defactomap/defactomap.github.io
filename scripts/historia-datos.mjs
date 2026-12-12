@@ -2,6 +2,7 @@
 // - Wikidata: población (P1082), PIB (P2131), capital (P36) y bandera (P41), con su fecha → public/data/historia-datos.json
 // - UCDP/PRIO Armed Conflict Dataset 26.1 (ucdp.uu.se, conflictos armados con 25 o más muertos al año, 1946-2025)
 //   → public/data/historia-conflictos.json. Requiere data-src/ucdp/UcdpPrioConflict_v26_1.csv (no está en git).
+// - Banco Mundial: población y PIB desde 1960 donde Wikidata no llega
 // - ParlGov (parlgov.org): escaños por partido en cada elección parlamentaria de unos 37 países (UE y OCDE)
 //   → public/data/historia-parlamentos.json. Requiere data-src/parlgov/view_election.csv (no está en git).
 // Los países del UCDP usan códigos Gleditsch-Ward, los mismos que CShapes: se traducen con data-src/cshapes.
@@ -18,6 +19,18 @@ for (const [k, P] of [['pob', 'P1082'], ['pib', 'P2131']])
     const a = b.t.value.slice(0, 4), v = Math.round(+b.v.value), pref = b.r.value.endsWith('PreferredRank')
     if (!(d[k] ??= {})[a] || pref) d[k][a] = v
   })
+// Banco Mundial (api.worldbank.org): población (SP.POP.TOTL) y PIB en dólares corrientes (NY.GDP.MKTP.CD) desde 1960.
+// Rellenan los años que Wikidata no tiene (p. ej. Chequia o Alemania antes de 1990, con sus fronteras actuales).
+let delBM = 0
+for (const [k, ind] of [['pob', 'SP.POP.TOTL'], ['pib', 'NY.GDP.MKTP.CD']]) {
+  const r = await fetch(`https://api.worldbank.org/v2/country/all/indicator/${ind}?format=json&per_page=20000&date=1960:2025`).then(r => r.json()).catch(() => null)
+  for (const x of r?.[1] || []) {
+    const id = x.countryiso3code, d = out[id]
+    if (!d || x.value == null) continue
+    if ((d[k] ??= {})[x.date] == null) { d[k][x.date] = Math.round(x.value); delBM++ }
+  }
+}
+console.log('Banco Mundial:', delBM, 'datos añadidos')
 // Datos sueltos imposibles: un año que se aparta más del 20 % de sus vecinos (que entre ellos casi coinciden), o un último o
 // primer valor que salta más del 25 % en uno a tres años. Suelen ser recuentos parciales (solo nacionales) o errores de Wikidata.
 const raro = (v, w) => v / w > 1.2 || w / v > 1.2
@@ -137,6 +150,6 @@ for (const f of pg) {
 const salida = {}
 for (const [p, es] of Object.entries(parl)) salida[p] = Object.entries(es).sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, e]) => ({ fecha, total: e.total, g: e.g.sort((a, b) => a[3] - b[3]).map(([n, s, c, , en]) => [n, s, c, en]) }))
 // Los países sacados de Wikipedia (scripts/historia-elecciones.mjs, llevan fuente) se conservan
-try { for (const [p, es] of Object.entries(JSON.parse(fs.readFileSync('public/data/historia-parlamentos.json')))) if (!salida[p] && es.some(e => e.fuente)) salida[p] = es } catch {}
+try { for (const [p, es] of Object.entries(JSON.parse(fs.readFileSync('public/data/historia-parlamentos.json')))) { const w = es.filter(e => e.fuente); if (!w.length) continue; salida[p] = salida[p] ? [...w.filter(e => e.fecha < salida[p][0].fecha), ...salida[p]] : w } } catch {}
 fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(salida))
 console.log('ParlGov:', Object.keys(salida).length, 'países,', Object.values(salida).flat().length, 'elecciones')

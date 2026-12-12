@@ -274,7 +274,7 @@ function tonoHist(id) {
 }
 function leyendaHist() {
   if (modo === 'conflictos') return `<b>${t('Conflictos armados en {0}', ano)}</b><p><i style="background:#8e1b1b"></i>${t('Guerra (1.000 muertos o más en el año)')}</p><p><i style="background:#e0873a"></i>${t('Conflicto menor (de 25 a 999 muertos)')}</p><p><i style="background:#d9d4c7"></i>${t('Sin conflicto armado registrado')}</p><p class="sub">${t('Fuente: UCDP/PRIO (Universidad de Uppsala), desde 1946.')}</p>`
-  if (modo === 'demografia') return `<b>${t('Población en {0}', ano)}</b>${[['#f3e6c8', '< 1 M'], ['#e9c98f', '1–5 M'], ['#dba15c', '5–20 M'], ['#c4743a', '20–50 M'], ['#9c4f2a', '50–100 M'], ['#6e3220', '100–300 M'], ['#431c14', '> 300 M'], ['#d9d4c7', t('Sin datos')]].map(([c, x]) => `<p><i style="background:${c}"></i>${x}</p>`).join('')}<p class="sub">${t('Fuente: Wikidata (dato del año o el más cercano anterior).')}</p>`
+  if (modo === 'demografia') return `<b>${t('Población en {0}', ano)}</b>${[['#f3e6c8', '< 1 M'], ['#e9c98f', '1–5 M'], ['#dba15c', '5–20 M'], ['#c4743a', '20–50 M'], ['#9c4f2a', '50–100 M'], ['#6e3220', '100–300 M'], ['#431c14', '> 300 M'], ['#d9d4c7', t('Sin datos')]].map(([c, x]) => `<p><i style="background:${c}"></i>${x}</p>`).join('')}<p class="sub">${t('Fuente: Wikidata y Banco Mundial (dato del año o el más cercano anterior).')}</p>`
   return null
 }
 $('t-ano').min = PRIMER_ANO; $('t-ano').max = HOY; $('t-ano').value = HOY
