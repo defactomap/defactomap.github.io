@@ -1,6 +1,7 @@
 // Línea temporal: ficha de un país en un año pasado (nombre de la época y quién gobernaba).
 import { t, locale } from './idioma.js'
 import { nombreH } from './historia-nombres.js'
+import { hemiciclo } from './ficha.js'
 
 export const PRIMER_ANO = 1886
 // Hasta 2019 las fronteras salen de CShapes; desde 2020 se usan las actuales
@@ -20,13 +21,16 @@ const TIPO_C = { 1: 'Guerra colonial', 2: 'Guerra entre Estados', 3: 'Conflicto 
 // Conflictos armados del UCDP de ese año en los que el país es escenario o bando
 export const conflictosDe = (conf, id) => (conf || []).filter(c => c.loc.includes(id) || c.a.includes('@' + id) || c.b.includes('@' + id))
 
-export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos = {}, conflictos = [], U = {} }) {
+export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos = {}, conflictos = [], parlamentos = {}, U = {} }) {
   const f = ano * 10000 + 701, l = lideres[id] || {}, d = datos[id] || {}
   const num = n => n.toLocaleString(locale)
   const pob = serie(d.pob, ano), pib = serie(d.pib, ano), cap = periodo(d.cap, ano), ban = periodo(d.ban, ano)
   const deA = (x, a) => a !== ano ? ` <small>(${t('dato de {0}', a)})</small>` : ''
   const lado = l => l.map(x => x.startsWith('@') ? esc(U[x.slice(1)]?.nombre || x.slice(1)) : esc(x)).join(', ')
   const cs = conflictosDe(conflictos, id)
+  // Parlamento: la última elección antes del 1 de julio de ese año (ParlGov)
+  const el = (parlamentos[id] || []).filter(e => fechaN(e.fecha) <= f).at(-1)
+  const parlH = el ? hemiciclo({ camara: t('Parlamento'), fecha: t('Elecciones del {0}', el.fecha.split('-').reverse().join('/')), g: el.g, nota: t('Escaños: ParlGov. Color según la posición del partido de izquierda a derecha.') }, {}) : ''
   const datosH = (cap || pob || pib) ? `<section><h3>${t('Datos')}</h3>${cap ? `<p>${t('Capital')}: <b>${esc(t(cap))}</b></p>` : ''}${pob ? `<p>${t('Población')}: <b>${num(pob[0])}</b>${deA(...pob)}</p>` : ''}${pib ? `<p>${t('PIB (dólares de la época)')}: <b>${num(Math.round(pib[0] / 1e6))} M$</b>${deA(...pib)}</p>` : ''}</section>` : ''
   const confH = ano >= 1946 ? `<section><h3>${t('Conflictos armados en {0}', ano)}</h3>${cs.length ? cs.map(c => `<p><b>${lado(c.a)}</b> ${t('contra')} <b>${lado(c.b)}</b>${c.terr && c.terr !== 'Various' ? ` (${esc(c.terr)})` : ''}<br><small>${t(TIPO_C[c.tipo])} · ${t(c.int === 2 ? 'Guerra: más de 1.000 muertos ese año' : 'Entre 25 y 999 muertos ese año')}</small></p>`).join('') : `<p class="sub">${t('Ninguno registrado.')}</p>`}<p class="aviso">${t('Fuente: UCDP/PRIO (Universidad de Upsala).')}</p></section>` : ''
   // Fotos de quien ocupaba cada jefatura (si es la misma persona, una sola ficha)
@@ -38,6 +42,6 @@ export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos
   const lideresH = gente.length ? `<section class="lideres">${gente.join('')}</section>` : `<section><p class="sub">${t('Sin datos de sus líderes para este año.')}</p></section>`
   return `<button class="x" data-cerrar aria-label="${t('Cerrar ficha')}">✕</button><div class="cab">${ban ? `<img class="band-h" src="${esc(ban)}?width=120" alt="">` : ''}<div><h2>${esc(nombre)}</h2><p>${t('En {0}', ano)}</p></div></div>
   ${zonas.map(z => `<section><h3>${esc(t(z.nombre))}</h3>${z.control ? `<p>${t('Bajo control de {0}', esc(t(z.control)))}</p>` : ''}${z.nota ? `<p>${esc(t(z.nota))}</p>` : ''}${z.fuente ? `<p class="aviso">${t('Contorno aproximado.')} <a href="${esc(z.fuente)}" target="_blank" rel="noopener">${t('Fuente')}</a></p>` : ''}</section>`).join('')}
-  ${lideresH}${datosH}${confH}
+  ${lideresH}${parlH}${datosH}${confH}
   <p class="aviso">${t(cshapes ? 'Fronteras: CShapes 2.0 (ETH Zúrich). Cargos: Wikidata. Las colonias aún no muestran su metrópoli; la línea temporal se completa año a año.' : 'Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.')}</p>`
 }

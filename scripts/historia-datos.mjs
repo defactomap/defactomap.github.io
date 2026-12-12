@@ -2,6 +2,8 @@
 // - Wikidata: población (P1082), PIB (P2131), capital (P36) y bandera (P41), con su fecha → public/data/historia-datos.json
 // - UCDP/PRIO Armed Conflict Dataset 26.1 (ucdp.uu.se, conflictos armados con 25 o más muertos al año, 1946-2025)
 //   → public/data/historia-conflictos.json. Requiere data-src/ucdp/UcdpPrioConflict_v26_1.csv (no está en git).
+// - ParlGov (parlgov.org): escaños por partido en cada elección parlamentaria de unos 37 países (UE y OCDE)
+//   → public/data/historia-parlamentos.json. Requiere data-src/parlgov/view_election.csv (no está en git).
 // Los países del UCDP usan códigos Gleditsch-Ward, los mismos que CShapes: se traducen con data-src/cshapes.
 import fs from 'node:fs'
 import { sparql, ETIQUETAS } from './sparql.mjs'
@@ -53,3 +55,24 @@ for (const f of filas) {
 }
 fs.writeFileSync('public/data/historia-conflictos.json', JSON.stringify(conf))
 console.log('UCDP:', filas.length, 'conflicto-años,', Object.keys(conf).length, 'años,', sin, 'sin país en el mapa')
+
+// ParlGov: elecciones al parlamento con escaños por partido, ordenados de izquierda a derecha (left_right, de 0 a 10)
+const csv = f => fs.readFileSync(f, 'utf8').trim().split(/\r?\n/).map(l => [...l.matchAll(/("([^"]*(?:""[^"]*)*)"|[^,]*)(,|$)/g)].map(m => (m[2] ?? m[1]).replace(/""/g, '"')).slice(0, -1))
+const pg = csv('data-src/parlgov/view_election.csv'), pc = Object.fromEntries(pg.shift().map((k, i) => [k, i]))
+// Color por posición izquierda-derecha
+const tono = lr => lr === '' || lr == null ? '#9a958a' : +lr < 2 ? '#9b2335' : +lr < 3.5 ? '#d8413a' : +lr < 4.5 ? '#e8743a' : +lr < 5.5 ? '#e8b02e' : +lr < 6.5 ? '#6fa0d8' : +lr < 8 ? '#3a78c4' : '#26407e'
+const parl = {}
+for (const f of pg) {
+  const v = k => f[pc[k]]
+  if (v('election_type') !== 'parliament' || !+v('seats')) continue
+  const l = (parl[v('country_name_short')] ??= {}), e = (l[v('election_date')] ??= { total: +v('seats_total') || 0, g: [] })
+  // Los partidos sin nombre corto o los «otros» de ParlGov se agrupan
+  const corto = v('party_name_short'), otros = /^(none|other|ind|independent)/i.test(corto) || /^(Others|Independents|one seat)/i.test(v('party_name_english'))
+  const n = otros ? 'Otros' : (corto || v('party_name_english')).replace(/\s*\|\s*/g, '/')
+  const ya = e.g.find(x => x[0] === n)
+  if (ya) ya[1] += +v('seats'); else e.g.push([n, +v('seats'), otros ? '#9a958a' : tono(v('left_right')), otros ? 99 : v('left_right') === '' ? 50 : +v('left_right'), v('party_name_english')])
+}
+const salida = {}
+for (const [p, es] of Object.entries(parl)) salida[p] = Object.entries(es).sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, e]) => ({ fecha, total: e.total, g: e.g.sort((a, b) => a[3] - b[3]).map(([n, s, c, , en]) => [n, s, c, en]) }))
+fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(salida))
+console.log('ParlGov:', Object.keys(salida).length, 'países,', Object.values(salida).flat().length, 'elecciones')

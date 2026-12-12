@@ -35,7 +35,7 @@ function partido(nombre, q, partidos, color, num) {
   return `<details><summary>${color ? `<i style="background:${color}"></i>` : ''}<span>${esc(nombre)}${d?.pos.length ? `<small>${frase(d.pos)}</small>` : ''}</span>${num ? `<b>${num}</b>` : ''}</summary><p>${d?.ideo.length ? frase(d.ideo) + '.' : t('Ni Wikidata ni Wikipedia recogen su ideología.')}</p></details>`
 }
 
-function hemiciclo({ camara, fecha, g, orden, fuente }, partidos) {
+export function hemiciclo({ camara, fecha, g, orden, fuente, nota }, partidos) {
   const tot = g.reduce((s, x) => s + x[1], 0), filas = Math.max(5, Math.round(Math.sqrt(tot) / 2.2)), dr = 56 / (filas - 1)
   const R = Array.from({ length: filas }, (_, i) => 44 + i * dr), sr = R.reduce((a, b) => a + b, 0), s = []
   let q = tot
@@ -50,7 +50,7 @@ function hemiciclo({ camara, fecha, g, orden, fuente }, partidos) {
   const c = g.map(([n, v, col]) => `<g fill="${col}"><title>${esc(n)}: ${v}</title>${s.slice(k, k += v).map(([a, r]) => `<circle cx="${(104 + Math.cos(a) * r).toFixed(1)}" cy="${(104 - Math.sin(a) * r).toFixed(1)}" r="${rad.toFixed(2)}"/>`).join('')}</g>`).join('')
   return `<section><h3>${camara}</h3><p class="sub">${fecha}</p>
   <svg viewBox="0 0 208 110" role="img" aria-label="${t('{0} escaños', tot)}">${c}<text x="104" y="96" text-anchor="middle">${tot}</text><text class="p" x="104" y="106" text-anchor="middle">${t('mayoría {0}', Math.floor(tot / 2) + 1)}</text></svg>
-  ${orden ? `<p class="sub">${esc(orden)}</p>` : ''}<p class="sub">${t('Pulsa un partido para ver su ideología, según Wikidata o, si falta, Wikipedia.')}${fuente ? ` ${t('Escaños:')} <a href="${esc(fuente)}" target="_blank" rel="noopener">Wikipedia</a>.` : ''}</p><div class="partidos">${[...g].sort((a, b) => b[1] - a[1]).map(([n, v, col, q]) => partido(n, q, partidos, col, v)).join('')}</div></section>`
+  ${orden ? `<p class="sub">${esc(orden)}</p>` : ''}<p class="sub">${nota || t('Pulsa un partido para ver su ideología, según Wikidata o, si falta, Wikipedia.')}${fuente ? ` ${t('Escaños:')} <a href="${esc(fuente)}" target="_blank" rel="noopener">Wikipedia</a>.` : ''}</p><div class="partidos">${[...g].sort((a, b) => b[1] - a[1]).map(([n, v, col, q]) => nota ? `<details><summary><i style="background:${col}"></i><span>${esc(t(n))}</span><b>${v}</b></summary>${q ? `<p>${esc(q)}</p>` : ''}</details>` : partido(n, q, partidos, col, v)).join('')}</div></section>`
 }
 
 const persona = (p, cargo) => `<figure>${p.foto ? `<img src="${img(p.foto, 250)}" alt="">` : `<div class="sinfoto" aria-hidden="true">${esc(p.nombre.split(/[ -]/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase())}</div>`}<figcaption><span>${cargo}</span><b>${esc(p.nombre)}</b>${p.partido ? `<em>${esc(p.partido)}</em>` : ''}${p.desde ? `<small>${t('Desde {0}', p.desde.slice(0, 4))}</small>` : ''}</figcaption></figure>`
