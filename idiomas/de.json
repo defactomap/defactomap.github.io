@@ -1025,7 +1025,6 @@
  "Sin datos para este año.": "Keine Daten für dieses Jahr.",
  "Jefatura del Estado": "Staatsoberhaupt",
  "Jefatura del Gobierno": "Regierungschef",
- "Fronteras: CShapes 2.0 (ETH Zúrich). Cargos: Wikidata. Las colonias aún no muestran su metrópoli; la línea temporal se completa año a año.": "Grenzen: CShapes 2.0 (ETH Zürich). Ämter: Wikidata. Kolonien zeigen ihr Mutterland noch nicht; die Zeitleiste wird Jahr für Jahr ergänzt.",
  "Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.": "Heutige Grenzen. Ämter: Wikidata. Die Zeitleiste wird Jahr für Jahr ergänzt.",
  "Protectorado de Adén Oriental": "Protektorat Ost-Aden",
  "Federación de Arabia del Sur": "Südarabische Föderation",
@@ -1181,5 +1180,7 @@
  "Sin datos de sus líderes para este año.": "Keine Daten zu seiner Führung für dieses Jahr.",
  "Escaños: ParlGov. Color según la posición del partido de izquierda a derecha.": "Sitze: ParlGov. Farbe nach der Links-rechts-Position der Partei.",
  "Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.": "Sitze: ParlGov. Farben: Wikipedia oder Wikidata (grau, wenn keine). Parteien von links nach rechts.",
- "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Sitze und Farben: Infobox der Wahl in der Wikipedia (nur die wichtigsten Parteien; der Rest unter „Andere“)."
+ "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Sitze und Farben: Infobox der Wahl in der Wikipedia (nur die wichtigsten Parteien; der Rest unter „Andere“).",
+ "Fronteras: CShapes 2.0 (ETH Zúrich). Colonias: pintadas del color de su metrópoli. Cargos: Wikidata. La línea temporal se completa año a año.": "Grenzen: CShapes 2.0 (ETH Zürich). Kolonien: in der Farbe ihres Mutterlandes. Ämter: Wikidata. Die Zeitleiste wird Jahr für Jahr ergänzt.",
+ "Dependía de {0}": "Abhängig von {0}"
 }

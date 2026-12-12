@@ -1025,7 +1025,6 @@
  "Sin datos para este año.": "Pas de données pour cette année.",
  "Jefatura del Estado": "Chef de l’État",
  "Jefatura del Gobierno": "Chef du gouvernement",
- "Fronteras: CShapes 2.0 (ETH Zúrich). Cargos: Wikidata. Las colonias aún no muestran su metrópoli; la línea temporal se completa año a año.": "Frontières : CShapes 2.0 (ETH Zurich). Fonctions : Wikidata. Les colonies n’indiquent pas encore leur métropole ; la frise se complète année après année.",
  "Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.": "Frontières actuelles. Fonctions : Wikidata. La frise se complète année après année.",
  "Protectorado de Adén Oriental": "Protectorat d’Aden oriental",
  "Federación de Arabia del Sur": "Fédération d’Arabie du Sud",
@@ -1181,5 +1180,7 @@
  "Sin datos de sus líderes para este año.": "Pas de données sur ses dirigeants pour cette année.",
  "Escaños: ParlGov. Color según la posición del partido de izquierda a derecha.": "Sièges : ParlGov. Couleur selon la position du parti de gauche à droite.",
  "Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.": "Sièges : ParlGov. Couleurs : Wikipédia ou Wikidata (gris si absente). Partis de gauche à droite.",
- "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Sièges et couleurs : infobox de l’élection sur Wikipédia (seulement les principaux partis ; le reste dans « Autres »)."
+ "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Sièges et couleurs : infobox de l’élection sur Wikipédia (seulement les principaux partis ; le reste dans « Autres »).",
+ "Fronteras: CShapes 2.0 (ETH Zúrich). Colonias: pintadas del color de su metrópoli. Cargos: Wikidata. La línea temporal se completa año a año.": "Frontières : CShapes 2.0 (ETH Zurich). Colonies : de la couleur de leur métropole. Fonctions : Wikidata. La frise se complète année après année.",
+ "Dependía de {0}": "Dépendait de {0}"
 }

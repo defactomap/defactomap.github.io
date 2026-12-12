@@ -21,7 +21,7 @@ const TIPO_C = { 1: 'Guerra colonial', 2: 'Guerra entre Estados', 3: 'Conflicto 
 // Conflictos armados del UCDP de ese año en los que el país es escenario o bando
 export const conflictosDe = (conf, id) => (conf || []).filter(c => c.loc.includes(id) || c.a.includes('@' + id) || c.b.includes('@' + id))
 
-export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos = {}, conflictos = [], parlamentos = {}, U = {} }) {
+export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos = {}, conflictos = [], parlamentos = {}, metropoli = null, U = {} }) {
   const f = ano * 10000 + 701, l = lideres[id] || {}, d = datos[id] || {}
   const num = n => n.toLocaleString(locale)
   const pob = serie(d.pob, ano), pib = serie(d.pib, ano), cap = periodo(d.cap, ano), ban = periodo(d.ban, ano)
@@ -40,8 +40,8 @@ export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos
   const foto = (p, cargo) => `<figure>${p.foto ? `<img src="${esc(p.foto)}?width=250" alt="" loading="lazy">` : `<div class="sinfoto" aria-hidden="true">${esc(inic(p.nombre))}</div>`}<figcaption><span>${t(cargo)}</span><b>${esc(p.nombre)}</b>${p.partido ? `<em>${esc(p.partido)}</em>` : ''}<small>${p.ini.slice(0, 4)}–${p.fin ? p.fin.slice(0, 4) : ''}</small></figcaption></figure>`
   const gente = [...est.map(p => foto(p, ambas.includes(p.q) ? 'Jefatura del Estado y del Gobierno' : 'Jefatura del Estado')), ...gob.filter(p => !ambas.includes(p.q)).map(p => foto(p, 'Jefatura del Gobierno'))]
   const lideresH = gente.length ? `<section class="lideres">${gente.join('')}</section>` : `<section><p class="sub">${t('Sin datos de sus líderes para este año.')}</p></section>`
-  return `<button class="x" data-cerrar aria-label="${t('Cerrar ficha')}">✕</button><div class="cab">${ban ? `<img class="band-h" src="${esc(ban)}?width=120" alt="">` : ''}<div><h2>${esc(nombre)}</h2><p>${t('En {0}', ano)}</p></div></div>
+  return `<button class="x" data-cerrar aria-label="${t('Cerrar ficha')}">✕</button><div class="cab">${ban ? `<img class="band-h" src="${esc(ban)}?width=120" alt="">` : ''}<div><h2>${esc(nombre)}</h2><p>${t('En {0}', ano)}${metropoli ? ` · ${t('Dependía de {0}', metropoli)}` : ''}</p></div></div>
   ${zonas.map(z => `<section><h3>${esc(t(z.nombre))}</h3>${z.control ? `<p>${t('Bajo control de {0}', esc(t(z.control)))}</p>` : ''}${z.nota ? `<p>${esc(t(z.nota))}</p>` : ''}${z.fuente ? `<p class="aviso">${t('Contorno aproximado.')} <a href="${esc(z.fuente)}" target="_blank" rel="noopener">${t('Fuente')}</a></p>` : ''}</section>`).join('')}
   ${lideresH}${parlH}${datosH}${confH}
-  <p class="aviso">${t(cshapes ? 'Fronteras: CShapes 2.0 (ETH Zúrich). Cargos: Wikidata. Las colonias aún no muestran su metrópoli; la línea temporal se completa año a año.' : 'Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.')}</p>`
+  <p class="aviso">${t(cshapes ? 'Fronteras: CShapes 2.0 (ETH Zúrich). Colonias: pintadas del color de su metrópoli. Cargos: Wikidata. La línea temporal se completa año a año.' : 'Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.')}</p>`
 }

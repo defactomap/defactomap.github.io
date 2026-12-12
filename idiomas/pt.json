@@ -1025,7 +1025,6 @@
  "Sin datos para este año.": "Sem dados para este ano.",
  "Jefatura del Estado": "Chefe de Estado",
  "Jefatura del Gobierno": "Chefe de Governo",
- "Fronteras: CShapes 2.0 (ETH Zúrich). Cargos: Wikidata. Las colonias aún no muestran su metrópoli; la línea temporal se completa año a año.": "Fronteiras: CShapes 2.0 (ETH Zurique). Cargos: Wikidata. As colónias ainda não mostram a sua metrópole; a linha do tempo completa-se ano a ano.",
  "Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.": "Fronteiras atuais. Cargos: Wikidata. A linha do tempo completa-se ano a ano.",
  "Protectorado de Adén Oriental": "Protetorado de Áden Oriental",
  "Federación de Arabia del Sur": "Federação da Arábia do Sul",
@@ -1181,5 +1180,7 @@
  "Sin datos de sus líderes para este año.": "Sem dados dos seus líderes para este ano.",
  "Escaños: ParlGov. Color según la posición del partido de izquierda a derecha.": "Lugares: ParlGov. Cor segundo a posição do partido da esquerda para a direita.",
  "Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.": "Lugares: ParlGov. Cores: Wikipédia ou Wikidata (cinzento se não tiver). Partidos da esquerda para a direita.",
- "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Lugares e cores: caixa da eleição na Wikipédia (só os principais partidos; o resto em «Outros»)."
+ "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Lugares e cores: caixa da eleição na Wikipédia (só os principais partidos; o resto em «Outros»).",
+ "Fronteras: CShapes 2.0 (ETH Zúrich). Colonias: pintadas del color de su metrópoli. Cargos: Wikidata. La línea temporal se completa año a año.": "Fronteiras: CShapes 2.0 (ETH Zurique). Colónias: pintadas da cor da metrópole. Cargos: Wikidata. A linha do tempo completa-se ano a ano.",
+ "Dependía de {0}": "Dependia de {0}"
 }

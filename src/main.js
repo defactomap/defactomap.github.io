@@ -9,6 +9,7 @@ import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista, leyendaFacto } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA, disputa, ponerAnoDisputas } from './reconocimiento.js'
+import { metropoli } from './historia-colonias.js'
 import { fichaHist, nombreHist, PRIMER_ANO, ULTIMO_CSHAPES } from './historia.js'
 import { ficha, fichaRegion, ponerBanderas, ponerMovimientos, ponerGobiernos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
@@ -284,7 +285,7 @@ const bajoHist = e => {
   if (ano > ULTIMO_CSHAPES) { const u = bajo(e); return u && { id: u.sov === u.id || DISPUTAS[u.id] ? u.id : u.sov, nombre: u.nombre } }
   const x = mapa.queryRenderedFeatures(e.point, { layers: ['estados'] })[0]
   const p = x && hist?.[x.properties.h]?.properties
-  return p && { id: p.id, nombre: nombreHist(p, ano * 10000 + 701, U), cshapes: true }
+  return p && { id: p.id, nombre: nombreHist(p, ano * 10000 + 701, U), cshapes: p }
 }
 async function abrirHist(e) {
   const x = bajoHist(e)
@@ -292,7 +293,8 @@ async function abrirHist(e) {
   ;[lideresH, datosH, parlH] = await Promise.all([lideresH || json(ruta('historia-lideres')).catch(() => ({})), datosH || json(ruta('historia-datos')).catch(() => ({})), parlH || json(ruta('historia-parlamentos')).catch(() => ({}))])
   // Zonas y frentes de ese año (historia-facto.json) bajo el puntero
   const zonas = mapa.queryRenderedFeatures(e.point, { layers: ['rayas'] }).map(f => f.properties).filter(p => p.tipo === 'zona')
-  $('ficha').innerHTML = fichaHist({ ...x, ano, lideres: lideresH, zonas, datos: datosH, conflictos: conflictosH?.[ano], parlamentos: parlH, U })
+  const f = ano * 10000 + 701, mt = x.cshapes && metropoli(x.cshapes.n, f), pm = mt && hist?.find(h => h.properties.id === mt && h.properties.ini <= f && h.properties.fin >= f)
+  $('ficha').innerHTML = fichaHist({ ...x, ano, metropoli: mt ? (pm ? nombreHist(pm.properties, f, U) : U[mt]?.nombre || mt) : null, lideres: lideresH, zonas, datos: datosH, conflictos: conflictosH?.[ano], parlamentos: parlH, U })
   $('ficha').hidden = false; document.body.classList.add('con-ficha'); $('ficha').scrollTop = 0
 }
 
@@ -343,7 +345,8 @@ async function pintarHistoria() {
   hist ??= await json(ruta('historia')).then(tp => feature(tp, tp.objects.h).features)
   if (!historico() || ano > ULTIMO_CSHAPES) return
   const f = ano * 10000 + 701, vivas = hist.filter(x => x.properties.ini <= f && x.properties.fin >= f)
-  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = color[x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
+  // Las colonias y protectorados se pintan del color de su metrópoli (historia-colonias.js)
+  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = color[metropoli(x.properties.n, f) || x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
   const capaH = factoH?.[ano] || []
   mapa.getSource('rayas').setData(fc(capaH.filter(x => x.properties.tipo === 'zona')))
   mapa.getSource('frentes').setData(fc(capaH.filter(x => x.properties.tipo === 'frente')))

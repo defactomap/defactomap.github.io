@@ -132,9 +132,11 @@ for (const f of pg) {
   const corto = v('party_name_short'), otros = /^(none|other|ind|independent)/i.test(corto) || /^(Others|Independents|one seat)/i.test(v('party_name_english'))
   const n = otros ? 'Otros' : (corto || v('party_name_english')).replace(/\s*\|\s*/g, '/')
   const ya = e.g.find(x => x[0] === n)
-  if (ya) ya[1] += +v('seats'); else e.g.push([n, +v('seats'), otros ? '#9a958a' : tono(v('party_id')), otros ? 99 : v('left_right') === '' ? 50 : +v('left_right'), v('party_name_english')])
+  if (ya) ya[1] += +v('seats'); else e.g.push([n, +v('seats'), otros ? '#9a958a' : tono(v('party_id')), otros ? 99 : v('left_right') === '' ? 50 : +v('left_right'), otros ? '' : v('party_name') && v('party_name') !== v('party_name_english') ? `${v('party_name')} (${v('party_name_english')})` : v('party_name_english')])
 }
 const salida = {}
 for (const [p, es] of Object.entries(parl)) salida[p] = Object.entries(es).sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, e]) => ({ fecha, total: e.total, g: e.g.sort((a, b) => a[3] - b[3]).map(([n, s, c, , en]) => [n, s, c, en]) }))
+// Los países sacados de Wikipedia (scripts/historia-elecciones.mjs, llevan fuente) se conservan
+try { for (const [p, es] of Object.entries(JSON.parse(fs.readFileSync('public/data/historia-parlamentos.json')))) if (!salida[p] && es.some(e => e.fuente)) salida[p] = es } catch {}
 fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(salida))
 console.log('ParlGov:', Object.keys(salida).length, 'países,', Object.values(salida).flat().length, 'elecciones')
