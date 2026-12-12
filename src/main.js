@@ -267,9 +267,14 @@ async function ponerAno(a) {
   ponerTxtAno()
   $('ficha').hidden = true; document.body.classList.remove('con-ficha')
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  const mi = ++turnoAno
   if (ano !== null) [factoH, conflictosH] = await Promise.all([factoH || json(ruta('historia-facto')).catch(() => ({})), conflictosH || json(ruta('historia-conflictos')).catch(() => ({}))])
-  pintar(elegido); pintarRegiones()
+  // Al arrastrar llegan muchos años seguidos: solo se pinta el último, como mucho una vez por fotograma
+  if (mi !== turnoAno || pintaAno) return
+  pintaAno = true
+  requestAnimationFrame(() => { pintaAno = false; pintar(elegido); pintarRegiones() })
 }
+let turnoAno = 0, pintaAno = false
 $('t-ano').oninput = e => ponerAno(+e.target.value)
 $('t-menos').onclick = () => ponerAno((ano ?? HOY) - 1)
 $('t-mas').onclick = () => ponerAno((ano ?? HOY) + 1)
