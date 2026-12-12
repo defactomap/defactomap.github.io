@@ -15,8 +15,8 @@ export const nombreHist = (p, f, U) => { const n = nombreH(p.n, f), u = U[p.id];
 
 // Dato de una serie anual (población, PIB): el del año o el más cercano anterior, hasta 10 años atrás
 const serie = (o, ano) => { for (let a = ano; a > ano - 10; a--) if (o?.[a] != null) return [o[a], a]; return null }
-// Valor con periodo (capital, bandera): el que tiene fechas que cubren el año; si no, el único sin fechas
-const periodo = (l, ano) => { const c = (l || []).filter(([i, f]) => (i || f) && (!i || +i <= ano) && (!f || +f >= ano)); if (c.length) return c.at(-1)[2]; const s = (l || []).filter(([i, f]) => !i && !f); return s.length === 1 ? s[0][2] : null }
+// Valor con periodo (capital, bandera): el que tiene fechas que cubren el año (si hay varios, el que empezó más tarde); si no, el único sin fechas
+const periodo = (l, ano) => { const c = (l || []).filter(([i, f]) => (i || f) && (!i || +i <= ano) && (!f || +f >= ano)); if (c.length) return c.sort((a, b) => (+a[0] || 0) - (+b[0] || 0)).at(-1)[2]; const s = (l || []).filter(([i, f]) => !i && !f); return s.length === 1 ? s[0][2] : null }
 const TIPO_C = { 1: 'Guerra colonial', 2: 'Guerra entre Estados', 3: 'Conflicto interno', 4: 'Conflicto interno con intervención extranjera' }
 // Conflictos armados del UCDP de ese año en los que el país es escenario o bando
 export const conflictosDe = (conf, id) => (conf || []).filter(c => c.loc.includes(id) || c.a.includes('@' + id) || c.b.includes('@' + id))
