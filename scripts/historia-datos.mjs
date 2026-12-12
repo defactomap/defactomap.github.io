@@ -60,13 +60,38 @@ console.log('UCDP:', filas.length, 'conflicto-años,', Object.keys(conf).length,
 const csv = f => fs.readFileSync(f, 'utf8').trim().split(/\r?\n/).map(l => [...l.matchAll(/("([^"]*(?:""[^"]*)*)"|[^,]*)(,|$)/g)].map(m => (m[2] ?? m[1]).replace(/""/g, '"')).slice(0, -1))
 const pg = csv('data-src/parlgov/view_election.csv'), pc = Object.fromEntries(pg.shift().map((k, i) => [k, i]))
 // Color de cada partido: el suyo en Wikidata (P465), buscando el partido por su artículo de Wikipedia que da ParlGov (party.csv).
-// Si Wikidata no tiene color, gris: no se inventa ninguno.
+// Si ni Wikipedia ni Wikidata tienen color, gris: no se inventa ninguno.
 const pp = csv('data-src/parlgov/party.csv'), ppc = Object.fromEntries(pp.shift().map((k, i) => [k, i]))
 const tit = {}
 for (const f of pp) { const w = f[ppc.wikipedia]; if (/wikipedia\.org\/wiki\//.test(w)) tit[f[ppc.id]] = decodeURIComponent(w.split('/wiki/')[1]).replace(/_/g, ' ') }
 const col = {}, ts = [...new Set(Object.values(tit))]
 for (let i = 0; i < ts.length; i += 200) for (const b of await sparql(`SELECT ?t ?c WHERE { VALUES ?t { ${ts.slice(i, i + 200).map(t => JSON.stringify(t) + '@en').join(' ')} } ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. ?x wdt:P465 ?c }`)) col[b.t.value] ??= '#' + b.c.value.replace('#', '')
-const tono = id => col[tit[id]] || '#9a958a'
+// Primero el color que usa Wikipedia ({{party color}}, el mismo de los parlamentos actuales); si no, el de Wikidata
+const colW = {}
+// Los enlaces de ParlGov a veces apuntan a redirecciones; {{party color}} solo reconoce el título final
+const canon = {}
+for (let i = 0; i < ts.length; i += 50) {
+  let q
+  for (let k = 1; !q; k++) {
+    await new Promise(ok => setTimeout(ok, k === 1 ? 1500 : k * 20000))
+    const txt = await fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: 2, redirects: 1, titles: ts.slice(i, i + 50).join('|') }), { headers: { 'user-agent': 'map-data-script/0.1' } }).then(r => r.text())
+    try { q = JSON.parse(txt) } catch { if (k > 6) throw new Error('Wikipedia no responde: ' + txt.slice(0, 80)) }
+  }
+  const norm = Object.fromEntries((q.query?.normalized || []).map(n => [n.from, n.to])), red = Object.fromEntries((q.query?.redirects || []).map(n => [n.from, n.to]))
+  for (const t of ts.slice(i, i + 50)) { const n = norm[t] || t; canon[t] = red[n] || n }
+}
+for (let i = 0; i < ts.length; i += 50) {
+  const parte = ts.slice(i, i + 50)
+  let r
+  // Wikipedia limita las peticiones seguidas: se espera y se reintenta
+  for (let k = 1; !r; k++) {
+    await new Promise(ok => setTimeout(ok, k === 1 ? 1500 : k * 20000))
+    const txt = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { 'user-agent': 'map-data-script/0.1', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'expandtemplates', format: 'json', formatversion: 2, prop: 'wikitext', text: parte.map((t, j) => `${j}=={{party color|${canon[t] || t}}}`).join('\n') }) }).then(r => r.text())
+    try { r = JSON.parse(txt) } catch { if (k > 6) throw new Error('Wikipedia no responde: ' + txt.slice(0, 80)) }
+  }
+  for (const l of r.expandtemplates.wikitext.split('\n')) { const m = l.match(/^(\d+)==(?:&#35;|#)([0-9a-f]{6})/i); if (m && !/^(f8f9fa|dcdcdc|ffffff|cccccc)$/i.test(m[2])) colW[parte[m[1]]] = '#' + m[2].toUpperCase() }
+}
+const tono = id => colW[tit[id]] || col[tit[id]] || '#9a958a'
 const parl = {}
 for (const f of pg) {
   const v = k => f[pc[k]]

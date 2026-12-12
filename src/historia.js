@@ -30,7 +30,7 @@ export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos
   const cs = conflictosDe(conflictos, id)
   // Parlamento: la última elección antes del 1 de julio de ese año (ParlGov)
   const el = (parlamentos[id] || []).filter(e => fechaN(e.fecha) <= f).at(-1)
-  const parlH = el ? hemiciclo({ camara: t('Parlamento'), fecha: t('Elecciones del {0}', el.fecha.split('-').reverse().join('/')), g: el.g, nota: t('Escaños: ParlGov. Colores: Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.') }, {}) : ''
+  const parlH = el ? hemiciclo({ camara: t('Parlamento'), fecha: t('Elecciones del {0}', el.fecha.split('-').reverse().join('/')), g: el.g, nota: t('Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.') }, {}) : ''
   const datosH = (cap || pob || pib) ? `<section><h3>${t('Datos')}</h3>${cap ? `<p>${t('Capital')}: <b>${esc(t(cap))}</b></p>` : ''}${pob ? `<p>${t('Población')}: <b>${num(pob[0])}</b>${deA(...pob)}</p>` : ''}${pib ? `<p>${t('PIB (dólares de la época)')}: <b>${num(Math.round(pib[0] / 1e6))} M$</b>${deA(...pib)}</p>` : ''}</section>` : ''
   const confH = ano >= 1946 ? `<section><h3>${t('Conflictos armados en {0}', ano)}</h3>${cs.length ? cs.map(c => `<p><b>${lado(c.a)}</b> ${t('contra')} <b>${lado(c.b)}</b>${c.terr && c.terr !== 'Various' ? ` (${esc(c.terr)})` : ''}<br><small>${t(TIPO_C[c.tipo])} · ${t(c.int === 2 ? 'Guerra: más de 1.000 muertos ese año' : 'Entre 25 y 999 muertos ese año')}</small></p>`).join('') : `<p class="sub">${t('Ninguno registrado.')}</p>`}<p class="aviso">${t('Fuente: UCDP/PRIO (Universidad de Upsala).')}</p></section>` : ''
   // Fotos de quien ocupaba cada jefatura (si es la misma persona, una sola ficha)
