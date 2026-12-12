@@ -123,8 +123,9 @@ function ponerModo(m) {
   mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' || m === 'pueblos' ? 'none' : 'visible')
   for (const c of ['pueblos', 'pueblos-l', 'pueblos-t']) mapa.setLayoutProperty(c, 'visibility', m === 'pueblos' ? 'visible' : 'none')
   mapa.setLayoutProperty('rotulos', 'visibility', m === 'pueblos' ? 'none' : 'visible')
-  $('tiempo').hidden = m !== 'facto'
+  $('tiempo').hidden = !CON_TIEMPO.includes(m)
   ponerTxtAno()
+  if (historico() && m === 'demografia' && !datosH) json(ruta('historia-datos')).catch(() => ({})).then(d => { datosH = d; if (modo === m) pintar(elegido) })
   if (pintado) { pintar(elegido); pintarRegiones() }
   // La ficha abierta cambia con la vista (en conflictos muestra guerras, bandos y tropas)
   ponerBanderasSec(m === 'secesionismos')
@@ -253,7 +254,29 @@ $('nov-ok').onclick = () => {
 // Línea temporal: año elegido en la vista de facto (nulo: hoy)
 const HOY = +new Date().toISOString().slice(0, 4)
 let ano = null, hist = null, lideresH = null, factoH = null, datosH = null, conflictosH = null, parlH = null
-const historico = () => modo === 'facto' && ano !== null && ano < HOY
+// Pestañas con línea temporal: De facto (fronteras y zonas), Conflictos (UCDP) y Demografía (población de Wikidata)
+const CON_TIEMPO = ['facto', 'conflictos', 'demografia']
+const historico = () => CON_TIEMPO.includes(modo) && ano !== null && ano < HOY
+// Color de un país en un año pasado según la pestaña (null: el de siempre)
+function tonoHist(id) {
+  if (modo === 'conflictos') {
+    const l = (conflictosH?.[ano] || []).filter(c => c.loc?.includes(id))
+    return !l.length ? '#d9d4c7' : l.some(c => c.int === 2) ? '#8e1b1b' : '#e0873a'
+  }
+  if (modo === 'demografia') {
+    let v = null
+    for (let a = ano; a > ano - 10 && v == null; a--) v = datosH?.[id]?.pob?.[a]
+    if (v == null) return '#d9d4c7'
+    const ESCALA = [[1e6, '#f3e6c8'], [5e6, '#e9c98f'], [2e7, '#dba15c'], [5e7, '#c4743a'], [1e8, '#9c4f2a'], [3e8, '#6e3220'], [Infinity, '#431c14']]
+    return ESCALA.find(([lim]) => v < lim)[1]
+  }
+  return null
+}
+function leyendaHist() {
+  if (modo === 'conflictos') return `<b>${t('Conflictos armados en {0}', ano)}</b><p><i style="background:#8e1b1b"></i>${t('Guerra (1.000 muertos o más en el año)')}</p><p><i style="background:#e0873a"></i>${t('Conflicto menor (de 25 a 999 muertos)')}</p><p><i style="background:#d9d4c7"></i>${t('Sin conflicto armado registrado')}</p><p class="sub">${t('Fuente: UCDP/PRIO (Universidad de Uppsala), desde 1946.')}</p>`
+  if (modo === 'demografia') return `<b>${t('Población en {0}', ano)}</b>${[['#f3e6c8', '< 1 M'], ['#e9c98f', '1–5 M'], ['#dba15c', '5–20 M'], ['#c4743a', '20–50 M'], ['#9c4f2a', '50–100 M'], ['#6e3220', '100–300 M'], ['#431c14', '> 300 M'], ['#d9d4c7', t('Sin datos')]].map(([c, x]) => `<p><i style="background:${c}"></i>${x}</p>`).join('')}<p class="sub">${t('Fuente: Wikidata (dato del año o el más cercano anterior).')}</p>`
+  return null
+}
 $('t-ano').min = PRIMER_ANO; $('t-ano').max = HOY; $('t-ano').value = HOY
 function ponerTxtAno() {
   $('t-txt').textContent = historico() ? ano : t('Hoy')
@@ -269,7 +292,7 @@ async function ponerAno(a) {
   $('ficha').hidden = true; document.body.classList.remove('con-ficha')
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   const mi = ++turnoAno
-  if (ano !== null) [factoH, conflictosH] = await Promise.all([factoH || json(ruta('historia-facto')).catch(() => ({})), conflictosH || json(ruta('historia-conflictos')).catch(() => ({}))])
+  if (ano !== null) [factoH, conflictosH, datosH] = await Promise.all([factoH || json(ruta('historia-facto')).catch(() => ({})), conflictosH || json(ruta('historia-conflictos')).catch(() => ({})), datosH || (modo === 'demografia' ? json(ruta('historia-datos')).catch(() => ({})) : null)])
   // Al arrastrar llegan muchos años seguidos: solo se pinta el último, como mucho una vez por fotograma
   if (mi !== turnoAno || pintaAno) return
   pintaAno = true
@@ -310,6 +333,8 @@ function pintar(v) {
   ponerAnoDisputas(h ? ano : null, capaH.map(f => f.properties.reemplaza).filter(Boolean))
   for (const c of ['historia-t']) mapa.setLayoutProperty(c, 'visibility', h && ano <= ULTIMO_CSHAPES ? 'visible' : 'none')
   for (const c of ['novedades', 'novedades-t', 'dependencias', 'dependencias-t']) mapa.setLayoutProperty(c, 'visibility', h ? 'none' : 'visible')
+  const lh = h && leyendaHist()
+  if (lh) { $('leyenda').hidden = false; $('leyenda').innerHTML = lh } else if (!h && CON_TIEMPO.includes(modo) && modo !== 'facto') $('leyenda').innerHTML = tema?.leyenda || ''
   if (h && ano <= ULTIMO_CSHAPES) return pintarHistoria()
   if (modo !== 'pueblos') mapa.setLayoutProperty('rotulos', 'visibility', 'visible')
   const fic = modo === 'ficcion', duenoV = (u, w) => fic ? duenoF(u) : dueno(u, w)
@@ -320,7 +345,7 @@ function pintar(v) {
     else grupos.set(d, [g])
   }
   mapa.getSource('estados').setData(fc([...grupos].map(([id, gs]) => ({
-    type: 'Feature', properties: { id, color: tema ? tema.tono(id, U[id]) : color[id], borde: oscuro(tema ? tema.tono(id, U[id]) : color[id]) },
+    type: 'Feature', properties: { id, color: (h && tonoHist(id)) || (tema ? tema.tono(id, U[id]) : color[id]), borde: oscuro((h && tonoHist(id)) || (tema ? tema.tono(id, U[id]) : color[id])) },
     geometry: gs.length > 1 ? merge(topo, gs) : porId[gs[0].id].geometry
   }))))
   const zonasH = capaH.filter(f => f.properties.tipo === 'zona'), frentesH = capaH.filter(f => f.properties.tipo === 'frente')
@@ -346,7 +371,7 @@ async function pintarHistoria() {
   if (!historico() || ano > ULTIMO_CSHAPES) return
   const f = ano * 10000 + 701, vivas = hist.filter(x => x.properties.ini <= f && x.properties.fin >= f)
   // Las colonias y protectorados se pintan del color de su metrópoli (historia-colonias.js)
-  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = sinFrontera(x.properties) ? '#cfc8b8' : color[metropoli(x.properties.n, f) || x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
+  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = sinFrontera(x.properties) ? '#cfc8b8' : tonoHist(x.properties.id) || color[metropoli(x.properties.n, f) || x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
   const capaH = factoH?.[ano] || []
   mapa.getSource('rayas').setData(fc(capaH.filter(x => x.properties.tipo === 'zona')))
   mapa.getSource('frentes').setData(fc(capaH.filter(x => x.properties.tipo === 'frente')))

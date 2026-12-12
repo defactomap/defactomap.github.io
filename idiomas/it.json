@@ -1183,5 +1183,11 @@
  "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Seggi e colori: infobox dell’elezione su Wikipedia (solo i partiti principali; il resto in «Altri»).",
  "Fronteras: CShapes 2.0 (ETH Zúrich). Colonias: pintadas del color de su metrópoli. Cargos: Wikidata. La línea temporal se completa año a año.": "Confini: CShapes 2.0 (ETH Zurigo). Colonie: del colore della loro madrepatria. Cariche: Wikidata. La linea del tempo si completa anno dopo anno.",
  "Dependía de {0}": "Dipendeva da {0}",
- "Sin fronteras estatales (hoy {0})": "Senza confini statali (oggi {0})"
+ "Sin fronteras estatales (hoy {0})": "Senza confini statali (oggi {0})",
+ "Guerra (1.000 muertos o más en el año)": "Guerra (1.000 morti o più nell’anno)",
+ "Conflicto menor (de 25 a 999 muertos)": "Conflitto minore (da 25 a 999 morti)",
+ "Sin conflicto armado registrado": "Nessun conflitto armato registrato",
+ "Fuente: UCDP/PRIO (Universidad de Uppsala), desde 1946.": "Fonte: UCDP/PRIO (Università di Uppsala), dal 1946.",
+ "Población en {0}": "Popolazione nel {0}",
+ "Fuente: Wikidata (dato del año o el más cercano anterior).": "Fonte: Wikidata (dato dell’anno o il più vicino precedente)."
 }
