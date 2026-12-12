@@ -1,9 +1,46 @@
 {
- "SYR": { "estado": ["Q7243302"] },
- "BFA": { "estado": ["Q1402561"] },
- "ZAF": { "estado": ["Q1511951"], "gobierno": ["Q2280467", "Q890030"] },
- "JAM": { "estado": ["Q1472951"] },
- "ATG": { "estado": ["Q602280"] },
- "HRV": { "gobierno": ["Q1419999"] },
- "SVN": { "gobierno": ["Q1419999"] }
+ "SYR": {
+  "estado": [
+   "Q7243302"
+  ]
+ },
+ "BFA": {
+  "estado": [
+   "Q1402561"
+  ]
+ },
+ "ZAF": {
+  "estado": [
+   "Q1511951"
+  ],
+  "gobierno": [
+   "Q2280467",
+   "Q890030"
+  ]
+ },
+ "JAM": {
+  "estado": [
+   "Q1472951"
+  ]
+ },
+ "ATG": {
+  "estado": [
+   "Q602280"
+  ]
+ },
+ "HRV": {
+  "gobierno": [
+   "Q1419999"
+  ]
+ },
+ "SVN": {
+  "gobierno": [
+   "Q1419999"
+  ]
+ },
+ "TUR": {
+  "gobierno": [
+   "Q1922067"
+  ]
+ }
 }
