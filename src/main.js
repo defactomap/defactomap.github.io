@@ -251,7 +251,7 @@ $('nov-ok').onclick = () => {
 
 // Línea temporal: año elegido en la vista de facto (nulo: hoy)
 const HOY = +new Date().toISOString().slice(0, 4)
-let ano = null, hist = null, lideresH = null
+let ano = null, hist = null, lideresH = null, factoH = null
 const historico = () => modo === 'facto' && ano !== null && ano < HOY
 $('t-ano').min = PRIMER_ANO; $('t-ano').max = HOY; $('t-ano').value = HOY
 function ponerTxtAno() {
@@ -259,7 +259,7 @@ function ponerTxtAno() {
   $('t-hoy').hidden = !historico()
   $('vista-txt').textContent = historico() ? t('El mundo en {0}', ano) : elegido ? t('El mundo según {0}', U[elegido].nombre) : t('Mundo de facto')
 }
-function ponerAno(a) {
+async function ponerAno(a) {
   a = Math.max(PRIMER_ANO, Math.min(HOY, a))
   ano = a >= HOY ? null : a
   $('t-ano').value = a
@@ -267,6 +267,7 @@ function ponerAno(a) {
   ponerTxtAno()
   $('ficha').hidden = true; document.body.classList.remove('con-ficha')
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  if (ano !== null) factoH ??= await json(ruta('historia-facto')).catch(() => ({}))
   pintar(elegido); pintarRegiones()
 }
 $('t-ano').oninput = e => ponerAno(+e.target.value)
@@ -284,7 +285,9 @@ async function abrirHist(e) {
   const x = bajoHist(e)
   if (!x) return
   lideresH ??= await json(ruta('historia-lideres')).catch(() => ({}))
-  $('ficha').innerHTML = fichaHist({ ...x, ano, lideres: lideresH })
+  // Zonas y frentes de ese año (historia-facto.json) bajo el puntero
+  const zonas = mapa.queryRenderedFeatures(e.point, { layers: ['rayas'] }).map(f => f.properties).filter(p => p.tipo === 'zona')
+  $('ficha').innerHTML = fichaHist({ ...x, ano, lideres: lideresH, zonas })
   $('ficha').hidden = false; document.body.classList.add('con-ficha'); $('ficha').scrollTop = 0
 }
 
@@ -296,8 +299,8 @@ const capas = { conflictos: true, provincias: true, globo: false }
 
 // Redibuja el mundo: de facto (v nulo) o según lo que reconoce el país v
 function pintar(v) {
-  const h = historico()
-  ponerAnoDisputas(h ? ano : null)
+  const h = historico(), capaH = h ? factoH?.[ano] || [] : []
+  ponerAnoDisputas(h ? ano : null, capaH.map(f => f.properties.reemplaza).filter(Boolean))
   for (const c of ['historia-t']) mapa.setLayoutProperty(c, 'visibility', h && ano <= ULTIMO_CSHAPES ? 'visible' : 'none')
   for (const c of ['novedades', 'novedades-t', 'dependencias', 'dependencias-t']) mapa.setLayoutProperty(c, 'visibility', h ? 'none' : 'visible')
   if (h && ano <= ULTIMO_CSHAPES) return pintarHistoria()
@@ -313,8 +316,9 @@ function pintar(v) {
     type: 'Feature', properties: { id, color: tema ? tema.tono(id, U[id]) : color[id], borde: oscuro(tema ? tema.tono(id, U[id]) : color[id]) },
     geometry: gs.length > 1 ? merge(topo, gs) : porId[gs[0].id].geometry
   }))))
-  mapa.getSource('frentes').setData(frentes(fic))
-  mapa.getSource('rayas').setData(fc(geos.filter(g => rayada(g.properties, v) && !(fic && (F.dueno[g.id] || F.renuncia[g.id] || (DISPUTAS[g.id] && U[DISPUTAS[g.id].de] && duenoF(U[DISPUTAS[g.id].de]) === duenoF(g.properties))))).map(g => porId[g.id])))
+  const zonasH = capaH.filter(f => f.properties.tipo === 'zona'), frentesH = capaH.filter(f => f.properties.tipo === 'frente')
+  mapa.getSource('frentes').setData(fc([...frentes(fic).features, ...frentesH]))
+  mapa.getSource('rayas').setData(fc([...zonasH, ...geos.filter(g => rayada(g.properties, v) && !(fic && (F.dueno[g.id] || F.renuncia[g.id] || (DISPUTAS[g.id] && U[DISPUTAS[g.id].de] && duenoF(U[DISPUTAS[g.id].de]) === duenoF(g.properties))))).map(g => porId[g.id])]))
   mapa.getSource('puntos').setData({
     type: 'Feature', properties: {},
     geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && duenoV(a.properties, v) === duenoV(b.properties, v) && (fic ? a.properties.sov !== b.properties.sov && !DISPUTAS[a.id] && !DISPUTAS[b.id] : dueno(a.properties) !== dueno(b.properties) || (!v && (disputa(a.id) || disputa(b.id)) && !DISPUTAS[a.id]?.amplio && !DISPUTAS[b.id]?.amplio)))
@@ -335,7 +339,10 @@ async function pintarHistoria() {
   if (!historico() || ano > ULTIMO_CSHAPES) return
   const f = ano * 10000 + 701, vivas = hist.filter(x => x.properties.ini <= f && x.properties.fin >= f)
   mapa.getSource('estados').setData(fc(vivas.map(x => { const c = color[x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
-  for (const s of ['rayas', 'frentes', 'ficcion', 'regiones']) mapa.getSource(s).setData(fc([]))
+  const capaH = factoH?.[ano] || []
+  mapa.getSource('rayas').setData(fc(capaH.filter(x => x.properties.tipo === 'zona')))
+  mapa.getSource('frentes').setData(fc(capaH.filter(x => x.properties.tipo === 'frente')))
+  for (const s of ['ficcion', 'regiones']) mapa.getSource(s).setData(fc([]))
   mapa.getSource('puntos').setData(fc([]))
   mapa.getSource('historia-t').setData(fc(vivas.map(x => ({ type: 'Feature', properties: { n: nombreHist(x.properties, f, U) }, geometry: { type: 'Point', coordinates: x.properties.r } }))))
   mapa.setLayoutProperty('rotulos', 'visibility', 'none')

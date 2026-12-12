@@ -33,8 +33,10 @@ export const reconoce = (id, v) => {
 }
 // Línea temporal: año que se está viendo (nulo: hoy). Una disputa posterior a ese año no cuenta.
 let ANO = null
-export const ponerAnoDisputas = a => { ANO = a }
-export const disputa = id => { const d = DISPUTAS[id]; return d && (!ANO || !d.desde || d.desde <= ANO) ? d : null }
+// ocultas: disputas que ese año se dibujan con otro contorno (capa de historia-facto.json)
+let OCULTAS = new Set()
+export const ponerAnoDisputas = (a, ocultas = []) => { ANO = a; OCULTAS = new Set(ocultas) }
+export const disputa = id => { const d = DISPUTAS[id]; return d && !OCULTAS.has(id) && (!ANO || !d.desde || d.desde <= ANO) ? d : null }
 export function dueno(u, v) {
   const d = disputa(u.id)
   if (!d) return DISPUTAS[u.id] ? DISPUTAS[u.id].de : u.sov
