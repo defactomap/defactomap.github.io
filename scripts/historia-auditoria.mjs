@@ -12,7 +12,7 @@ const dias = (a, b) => (new Date(b) - new Date(a)) / 864e5
 
 // Líderes
 // Jefaturas colegiadas: varias personas a la vez es lo normal (Consejo Federal suizo, copríncipes de Andorra, presidencia de Bosnia)
-const COLEGIADO = new Set(['CHE estado', 'CHE gobierno', 'AND estado', 'BIH estado', 'SMR estado'])
+const COLEGIADO = new Set(['CHE estado', 'CHE gobierno', 'URY estado', 'HTI estado', 'AND estado', 'BIH estado', 'SMR estado'])
 for (const [p, d] of Object.entries(L)) for (const [k, l] of Object.entries(d)) {
   for (const e of l) {
     if (e.fin && e.fin < e.ini) mal('Líder con fin antes del inicio', `${p} ${k}: ${e.nombre} ${e.ini} → ${e.fin}`)
@@ -38,7 +38,7 @@ for (const [p, d] of Object.entries(L)) for (const k of ['estado', 'gobierno']) 
   const l = d[k] || [], vacios = []
   for (let a = 1946; a <= +hoy.slice(0, 4); a++) {
     const f = `${a}-07-01`
-    if (!existe(p, a)) continue
+    if (!existe(p, a) || COLEGIADO.has(p + ' ' + k)) continue
     if (!l.some(e => e.ini <= f && (!e.fin || e.fin >= f))) vacios.push(a)
   }
   const tramos = []

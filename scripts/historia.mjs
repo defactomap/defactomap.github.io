@@ -74,7 +74,7 @@ const MANUAL = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json'
     ;((out[p] ??= {})[k] ??= []).push({ q: e.id, nombre: e.labels?.es?.value || e.labels?.en?.value || t, cargo: 'manual', man: 1, ini, fin, foto: img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(img) : undefined })
   }
   // Reinos de la Commonwealth: el monarca británico de cada momento
-  const ukm = (out.GBR?.estado || []).filter(e => !/^P(35|6)$/.test(e.cargo) && e.ini >= '1900' && !e.mon && !e.nob)
+  const ukm = (out.GBR?.estado || []).filter(e => !/^P(35|6)$/.test(e.cargo) && e.ini >= '1900' && !e.mon)
   for (const [p, per] of Object.entries(MANUAL.reinos)) {
     if (p.startsWith('_')) continue
     const [a, b] = per
