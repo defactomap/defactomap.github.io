@@ -59,8 +59,14 @@ console.log('UCDP:', filas.length, 'conflicto-años,', Object.keys(conf).length,
 // ParlGov: elecciones al parlamento con escaños por partido, ordenados de izquierda a derecha (left_right, de 0 a 10)
 const csv = f => fs.readFileSync(f, 'utf8').trim().split(/\r?\n/).map(l => [...l.matchAll(/("([^"]*(?:""[^"]*)*)"|[^,]*)(,|$)/g)].map(m => (m[2] ?? m[1]).replace(/""/g, '"')).slice(0, -1))
 const pg = csv('data-src/parlgov/view_election.csv'), pc = Object.fromEntries(pg.shift().map((k, i) => [k, i]))
-// Color por posición izquierda-derecha
-const tono = lr => lr === '' || lr == null ? '#9a958a' : +lr < 2 ? '#9b2335' : +lr < 3.5 ? '#d8413a' : +lr < 4.5 ? '#e8743a' : +lr < 5.5 ? '#e8b02e' : +lr < 6.5 ? '#6fa0d8' : +lr < 8 ? '#3a78c4' : '#26407e'
+// Color de cada partido: el suyo en Wikidata (P465), buscando el partido por su artículo de Wikipedia que da ParlGov (party.csv).
+// Si Wikidata no tiene color, gris: no se inventa ninguno.
+const pp = csv('data-src/parlgov/party.csv'), ppc = Object.fromEntries(pp.shift().map((k, i) => [k, i]))
+const tit = {}
+for (const f of pp) { const w = f[ppc.wikipedia]; if (/wikipedia\.org\/wiki\//.test(w)) tit[f[ppc.id]] = decodeURIComponent(w.split('/wiki/')[1]).replace(/_/g, ' ') }
+const col = {}, ts = [...new Set(Object.values(tit))]
+for (let i = 0; i < ts.length; i += 200) for (const b of await sparql(`SELECT ?t ?c WHERE { VALUES ?t { ${ts.slice(i, i + 200).map(t => JSON.stringify(t) + '@en').join(' ')} } ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. ?x wdt:P465 ?c }`)) col[b.t.value] ??= '#' + b.c.value.replace('#', '')
+const tono = id => col[tit[id]] || '#9a958a'
 const parl = {}
 for (const f of pg) {
   const v = k => f[pc[k]]
@@ -70,7 +76,7 @@ for (const f of pg) {
   const corto = v('party_name_short'), otros = /^(none|other|ind|independent)/i.test(corto) || /^(Others|Independents|one seat)/i.test(v('party_name_english'))
   const n = otros ? 'Otros' : (corto || v('party_name_english')).replace(/\s*\|\s*/g, '/')
   const ya = e.g.find(x => x[0] === n)
-  if (ya) ya[1] += +v('seats'); else e.g.push([n, +v('seats'), otros ? '#9a958a' : tono(v('left_right')), otros ? 99 : v('left_right') === '' ? 50 : +v('left_right'), v('party_name_english')])
+  if (ya) ya[1] += +v('seats'); else e.g.push([n, +v('seats'), otros ? '#9a958a' : tono(v('party_id')), otros ? 99 : v('left_right') === '' ? 50 : +v('left_right'), v('party_name_english')])
 }
 const salida = {}
 for (const [p, es] of Object.entries(parl)) salida[p] = Object.entries(es).sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, e]) => ({ fecha, total: e.total, g: e.g.sort((a, b) => a[3] - b[3]).map(([n, s, c, , en]) => [n, s, c, en]) }))
