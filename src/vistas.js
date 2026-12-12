@@ -84,7 +84,6 @@ export function leyendaFacto(fecha, abierta) {
   ${fila('sw-autonomia', 'Autonomía en disputa')}
   <p class="sub">${t('Los movimientos políticos y las autonomías se marcan al abrir la ficha de su país.')}</p>
   ${fila('sw-nov', 'Novedad de la última semana sin mirar')}
-  ${fila('ln-guerra', 'Línea temporal: país con un conflicto armado ese año (desde 1946)')}
   <p class="sub">${t('Frentes y zonas de guerra: trazado aproximado, a {0}.', t(fecha))}</p></details>`
 }
 

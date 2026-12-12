@@ -13,12 +13,12 @@ for (const [k, P] of [['estado', 'P1906'], ['gobierno', 'P1313']]) {
   // Por tandas de países para no pasar del tiempo máximo de Wikidata
   for (let i = 0; i < us.length; i += 20) {
     const V = `VALUES ?p { ${us.slice(i, i + 20).map(u => 'wd:' + u.qid).join(' ')} }`
-    const r = await sparql(`SELECT ?p ?x ?xLabel ?ini ?fin ?partido ?partidoLabel WHERE { ${V} ?p wdt:${P}/wdt:P1365* ?cargo. ?x wdt:P31 wd:Q5; p:P39 ?s. ?s ps:P39 ?cargo; pq:P580 ?ini. OPTIONAL { ?s pq:P582 ?fin } FILTER(YEAR(?ini) >= ${DESDE} || (BOUND(?fin) && YEAR(?fin) >= ${DESDE}) || !BOUND(?fin)) OPTIONAL { ?x wdt:P102 ?partido } ${ETIQUETAS} }`)
+    const r = await sparql(`SELECT ?p ?x ?xLabel ?ini ?fin ?partido ?partidoLabel ?img WHERE { ${V} ?p wdt:${P}/wdt:P1365* ?cargo. ?x wdt:P31 wd:Q5; p:P39 ?s. ?s ps:P39 ?cargo; pq:P580 ?ini. OPTIONAL { ?s pq:P582 ?fin } FILTER(YEAR(?ini) >= ${DESDE} || (BOUND(?fin) && YEAR(?fin) >= ${DESDE}) || !BOUND(?fin)) OPTIONAL { ?x wdt:P102 ?partido } OPTIONAL { ?x wdt:P18 ?img } ${ETIQUETAS} }`)
     for (const b of r) {
       const id = por[b.p.value], l = ((out[id] ??= {})[k] ??= [])
       const ini = b.ini.value.slice(0, 10), fin = b.fin?.value.slice(0, 10) || null, x = q(b.x.value)
       if (l.some(e => e.q === x && e.ini === ini)) continue
-      l.push({ q: x, nombre: b.xLabel.value, ini, fin, partido: b.partidoLabel?.value })
+      l.push({ q: x, nombre: b.xLabel.value, ini, fin, partido: b.partidoLabel?.value, foto: b.img?.value.replace('http://', 'https://') })
     }
   }
 }

@@ -9,7 +9,7 @@ import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista, leyendaFacto } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA, disputa, ponerAnoDisputas } from './reconocimiento.js'
-import { fichaHist, nombreHist, paisesEnConflicto, PRIMER_ANO, ULTIMO_CSHAPES } from './historia.js'
+import { fichaHist, nombreHist, PRIMER_ANO, ULTIMO_CSHAPES } from './historia.js'
 import { ficha, fichaRegion, ponerBanderas, ponerMovimientos, ponerGobiernos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
 import { banderaIndep } from './banderas-indep.js'
@@ -149,8 +149,6 @@ mapa.addLayer({ id: 'ficcion-t', type: 'symbol', source: 'ficcion', layout: { vi
 // Línea temporal: rótulos de los países del año elegido
 mapa.addSource('historia-t', { type: 'geojson', data: fc([]) })
 mapa.addLayer({ id: 'historia-t', type: 'symbol', source: 'historia-t', maxzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 6, 15], 'text-max-width': 8, 'text-padding': 1 }, paint: { 'text-color': '#121516', 'text-halo-color': 'rgba(255,255,255,0.4)', 'text-halo-width': 1 } })
-// Línea temporal: borde rojo de los países con un conflicto armado ese año (UCDP)
-mapa.addLayer({ id: 'guerra-h', type: 'line', source: 'estados', filter: ['in', ['get', 'id'], ['literal', []]], layout: { 'line-join': 'round' }, paint: { 'line-color': '#e0452f', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.6, 6, 3.5] } }, 'puntos')
 mapa.addSource('anim', { type: 'geojson', data: fc([]) })
 mapa.addLayer({ id: 'anim-f', type: 'fill', source: 'anim', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0 } })
 mapa.addLayer({ id: 'anim-l', type: 'line', source: 'anim', paint: { 'line-color': '#fff4c8', 'line-width': 0, 'line-blur': 2 } })
@@ -302,7 +300,6 @@ const capas = { conflictos: true, provincias: true, globo: false }
 // Redibuja el mundo: de facto (v nulo) o según lo que reconoce el país v
 function pintar(v) {
   const h = historico(), capaH = h ? factoH?.[ano] || [] : []
-  mapa.setFilter('guerra-h', ['in', ['get', 'id'], ['literal', h ? paisesEnConflicto(conflictosH?.[ano]) : []]])
   ponerAnoDisputas(h ? ano : null, capaH.map(f => f.properties.reemplaza).filter(Boolean))
   for (const c of ['historia-t']) mapa.setLayoutProperty(c, 'visibility', h && ano <= ULTIMO_CSHAPES ? 'visible' : 'none')
   for (const c of ['novedades', 'novedades-t', 'dependencias', 'dependencias-t']) mapa.setLayoutProperty(c, 'visibility', h ? 'none' : 'visible')

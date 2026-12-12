@@ -19,8 +19,6 @@ const periodo = (l, ano) => { const c = (l || []).filter(([i, f]) => (i || f) &&
 const TIPO_C = { 1: 'Guerra colonial', 2: 'Guerra entre Estados', 3: 'Conflicto interno', 4: 'Conflicto interno con intervención extranjera' }
 // Conflictos armados del UCDP de ese año en los que el país es escenario o bando
 export const conflictosDe = (conf, id) => (conf || []).filter(c => c.loc.includes(id) || c.a.includes('@' + id) || c.b.includes('@' + id))
-// Países que se marcan en el mapa: donde se combate y, en las guerras entre Estados, los gobiernos de los dos bandos
-export const paisesEnConflicto = conf => [...new Set((conf || []).flatMap(c => [...c.loc, ...(c.tipo === 2 ? [...c.a, ...c.b].filter(x => x.startsWith('@')).map(x => x.slice(1)) : [])]))]
 
 export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos = {}, conflictos = [], U = {} }) {
   const f = ano * 10000 + 701, l = lideres[id] || {}, d = datos[id] || {}
@@ -31,13 +29,15 @@ export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos
   const cs = conflictosDe(conflictos, id)
   const datosH = (cap || pob || pib) ? `<section><h3>${t('Datos')}</h3>${cap ? `<p>${t('Capital')}: <b>${esc(t(cap))}</b></p>` : ''}${pob ? `<p>${t('Población')}: <b>${num(pob[0])}</b>${deA(...pob)}</p>` : ''}${pib ? `<p>${t('PIB (dólares de la época)')}: <b>${num(Math.round(pib[0] / 1e6))} M$</b>${deA(...pib)}</p>` : ''}</section>` : ''
   const confH = ano >= 1946 ? `<section><h3>${t('Conflictos armados en {0}', ano)}</h3>${cs.length ? cs.map(c => `<p><b>${lado(c.a)}</b> ${t('contra')} <b>${lado(c.b)}</b>${c.terr && c.terr !== 'Various' ? ` (${esc(c.terr)})` : ''}<br><small>${t(TIPO_C[c.tipo])} · ${t(c.int === 2 ? 'Guerra: más de 1.000 muertos ese año' : 'Entre 25 y 999 muertos ese año')}</small></p>`).join('') : `<p class="sub">${t('Ninguno registrado.')}</p>`}<p class="aviso">${t('Fuente: UCDP/PRIO (Universidad de Upsala).')}</p></section>` : ''
-  const lista = (k, titulo) => {
-    const ps = en(l[k], f)
-    // Si Wikidata da varias personas a la vez (cargos compartidos o fechas que se solapan), se muestran todas
-    return `<section><h3>${t(titulo)}</h3>${ps.length ? ps.map(p => `<p><b>${esc(p.nombre)}</b>${p.partido ? ` <em>${esc(p.partido)}</em>` : ''} <small>${p.ini.slice(0, 4)}–${p.fin ? p.fin.slice(0, 4) : ''}</small></p>`).join('') : `<p class="sub">${t('Sin datos para este año.')}</p>`}</section>`
-  }
+  // Fotos de quien ocupaba cada jefatura (si es la misma persona, una sola ficha)
+  const est = en(l.estado, f), gob = en(l.gobierno, f)
+  const ambas = gob.filter(g => est.some(e => e.q === g.q)).map(g => g.q)
+  const inic = n => n.split(/[ -]/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()
+  const foto = (p, cargo) => `<figure>${p.foto ? `<img src="${esc(p.foto)}?width=250" alt="" loading="lazy">` : `<div class="sinfoto" aria-hidden="true">${esc(inic(p.nombre))}</div>`}<figcaption><span>${t(cargo)}</span><b>${esc(p.nombre)}</b>${p.partido ? `<em>${esc(p.partido)}</em>` : ''}<small>${p.ini.slice(0, 4)}–${p.fin ? p.fin.slice(0, 4) : ''}</small></figcaption></figure>`
+  const gente = [...est.map(p => foto(p, ambas.includes(p.q) ? 'Jefatura del Estado y del Gobierno' : 'Jefatura del Estado')), ...gob.filter(p => !ambas.includes(p.q)).map(p => foto(p, 'Jefatura del Gobierno'))]
+  const lideresH = gente.length ? `<section class="lideres">${gente.join('')}</section>` : `<section><p class="sub">${t('Sin datos de sus líderes para este año.')}</p></section>`
   return `<button class="x" data-cerrar aria-label="${t('Cerrar ficha')}">✕</button><div class="cab">${ban ? `<img class="band-h" src="${esc(ban)}?width=120" alt="">` : ''}<div><h2>${esc(nombre)}</h2><p>${t('En {0}', ano)}</p></div></div>
   ${zonas.map(z => `<section><h3>${esc(t(z.nombre))}</h3>${z.control ? `<p>${t('Bajo control de {0}', esc(t(z.control)))}</p>` : ''}${z.nota ? `<p>${esc(t(z.nota))}</p>` : ''}${z.fuente ? `<p class="aviso">${t('Contorno aproximado.')} <a href="${esc(z.fuente)}" target="_blank" rel="noopener">${t('Fuente')}</a></p>` : ''}</section>`).join('')}
-  ${lista('estado', 'Jefatura del Estado')}${lista('gobierno', 'Jefatura del Gobierno')}${datosH}${confH}
+  ${lideresH}${datosH}${confH}
   <p class="aviso">${t(cshapes ? 'Fronteras: CShapes 2.0 (ETH Zúrich). Cargos: Wikidata. Las colonias aún no muestran su metrópoli; la línea temporal se completa año a año.' : 'Fronteras actuales. Cargos: Wikidata. La línea temporal se completa año a año.')}</p>`
 }
