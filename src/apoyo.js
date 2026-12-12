@@ -44,6 +44,7 @@ const SIN = {
   'Kachin': 'Guerrilla que controla parte del estado. Pide autonomía en un Myanmar federal más que la independencia; no hay encuestas.',
   'Shan': 'Varios ejércitos étnicos controlan territorio. La mayoría pide autonomía en un Myanmar federal; no hay encuestas.',
   'Kayin y Kayah': 'Guerrillas karen y karenni que controlan territorio. Piden autonomía en un Myanmar federal; no hay encuestas.',
+  'Chiapas zapatista': 'Comunidades indígenas que se gobiernan solas desde 1994. Piden autonomía, no independencia; no hay encuestas.',
   'Hawái': 'Movimiento por la soberanía hawaiana, que cuestiona el derrocamiento del reino en 1893 y la anexión a EE. UU. Va de la autonomía indígena a la independencia; no hay encuestas fiables.',
   'Ambazonia': 'Guerra secesionista desde 2017 en las regiones anglófonas de Camerún; las milicias controlan zonas rurales. No hay encuestas.',
   'Biafra': 'El IPOB pide la independencia de Biafra, que ya se proclamó entre 1967 y 1970. Su líder, Nnamdi Kanu, ha sido juzgado en Nigeria. No hay encuestas fiables.',

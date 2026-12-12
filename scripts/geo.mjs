@@ -115,12 +115,16 @@ const REG = [
   ['SOM', 'Sur y centro de Somalia', 'armado', nom('Galguduud', 'Hiiraan', 'Bakool', 'Gedo', 'Jubbada Hoose', 'Jubbada Dhexe', 'Shabeellaha Hoose', 'Shabeellaha Dhexe', 'Bay')],
   ['CAF', 'Norte y este centroafricano', 'armado', nom('Vakaga', 'Bamingui-Bangoran', 'Haute-Kotto', 'Haut-Mbomou', 'Nana-Grébizi')],
   ['SDS', 'Alto Nilo, Jonglei y Unidad', 'armado', nom('Upper Nile', 'Jonglei', 'Unity')],
-  ['MMR', 'Rakáin', 'armado', nom('Rakhine')], ['MMR', 'Kachin', 'armado', nom('Kachin')], ['MMR', 'Shan', 'armado', nom('Shan')], ['MMR', 'Kayin y Kayah', 'armado', nom('Kayin', 'Kayah')]
+  ['MMR', 'Rakáin', 'armado', nom('Rakhine')], ['MMR', 'Kachin', 'armado', nom('Kachin')], ['MMR', 'Shan', 'armado', nom('Shan')], ['MMR', 'Kayin y Kayah', 'armado', nom('Kayin', 'Kayah')],
+  // Comunidades zapatistas: dispersas por los Altos, el norte y la Selva de Chiapas (caracoles de Oventic, Roberto Barrios,
+  // La Garrucha, Morelia y La Realidad, según Wikipedia). Contorno aproximado de la zona, no un territorio continuo.
+  ['MEX', 'Chiapas zapatista', 'autonomia', nom('Chiapas'), [[[-92.9, 16.65], [-92.9, 17.5], [-91.85, 17.6], [-91.15, 16.9], [-91.15, 16.1], [-91.7, 15.95], [-92.35, 16.35], [-92.9, 16.65]]]]
 ]
 const regs = []
-for (const [pais, nombre, tipo, fn] of REG) {
-  const fs_ = prov.filter(f => f.properties.adm0_a3 === pais && fn(f.properties))
+for (const [pais, nombre, tipo, fn, recorte] of REG) {
+  let fs_ = prov.filter(f => f.properties.adm0_a3 === pais && fn(f.properties))
   if (!fs_.length) { console.log('SIN REGIÓN', nombre); continue }
+  if (recorte) fs_ = fs_.map(f => ({ ...f, geometry: { type: 'MultiPolygon', coordinates: pc.intersection(multi(f.geometry), recorte) } }))
   let r = topology({ r: fc(fs_) }, 1e5); r = presimplify(r); r = simplify(r, quantile(r, 0.5))
   const g = merge(r, r.objects.r.geometries)
   g.coordinates = g.coordinates.map(p => p.map(a => a.map(c => c.map(v => +v.toFixed(4)))))

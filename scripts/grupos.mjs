@@ -72,7 +72,9 @@ const G = {
     { nombre: 'Administración Central Tibetana', meta: 'Autonomía real dentro de China', lideres: [['Q3374810', 'Sikyong, en el exilio'], ['Q17293', 'Líder espiritual']] }] },
   'Chechenia': { situacion: 'República rusa con un poder muy personalista y fuerzas propias leales a su líder.', autoridad: 'Gobierno de la república', entidad: 'Q5187', grupos: [] },
   'República Srpska': { situacion: 'Entidad serbia de Bosnia, con amenazas periódicas de secesión.', autoridad: 'Gobierno de la entidad', entidad: 'Q11196', grupos: [] },
-  'Tirol del Sur': { situacion: 'Provincia autónoma de mayoría germanófona, con un movimiento secesionista minoritario.', autoridad: 'Gobierno provincial', entidad: 'Q15124', grupos: [] }
+  'Tirol del Sur': { situacion: 'Provincia autónoma de mayoría germanófona, con un movimiento secesionista minoritario.', autoridad: 'Gobierno provincial', entidad: 'Q15124', grupos: [] },
+  'Chiapas zapatista': { situacion: 'Desde el levantamiento de 1994, las comunidades zapatistas se gobiernan solas: tienen sus propias autoridades, escuelas, salud y justicia, y rechazan los programas del gobierno. No es un territorio cerrado: conviven con pueblos no zapatistas y el ejército circula por la zona. En noviembre de 2023 el EZLN disolvió sus municipios autónomos y sus Juntas de Buen Gobierno, los sustituyó por gobiernos autónomos locales y cerró los caracoles a los visitantes por la violencia de los cárteles.', grupos: [
+    { nombre: 'Ejército Zapatista de Liberación Nacional (EZLN)', meta: 'Autonomía de las comunidades indígenas zapatistas', lideres: [['Subcomandante Moisés', 'Portavoz y mando del EZLN'], ['Subcomandante Galeano (antes Marcos)', 'Portavoz']] }] },
 }
 
 const regiones = JSON.parse(fs.readFileSync('public/data/regiones.json')).features.map(f => f.properties)

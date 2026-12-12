@@ -90,6 +90,8 @@ const M = {
   'Kachin': { motivos: ['Identidad kachin', 'Control de recursos como el jade'], e: [] },
   'Shan': { motivos: ['Promesa de autonomía del Acuerdo de Panglong de 1947', 'Diversidad étnica del estado'], e: [] },
   'Kayin y Kayah': { motivos: ['Lucha karen desde 1949, una de las más largas del mundo', 'Ofensivas del ejército contra la población civil'], e: [] },
+  'Chiapas zapatista': { motivos: ['Pobreza y marginación de los pueblos indígenas de Chiapas', 'Levantamiento armado del 1 de enero de 1994, el día que entró en vigor el TLCAN', 'Incumplimiento de los Acuerdos de San Andrés de 1996 sobre derechos indígenas'], e: [
+    ['Zapatista Army of National Liberation', 'Organización', 'Autonomía indígena', [['Subcomandante Marcos', 'Portavoz, hoy como Subcomandante Galeano']]]] },
   'Hawái': { motivos: ['Derrocamiento de la monarquía hawaiana en 1893', 'Identidad nativa hawaiana'], e: [
     ['Hawaiian sovereignty movement', 'Organización', 'Soberanía hawaiana']] },
   'Ambazonia': { motivos: ['Marginación de la minoría anglófona de Camerún', 'Imposición del francés en tribunales y escuelas, que provocó protestas en 2016'], e: [
