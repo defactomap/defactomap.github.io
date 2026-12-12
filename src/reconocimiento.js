@@ -1,6 +1,6 @@
 // Quién reconoce qué. Fuente: Wikipedia en inglés (páginas «International recognition of…» y similares), revisadas el 10 de diciembre de 2026.
 const l = s => s.split(' ')
-// facto: quién lo controla. de: a quién pertenece para quien no lo reconoce.
+// facto: quién lo controla. de: a quién pertenece para quien no lo reconoce. desde: año en que empieza (línea temporal).
 export const DISPUTAS = {
   KOS: { nombre: 'Kosovo', de: 'SRB', facto: 'KOS', no: l('DZA AGO ARG ARM AZE BLR BTN BOL BIH BWA BRA KHM CMR CPV CHL CHN COD COG CUB CYP ECU GNQ ERI ETH GEO GRC GTM IND IDN IRN IRQ JAM KAZ KGZ PRK LAO LBN MLI MUS MEX MDA MNG MAR MOZ MMR NAM NPL NIC NGA PRY PHL ROU RUS RWA VCT STP SRB SYC SVK ZAF SSD ESP LKA TJK TTO TUN TKM UGA UKR URY UZB VEN VNM ZMB ZWE BDI PNG DMA SLB MDG TGO CAF NRU VAT'), nota: 'Lo reconocen 110 de los 193 miembros de la ONU. Ocho que lo habían reconocido han anunciado después que lo retiran.' },
   TWN: { nombre: 'Taiwán', de: 'CHN', facto: 'TWN', si: l('TWN PRY GTM BLZ SWZ HTI VAT KNA LCA VCT MHL PLW TUV') },
@@ -9,14 +9,14 @@ export const DISPUTAS = {
   X_ABJ: { nombre: 'Abjasia', de: 'GEO', facto: 'X_ABJ', si: l('X_ABJ RUS NIC VEN SYR'), nota: 'Lo reconocen Rusia, Nicaragua, Venezuela y Siria. Nauru retiró su reconocimiento en julio de 2026.' },
   X_OSE: { nombre: 'Osetia del Sur', de: 'GEO', facto: 'X_OSE', si: l('X_OSE RUS NIC VEN SYR'), nota: 'Lo reconocen Rusia, Nicaragua, Venezuela y Siria. Nauru retiró su reconocimiento en julio de 2026.' },
   X_TRA: { nombre: 'Transnistria', de: 'MDA', facto: 'X_TRA', si: l('X_TRA') },
-  X_CRI: { nombre: 'Crimea', de: 'UKR', facto: 'RUS', si: l('RUS AFG CUB PRK KGZ NIC SDN ZWE'), anexion: true, nota: 'Anexionada por Rusia en 2014. Reconocen el referéndum Afganistán, Cuba, Corea del Norte, Kirguistán, Nicaragua, Sudán y Zimbabue. Siria lo hacía con Asad; el nuevo gobierno restableció relaciones con Ucrania en 2026.' },
-  X_UCR: { nombre: 'Este y sur de Ucrania', de: 'UKR', facto: 'RUS', si: l('RUS PRK'), anexion: true, frente: 'UKR', nota: 'Anexión rusa de 2022. Solo la reconoce Corea del Norte; Siria la reconocía con Asad y la anuló en abril de 2026.' },
+  X_CRI: { nombre: 'Crimea', desde: 2014, de: 'UKR', facto: 'RUS', si: l('RUS AFG CUB PRK KGZ NIC SDN ZWE'), anexion: true, nota: 'Anexionada por Rusia en 2014. Reconocen el referéndum Afganistán, Cuba, Corea del Norte, Kirguistán, Nicaragua, Sudán y Zimbabue. Siria lo hacía con Asad; el nuevo gobierno restableció relaciones con Ucrania en 2026.' },
+  X_UCR: { nombre: 'Este y sur de Ucrania', desde: 2022, de: 'UKR', facto: 'RUS', si: l('RUS PRK'), anexion: true, frente: 'UKR', nota: 'Anexión rusa de 2022. Solo la reconoce Corea del Norte; Siria la reconocía con Asad y la anuló en abril de 2026.' },
   X_GOL: { nombre: 'Altos del Golán', de: 'SYR', facto: 'ISR', si: l('ISR USA COL'), anexion: true, nota: 'Ocupados por Israel desde 1967 y anexionados en 1981. Reconocen la anexión Estados Unidos (2019) y Colombia (agosto de 2026).' },
-  X_FAR: { nombre: 'Zona de las FAR', de: 'SDN', facto: 'X_FAR', si: ['X_FAR'], rebelde: true, frente: 'SDN' },
+  X_FAR: { nombre: 'Zona de las FAR', desde: 2023, de: 'SDN', facto: 'X_FAR', si: ['X_FAR'], rebelde: true, frente: 'SDN' },
   X_HUT: { nombre: 'Zona hutí', de: 'YEM', facto: 'X_HUT', si: ['X_HUT'], rebelde: true, frente: 'YEM' },
   X_LNA: { nombre: 'Zona del Ejército Nacional Libio', de: 'LBY', facto: 'X_LNA', si: ['X_LNA'], rebelde: true, frente: 'LBY' },
   // region: la región de tensión que ocupa casi entera; en el mapa de facto no se pinta encima
-  X_AA: { nombre: 'Rakáin (Ejército de Arakán)', de: 'MMR', facto: 'X_AA', si: ['X_AA'], rebelde: true, frente: 'MMR', region: 'Rakáin', texto: 'El Ejército de Arakán controla 14 de los 17 municipios del estado de Rakáin. La junta militar conserva la capital, Sittwe, el puerto de Kyaukphyu y la isla de Manaung.' },
+  X_AA: { nombre: 'Rakáin (Ejército de Arakán)', desde: 2024, de: 'MMR', facto: 'X_AA', si: ['X_AA'], rebelde: true, frente: 'MMR', region: 'Rakáin', texto: 'El Ejército de Arakán controla 14 de los 17 municipios del estado de Rakáin. La junta militar conserva la capital, Sittwe, el puerto de Kyaukphyu y la isla de Manaung.' },
   SAH: { nombre: 'Sáhara Occidental', de: 'MAR', facto: 'SAH', no: l('MAR USA ISR FRA PRY'), pendiente: true, texto: 'Para la ONU, territorio pendiente de descolonización. El Frente Polisario controla la franja al este del muro; Marruecos ocupa el resto y lo reclama entero.' },
   X_SOC: { nombre: 'Sáhara Occidental ocupado', de: 'SAH', facto: 'MAR', si: l('MAR USA ISR FRA PRY'), anexion: true, frente: 'SAH', texto: 'Bajo control de Marruecos, al oeste del muro. Para la ONU es un territorio pendiente de descolonización.' },
   // amplio: lo reconoce la gran mayoría; solo cambia en la vista de quien no lo reconoce. Lista: Wikipedia, «International recognition of Israel», febrero de 2026
@@ -31,15 +31,19 @@ export const reconoce = (id, v) => {
   const d = DISPUTAS[id]
   return d.si ? d.si.includes(v) : !d.no.includes(v)
 }
+// Línea temporal: año que se está viendo (nulo: hoy). Una disputa posterior a ese año no cuenta.
+let ANO = null
+export const ponerAnoDisputas = a => { ANO = a }
+export const disputa = id => { const d = DISPUTAS[id]; return d && (!ANO || !d.desde || d.desde <= ANO) ? d : null }
 export function dueno(u, v) {
-  const d = DISPUTAS[u.id]
-  if (!d) return u.sov
+  const d = disputa(u.id)
+  if (!d) return DISPUTAS[u.id] ? DISPUTAS[u.id].de : u.sov
   if (!v) return d.facto
   return reconoce(u.id, v) ? d.facto : d.de
 }
 // Zona rayada: lo que se ve no coincide con el control real, o el estatus está pendiente
 export function rayada(u, v) {
-  const d = DISPUTAS[u.id]
+  const d = disputa(u.id)
   if (!d || (!v && d.amplio)) return false
   return !v || !!d.pendiente || !reconoce(u.id, v)
 }

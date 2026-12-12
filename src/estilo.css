@@ -60,6 +60,13 @@ figcaption em{font-style:normal;font-size:16px}
 .t.autonomia{background:#f0b840}
 .t.control{background:repeating-linear-gradient(135deg,var(--rojo) 0 2px,#0c0f10 2px 4px)}
 
+#tiempo{position:absolute;z-index:5;bottom:calc(62px + var(--sb));left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--ac);border:1px solid #0c0f10;box-shadow:inset 0 0 0 1px var(--ln),0 4px 14px #0008}
+#tiempo[hidden]{display:none}
+#tiempo input{flex:1;accent-color:#d9b75a;min-width:0}
+#tiempo button{padding:4px 8px;color:var(--mu);border:1px solid transparent;white-space:nowrap}
+#tiempo button:hover{background:var(--ac2)}
+#tiempo b{min-width:44px;text-align:center;color:var(--oro);font-size:18px}
+#t-hoy{border-color:var(--luz)!important;color:var(--oro)!important}
 #modos{bottom:calc(12px + var(--sb));left:50%;transform:translateX(-50%);display:flex;padding:4px;gap:4px}
 #modos button{padding:7px 15px;border:1px solid transparent;white-space:nowrap;color:var(--mu)}
 #modos button:hover{background:var(--ac2)}
@@ -125,6 +132,7 @@ figcaption em{font-style:normal;font-size:16px}
 #ficha{top:auto;bottom:0;left:0;right:0;width:auto;max-height:46%;padding-bottom:calc(18px + var(--sb))}
 .x{position:sticky;float:right;top:-8px;width:44px;height:44px;margin:-8px -8px 0 0;background:var(--ac)}
 #modos{left:8px;right:8px;transform:none}
+#tiempo{bottom:calc(66px + var(--sb));left:8px;right:8px;width:auto;transform:none}
 #modos button{flex:1;padding:10px 4px;font-size:16px}
 .con-ficha #modos,.con-ficha .maplibregl-ctrl-bottom-right{display:none}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:calc(66px + var(--sb))}

@@ -8,7 +8,8 @@ import { feature, merge, mesh } from 'topojson-client'
 import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista, leyendaFacto } from './vistas.js'
-import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA } from './reconocimiento.js'
+import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA, disputa, ponerAnoDisputas } from './reconocimiento.js'
+import { fichaHist, nombreHist, PRIMER_ANO, ULTIMO_CSHAPES } from './historia.js'
 import { ficha, fichaRegion, ponerBanderas, ponerMovimientos, ponerGobiernos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
 import { banderaIndep } from './banderas-indep.js'
@@ -54,7 +55,7 @@ const oscuro = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 
 const unidades = feature(topo, topo.objects.u)
 const porId = Object.fromEntries(unidades.features.map(f => [f.id, f]))
 mapa.getSource('unidades').setData(unidades)
-const frentes = fic => fc(Object.entries(DISPUTAS).filter(([id, d]) => d.frente && (!fic || duenoF(U[id]) !== duenoF(U[d.frente]))).map(([id, d]) => ({
+const frentes = fic => fc(Object.entries(DISPUTAS).filter(([id, d]) => d.frente && disputa(id) && (!fic || duenoF(U[id]) !== duenoF(U[d.frente]))).map(([id, d]) => ({
   type: 'Feature', properties: {},
   geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && [a.id, b.id].includes(id) && [a.id, b.id].includes(d.frente))
 })))
@@ -121,6 +122,8 @@ function ponerModo(m) {
   mapa.setLayoutProperty('regiones', 'visibility', m === 'secesionismos' || m === 'pueblos' ? 'none' : 'visible')
   for (const c of ['pueblos', 'pueblos-l', 'pueblos-t']) mapa.setLayoutProperty(c, 'visibility', m === 'pueblos' ? 'visible' : 'none')
   mapa.setLayoutProperty('rotulos', 'visibility', m === 'pueblos' ? 'none' : 'visible')
+  $('tiempo').hidden = m !== 'facto'
+  ponerTxtAno()
   if (pintado) { pintar(elegido); pintarRegiones() }
   // La ficha abierta cambia con la vista (en conflictos muestra guerras, bandos y tropas)
   ponerBanderasSec(m === 'secesionismos')
@@ -143,6 +146,9 @@ mapa.addLayer({ id: 'ficcion', type: 'fill', source: 'ficcion', layout: { visibi
 mapa.addLayer({ id: 'ficcion-l', type: 'line', source: 'ficcion', layout: { visibility: 'none' }, paint: { 'line-color': '#101314', 'line-width': 1.6 } }, 'regiones')
 mapa.addLayer({ id: 'ficcion-t', type: 'symbol', source: 'ficcion', layout: { visibility: 'none', 'text-field': ['upcase', ['get', 'rotulo']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 7, 'text-letter-spacing': 0.08 }, paint: { 'text-color': '#121516', 'text-halo-color': 'rgba(255,255,255,0.45)', 'text-halo-width': 1 } })
 // Animación de los cambios de la partida: lo que cambia de manos parpadea con su nuevo color y el mapa va hasta allí
+// Línea temporal: rótulos de los países del año elegido
+mapa.addSource('historia-t', { type: 'geojson', data: fc([]) })
+mapa.addLayer({ id: 'historia-t', type: 'symbol', source: 'historia-t', maxzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 6, 15], 'text-max-width': 8, 'text-padding': 1 }, paint: { 'text-color': '#121516', 'text-halo-color': 'rgba(255,255,255,0.4)', 'text-halo-width': 1 } })
 mapa.addSource('anim', { type: 'geojson', data: fc([]) })
 mapa.addLayer({ id: 'anim-f', type: 'fill', source: 'anim', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0 } })
 mapa.addLayer({ id: 'anim-l', type: 'line', source: 'anim', paint: { 'line-color': '#fff4c8', 'line-width': 0, 'line-blur': 2 } })
@@ -243,6 +249,45 @@ $('nov-ok').onclick = () => {
   localStorage.setItem('visto', JSON.stringify(visto)); marcarNovedades(); cabecera()
 }
 
+// Línea temporal: año elegido en la vista de facto (nulo: hoy)
+const HOY = +new Date().toISOString().slice(0, 4)
+let ano = null, hist = null, lideresH = null
+const historico = () => modo === 'facto' && ano !== null && ano < HOY
+$('t-ano').min = PRIMER_ANO; $('t-ano').max = HOY; $('t-ano').value = HOY
+function ponerTxtAno() {
+  $('t-txt').textContent = historico() ? ano : t('Hoy')
+  $('t-hoy').hidden = !historico()
+  $('vista-txt').textContent = historico() ? t('El mundo en {0}', ano) : elegido ? t('El mundo según {0}', U[elegido].nombre) : t('Mundo de facto')
+}
+function ponerAno(a) {
+  a = Math.max(PRIMER_ANO, Math.min(HOY, a))
+  ano = a >= HOY ? null : a
+  $('t-ano').value = a
+  if (ano !== null && elegido) elegido = null
+  ponerTxtAno()
+  $('ficha').hidden = true; document.body.classList.remove('con-ficha')
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  pintar(elegido); pintarRegiones()
+}
+$('t-ano').oninput = e => ponerAno(+e.target.value)
+$('t-menos').onclick = () => ponerAno((ano ?? HOY) - 1)
+$('t-mas').onclick = () => ponerAno((ano ?? HOY) + 1)
+$('t-hoy').onclick = () => ponerAno(HOY)
+// Pieza bajo el puntero: histórica hasta 2019, actual desde 2020
+const bajoHist = e => {
+  if (ano > ULTIMO_CSHAPES) { const u = bajo(e); return u && { id: u.sov === u.id || DISPUTAS[u.id] ? u.id : u.sov, nombre: u.nombre } }
+  const x = mapa.queryRenderedFeatures(e.point, { layers: ['estados'] })[0]
+  const p = x && hist?.[x.properties.h]?.properties
+  return p && { id: p.id, nombre: nombreHist(p, ano * 10000 + 701, U), cshapes: true }
+}
+async function abrirHist(e) {
+  const x = bajoHist(e)
+  if (!x) return
+  lideresH ??= await json(ruta('historia-lideres')).catch(() => ({}))
+  $('ficha').innerHTML = fichaHist({ ...x, ano, lideres: lideresH })
+  $('ficha').hidden = false; document.body.classList.add('con-ficha'); $('ficha').scrollTop = 0
+}
+
 cabecera()
 
 // elegido: el país desde cuyo punto de vista se pinta el mundo (nulo: de facto). abierto: el país de la ficha abierta
@@ -251,6 +296,12 @@ const capas = { conflictos: true, provincias: true, globo: false }
 
 // Redibuja el mundo: de facto (v nulo) o según lo que reconoce el país v
 function pintar(v) {
+  const h = historico()
+  ponerAnoDisputas(h ? ano : null)
+  for (const c of ['historia-t']) mapa.setLayoutProperty(c, 'visibility', h && ano <= ULTIMO_CSHAPES ? 'visible' : 'none')
+  for (const c of ['novedades', 'novedades-t', 'dependencias', 'dependencias-t']) mapa.setLayoutProperty(c, 'visibility', h ? 'none' : 'visible')
+  if (h && ano <= ULTIMO_CSHAPES) return pintarHistoria()
+  if (modo !== 'pueblos') mapa.setLayoutProperty('rotulos', 'visibility', 'visible')
   const fic = modo === 'ficcion', duenoV = (u, w) => fic ? duenoF(u) : dueno(u, w)
   const grupos = new Map()
   for (const g of geos) {
@@ -266,7 +317,7 @@ function pintar(v) {
   mapa.getSource('rayas').setData(fc(geos.filter(g => rayada(g.properties, v) && !(fic && (F.dueno[g.id] || F.renuncia[g.id] || (DISPUTAS[g.id] && U[DISPUTAS[g.id].de] && duenoF(U[DISPUTAS[g.id].de]) === duenoF(g.properties))))).map(g => porId[g.id])))
   mapa.getSource('puntos').setData({
     type: 'Feature', properties: {},
-    geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && duenoV(a.properties, v) === duenoV(b.properties, v) && (fic ? a.properties.sov !== b.properties.sov && !DISPUTAS[a.id] && !DISPUTAS[b.id] : dueno(a.properties) !== dueno(b.properties) || (!v && (DISPUTAS[a.id] || DISPUTAS[b.id]) && !DISPUTAS[a.id]?.amplio && !DISPUTAS[b.id]?.amplio)))
+    geometry: mesh(topo, topo.objects.u, (a, b) => a !== b && duenoV(a.properties, v) === duenoV(b.properties, v) && (fic ? a.properties.sov !== b.properties.sov && !DISPUTAS[a.id] && !DISPUTAS[b.id] : dueno(a.properties) !== dueno(b.properties) || (!v && (disputa(a.id) || disputa(b.id)) && !DISPUTAS[a.id]?.amplio && !DISPUTAS[b.id]?.amplio)))
   })
   const ocultos = (fic ? Object.keys(DISPUTAS).concat(Object.keys(F.dueno)) : Object.keys(DISPUTAS)).filter(id => duenoV(U[id], v) !== id)
   // Estados nacidos en la partida: se pintan encima, con su nombre
@@ -278,7 +329,21 @@ function pintar(v) {
   mapa.setFilter('elegido', ['==', ['get', 'id'], v || ''])
   pintado = true
 }
+// Línea temporal (hasta 2019): las fronteras de CShapes vigentes el 1 de julio del año elegido
+async function pintarHistoria() {
+  hist ??= await json(ruta('historia')).then(tp => feature(tp, tp.objects.h).features)
+  if (!historico() || ano > ULTIMO_CSHAPES) return
+  const f = ano * 10000 + 701, vivas = hist.filter(x => x.properties.ini <= f && x.properties.fin >= f)
+  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = color[x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
+  for (const s of ['rayas', 'frentes', 'ficcion', 'regiones']) mapa.getSource(s).setData(fc([]))
+  mapa.getSource('puntos').setData(fc([]))
+  mapa.getSource('historia-t').setData(fc(vivas.map(x => ({ type: 'Feature', properties: { n: nombreHist(x.properties, f, U) }, geometry: { type: 'Point', coordinates: x.properties.r } }))))
+  mapa.setLayoutProperty('rotulos', 'visibility', 'none')
+  mapa.setFilter('elegido', ['==', ['get', 'id'], ''])
+  pintado = true
+}
 function pintarRegiones() {
+  if (historico() && ano <= ULTIMO_CSHAPES) return mapa.getSource('regiones').setData(fc([]))
   if (tema?.region) return mapa.getSource('regiones').setData(fc(regiones.features.filter(f => tema.region(f.properties.nombre)).map(f => ({ ...f, properties: { ...f.properties, tono: tema.region(f.properties.nombre) } }))))
   // Las regiones que ya son un territorio de facto propio (Rakáin) no se pintan encima en el mapa general
   const propias = new Set(Object.values(DISPUTAS).map(d => d.region).filter(Boolean))
@@ -310,7 +375,7 @@ function elegir(id, v) {
   if (vista !== elegido || !pintado) { elegido = vista; pintar(vista) }
   mapa.setFilter('elegido', ['==', ['get', 'id'], abierto || elegido || ''])
   pintarRegiones()
-  $('vista-txt').textContent = vista ? t('El mundo según {0}', U[vista].nombre) : t('Mundo de facto')
+  $('vista-txt').textContent = historico() ? t('El mundo en {0}', ano) : vista ? t('El mundo según {0}', U[vista].nombre) : t('Mundo de facto')
   $('salir').hidden = !vista
   $('ficha').hidden = !id
   document.body.classList.toggle('con-ficha', !!id)
@@ -358,9 +423,10 @@ const bajo = e => {
   const d = mapa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['dependencias'] })[0]
   return d ? U[d.properties.id] : mapa.queryRenderedFeatures(e.point, { layers: ['unidades'] })[0]?.properties
 }
-mapa.on('click', e => { const pb = pueblo(e); if (pb) return ir(claveP(pb.nombre)); const nv = mapa.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['novedades'] })[0]; if (nv) return ir(nv.properties.id); if (modo === 'ficcion') { const n = mapa.queryRenderedFeatures(e.point, { layers: ['ficcion'] })[0]; if (n && R[claveR(n.properties.nombre)]) return ir(claveR(n.properties.nombre)) } const r = region(e); if (r) return ir(claveR(r.nombre)); const u = bajo(e); if (u) ir(modo === 'ficcion' && F.dueno[u.id] && F.dueno[u.id] !== u.id ? F.dueno[u.id] : u.id) })
+mapa.on('click', e => { if (historico()) return abrirHist(e); const pb = pueblo(e); if (pb) return ir(claveP(pb.nombre)); const nv = mapa.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['novedades'] })[0]; if (nv) return ir(nv.properties.id); if (modo === 'ficcion') { const n = mapa.queryRenderedFeatures(e.point, { layers: ['ficcion'] })[0]; if (n && R[claveR(n.properties.nombre)]) return ir(claveR(n.properties.nombre)) } const r = region(e); if (r) return ir(claveR(r.nombre)); const u = bajo(e); if (u) ir(modo === 'ficcion' && F.dueno[u.id] && F.dueno[u.id] !== u.id ? F.dueno[u.id] : u.id) })
 if (matchMedia('(hover: hover)').matches) {
   mapa.on('mousemove', e => {
+    if (historico()) { const x = bajoHist(e), p = $('pista'); mapa.getCanvas().style.cursor = x ? 'pointer' : ''; p.hidden = !x; if (x) { p.textContent = x.nombre; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)` } return }
     const pb = pueblo(e)
     if (pb) { const p = $('pista'); p.hidden = false; mapa.getCanvas().style.cursor = 'pointer'; p.textContent = pb.nombre; p.style.transform = `translate(${Math.min(e.point.x + 14, innerWidth - 240)}px, ${e.point.y + 16}px)`; return }
     const u = bajo(e), p = $('pista')
