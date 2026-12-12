@@ -1182,5 +1182,6 @@
  "Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.": "Seggi: ParlGov. Colori: Wikipedia o Wikidata (grigio se manca). Partiti da sinistra a destra.",
  "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Seggi e colori: infobox dell’elezione su Wikipedia (solo i partiti principali; il resto in «Altri»).",
  "Fronteras: CShapes 2.0 (ETH Zúrich). Colonias: pintadas del color de su metrópoli. Cargos: Wikidata. La línea temporal se completa año a año.": "Confini: CShapes 2.0 (ETH Zurigo). Colonie: del colore della loro madrepatria. Cariche: Wikidata. La linea del tempo si completa anno dopo anno.",
- "Dependía de {0}": "Dipendeva da {0}"
+ "Dependía de {0}": "Dipendeva da {0}",
+ "Sin fronteras estatales (hoy {0})": "Senza confini statali (oggi {0})"
 }

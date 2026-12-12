@@ -152,7 +152,45 @@ export const COLONIAS = {
   Bokhara: [[null, null, 'RUS']],
   Khiva: [[null, null, 'RUS']],
   Gaza: [[null, null, 'EGY']],
+  // Territorios que CShapes no registra (se pintan con su forma actual; clave 'u:' + código actual)
+  'u:MAC': [[null, 19991220, 'PRT']],
+  'u:USG': [[null, 18981210, 'ESP'], [18981210, null, 'USA']],
+  'u:VIR': [[null, 19170331, 'DNK']],
+  'u:GUM': [[null, 18981210, 'ESP']],
+  'u:MNP': [[null, 18990630, 'ESP'], [18990630, 19141014, 'DEU'], [19141014, 19440809, 'JPN']],
+  'u:ASM': [[19000417, null, 'USA']],
+  'u:NFK': [[null, 19140701, 'GBR']],
+  'u:HMD': [[null, 19471226, 'GBR']],
+  'u:COK': [[null, 19010611, 'GBR']],
+  'u:NIU': [[null, 19010611, 'GBR']],
+  'u:SYC': [[null, 19760629, 'GBR']],
+  'u:KIR': [[null, 19790712, 'GBR']],
+  'u:TUV': [[null, 19781001, 'GBR']],
+  'u:MHL': [[null, 19141001, 'DEU'], [19141001, 19440201, 'JPN'], [19440201, 19861021, 'USA']],
+  'u:FSM': [[null, 18990630, 'ESP'], [18990630, 19141001, 'DEU'], [19141001, 19440201, 'JPN'], [19440201, 19861103, 'USA']],
+  'u:PLW': [[null, 18990630, 'ESP'], [18990630, 19141001, 'DEU'], [19141001, 19440915, 'JPN'], [19440915, 19941001, 'USA']],
+  'u:NRU': [[null, 19141106, 'DEU'], [19141106, 19680131, 'AUS']],
+  // Nuevas Hébridas: condominio franco-británico hasta 1980
+  'u:VUT': [[null, 19800730, 'GBR']],
+  'u:WSM': [[19000301, 19140829, 'DEU'], [19140829, 19620101, 'NZL']],
+  'u:TON': [[19000518, 19700604, 'GBR']],
+  'u:MDV': [[null, 19650726, 'GBR']],
+  'u:GRD': [[null, 19740207, 'GBR']],
+  'u:VCT': [[null, 19791027, 'GBR']],
+  'u:LCA': [[null, 19790222, 'GBR']],
+  'u:DMA': [[null, 19781103, 'GBR']],
+  'u:ATG': [[null, 19811101, 'GBR']],
+  'u:KNA': [[null, 19830919, 'GBR']],
+  'u:STP': [[null, 19750712, 'PRT']],
+  'u:BHR': [[null, 19710815, 'GBR']],
+  'u:KWT': [[null, 19610619, 'GBR']],
+  'u:ARE': [[null, null, 'GBR']],
+  'u:COM': [[null, null, 'FRA']],
+  'u:YEM': [[null, 19181030, 'TUR']],
   'West Bank': [[null, null, 'JOR']]
 }
+// Relleno de un territorio actual que CShapes no registra, independiente hoy, sin dependencia conocida y anterior a 1960:
+// son tierras sin fronteras estatales en esa fecha (interior de África antes del reparto, Arabia antes de 1932). Gris neutro.
+export const sinFrontera = p => !!p.u && p.id === p.u && !COLONIAS['u:' + p.u] && p.fin < 19600000
 // Metrópoli de una pieza en la fecha f (AAAAMMDD), o null
 export const metropoli = (n, f) => (COLONIAS[n] || []).find(([d, h]) => (!d || d <= f) && (!h || h > f))?.[2] || null

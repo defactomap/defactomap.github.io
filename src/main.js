@@ -9,7 +9,7 @@ import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista, leyendaFacto } from './vistas.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA, disputa, ponerAnoDisputas } from './reconocimiento.js'
-import { metropoli } from './historia-colonias.js'
+import { metropoli, sinFrontera } from './historia-colonias.js'
 import { fichaHist, nombreHist, PRIMER_ANO, ULTIMO_CSHAPES } from './historia.js'
 import { ficha, fichaRegion, ponerBanderas, ponerMovimientos, ponerGobiernos } from './ficha.js'
 import { APOYO, resumenApoyo } from './apoyo.js'
@@ -346,13 +346,13 @@ async function pintarHistoria() {
   if (!historico() || ano > ULTIMO_CSHAPES) return
   const f = ano * 10000 + 701, vivas = hist.filter(x => x.properties.ini <= f && x.properties.fin >= f)
   // Las colonias y protectorados se pintan del color de su metrópoli (historia-colonias.js)
-  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = color[metropoli(x.properties.n, f) || x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
+  mapa.getSource('estados').setData(fc(vivas.map(x => { const c = sinFrontera(x.properties) ? '#cfc8b8' : color[metropoli(x.properties.n, f) || x.properties.id] || '#8f8a7c'; return { type: 'Feature', properties: { id: x.properties.id, h: x.id, color: c, borde: oscuro(c) }, geometry: x.geometry } })))
   const capaH = factoH?.[ano] || []
   mapa.getSource('rayas').setData(fc(capaH.filter(x => x.properties.tipo === 'zona')))
   mapa.getSource('frentes').setData(fc(capaH.filter(x => x.properties.tipo === 'frente')))
   for (const s of ['ficcion', 'regiones']) mapa.getSource(s).setData(fc([]))
   mapa.getSource('puntos').setData(fc([]))
-  mapa.getSource('historia-t').setData(fc(vivas.map(x => ({ type: 'Feature', properties: { n: nombreHist(x.properties, f, U) }, geometry: { type: 'Point', coordinates: x.properties.r } }))))
+  mapa.getSource('historia-t').setData(fc(vivas.filter(x => !sinFrontera(x.properties)).map(x => ({ type: 'Feature', properties: { n: nombreHist(x.properties, f, U) }, geometry: { type: 'Point', coordinates: x.properties.r } }))))
   mapa.setLayoutProperty('rotulos', 'visibility', 'none')
   mapa.setFilter('elegido', ['==', ['get', 'id'], ''])
   pintado = true

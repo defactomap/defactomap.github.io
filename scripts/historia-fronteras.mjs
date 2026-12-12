@@ -30,6 +30,37 @@ const piezas = cs.map((f, i) => {
   const id = soberano([p.caplong, p.caplat]) || soberano(rotulo(f.geometry)) || null
   return { type: 'Feature', id: i, properties: { n: p.cntry_name, id, ini: fecha(p.gwsyear, p.gwsmonth, p.gwsday), fin: fecha(p.gweyear, p.gwemonth, p.gweday), r: rotulo(f.geometry) }, geometry: f.geometry }
 })
+// Huecos: territorios actuales que CShapes no registra en algunas fechas (Groenlandia, Arabia antes de 1932, islas pequeñas,
+// microestados). Se rellenan con su forma actual en esas fechas; llevan u (el territorio actual) y n = 'u:' + u, y su
+// dependencia, si la había, va en src/historia-colonias.js con esa misma clave.
+const INI = 18860101, FIN = 20191231
+const cajasCS = new Map()
+const cajaCS = f => { if (!cajasCS.has(f)) { const c = anillos(f.geometry).flatMap(p => p[0]); cajasCS.set(f, [Math.min(...c.map(v => v[0])), Math.max(...c.map(v => v[0])), Math.min(...c.map(v => v[1])), Math.max(...c.map(v => v[1]))]) } return cajasCS.get(f) }
+const huecos = []
+for (const u of actuales) {
+  const id = u.properties.id
+  if (!id || /^X_/.test(id) || id === 'ATA') continue
+  const pt = rotulo(u.geometry)
+  // Puntos de muestra dentro del territorio (rejilla 9×9); hay hueco cuando menos de la mitad cae en alguna pieza de CShapes
+  const xs = anillos(u.geometry).flatMap(p => p[0].map(c => c[0])), ys = anillos(u.geometry).flatMap(p => p[0].map(c => c[1]))
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  let mu = []
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const q = [x0 + (x1 - x0) * (i + 0.5) / 9, y0 + (y1 - y0) * (j + 0.5) / 9]; if (en(q, u.geometry)) mu.push(q) }
+  if (!mu.length) mu = [pt]
+  const cajaU = [x0, x1, y0, y1]
+  const cerca = cs.filter(f => { const c = cajaCS(f); return c[0] <= cajaU[1] && c[1] >= cajaU[0] && c[2] <= cajaU[3] && c[3] >= cajaU[2] })
+  const porMuestra = mu.map(q => cerca.filter(f => en(q, f.geometry)).map(f => { const p = f.properties; return [fecha(p.gwsyear, p.gwsmonth, p.gwsday), fecha(p.gweyear, p.gwemonth, p.gweday)] }))
+  const cortes = [...new Set([INI, FIN, ...porMuestra.flat(2)])].filter(x => x >= INI && x <= FIN).sort((a, b) => a - b)
+  const tramos = []
+  for (let k = 0; k < cortes.length - 1; k++) {
+    const m = (cortes[k] + cortes[k + 1]) / 2
+    const cubiertos = porMuestra.filter(iv => iv.some(([a, b]) => a <= m && b >= m)).length
+    if (cubiertos < mu.length / 2) { const ult = tramos.at(-1); if (ult && ult[1] === cortes[k]) ult[1] = cortes[k + 1]; else tramos.push([cortes[k], cortes[k + 1]]) }
+  }
+  for (const [a, b] of tramos) if (b - a > 10000) huecos.push({ type: 'Feature', id: piezas.length + huecos.length, properties: { n: 'u:' + id, u: id, id: u.properties.sov || id, ini: a, fin: b, r: pt }, geometry: u.geometry })
+}
+console.log('Huecos rellenados con la forma actual:', huecos.length, [...new Set(huecos.map(h => h.properties.u))].join(' '))
+piezas.push(...huecos)
 let t = topology({ h: { type: 'FeatureCollection', features: piezas } }, 1e5)
 t = presimplify(t); t = simplify(t, quantile(t, 0.6)); t = quantize(t, 1e4)
 fs.writeFileSync('public/data/historia.json', JSON.stringify(t))
@@ -37,4 +68,4 @@ console.log(piezas.length, 'piezas;', (fs.statSync('public/data/historia.json').
 const sin = piezas.filter(p => !p.properties.id).map(p => p.properties.n)
 if (sin.length) console.log('Sin país actual:', [...new Set(sin)].join(', '))
 // Nombres distintos, para traducirlos (scripts/historia-nombres)
-fs.writeFileSync('data-src/cshapes/nombres.json', JSON.stringify([...new Set(piezas.map(p => p.properties.n))].sort(), null, 1))
+fs.writeFileSync('data-src/cshapes/nombres.json', JSON.stringify([...new Set(piezas.filter(p => !p.properties.u).map(p => p.properties.n))].sort(), null, 1))

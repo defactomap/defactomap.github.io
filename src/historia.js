@@ -2,6 +2,7 @@
 import { t, locale } from './idioma.js'
 import { nombreH } from './historia-nombres.js'
 import { hemiciclo } from './ficha.js'
+import { sinFrontera } from './historia-colonias.js'
 
 export const PRIMER_ANO = 1886
 // Hasta 2019 las fronteras salen de CShapes; desde 2020 se usan las actuales
@@ -11,7 +12,7 @@ const fechaN = s => +s.replace(/-/g, '')
 // Quién ocupaba el cargo el 1 de julio de ese año
 const en = (l, f) => (l || []).filter(e => fechaN(e.ini) <= f && (!e.fin || fechaN(e.fin) >= f))
 // Nombre de una pieza histórica en esa fecha: el de la época o, si no hay, el del país actual
-export const nombreHist = (p, f, U) => { const n = nombreH(p.n, f), u = U[p.id]; return !n ? u?.nombre || p.n : n === u?.es ? u.nombre : t(n) }
+export const nombreHist = (p, f, U) => { if (p.u) return sinFrontera(p) ? t('Sin fronteras estatales (hoy {0})', U[p.u]?.nombre || p.u) : U[p.u]?.nombre || p.u; const n = nombreH(p.n, f), u = U[p.id]; return !n ? u?.nombre || p.n : n === u?.es ? u.nombre : t(n) }
 
 // Dato de una serie anual (población, PIB): el del año o el más cercano anterior, hasta 10 años atrás
 const serie = (o, ano) => { for (let a = ano; a > ano - 10; a--) if (o?.[a] != null) return [o[a], a]; return null }
