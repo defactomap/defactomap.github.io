@@ -1180,5 +1180,6 @@
  "Jefatura del Estado y del Gobierno": "Staats- und Regierungschef",
  "Sin datos de sus líderes para este año.": "Keine Daten zu seiner Führung für dieses Jahr.",
  "Escaños: ParlGov. Color según la posición del partido de izquierda a derecha.": "Sitze: ParlGov. Farbe nach der Links-rechts-Position der Partei.",
- "Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.": "Sitze: ParlGov. Farben: Wikipedia oder Wikidata (grau, wenn keine). Parteien von links nach rechts."
+ "Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.": "Sitze: ParlGov. Farben: Wikipedia oder Wikidata (grau, wenn keine). Parteien von links nach rechts.",
+ "Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).": "Sitze und Farben: Infobox der Wahl in der Wikipedia (nur die wichtigsten Parteien; der Rest unter „Andere“)."
 }

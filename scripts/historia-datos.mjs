@@ -18,6 +18,21 @@ for (const [k, P] of [['pob', 'P1082'], ['pib', 'P2131']])
     const a = b.t.value.slice(0, 4), v = Math.round(+b.v.value), pref = b.r.value.endsWith('PreferredRank')
     if (!(d[k] ??= {})[a] || pref) d[k][a] = v
   })
+// Datos sueltos imposibles: un año que se aparta más del 20 % de sus vecinos (que entre ellos casi coinciden), o un último o
+// primer valor que salta más del 25 % en uno a tres años. Suelen ser recuentos parciales (solo nacionales) o errores de Wikidata.
+const raro = (v, w) => v / w > 1.2 || w / v > 1.2
+let quitados = 0
+for (const d of Object.values(out)) for (const k of ['pob', 'pib']) {
+  const s = d[k]; if (!s) continue
+  const a = Object.keys(s).sort(), fuera = []
+  for (let i = 0; i < a.length; i++) {
+    const v = s[a[i]], p = i > 0 && a[i] - a[i - 1] <= 3 ? s[a[i - 1]] : null, n = i < a.length - 1 && a[i + 1] - a[i] <= 3 ? s[a[i + 1]] : null
+    if (k === 'pob' && p && n && raro(v, p) && raro(v, n) && !raro(p, n)) fuera.push(a[i])
+    else if (k === 'pob' && p && !n && i === a.length - 1 && (v / p > 1.25 || p / v > 1.25)) fuera.push(a[i])
+  }
+  for (const x of fuera) { delete s[x]; quitados++ }
+}
+console.log('Valores de población descartados por imposibles:', quitados)
 // Con periodo (capital, bandera): [inicio, fin, valor]
 for (const [k, P] of [['cap', 'P36'], ['ban', 'P41']])
   await tandas(V => `SELECT ?p ?x ?xLabel ?ini ?fin WHERE { ${V} ?p p:${P} ?s. ?s ps:${P} ?x. OPTIONAL { ?s pq:P580 ?ini } OPTIONAL { ?s pq:P582 ?fin } FILTER(!BOUND(?fin) || YEAR(?fin) >= 1886) ${k === 'cap' ? ETIQUETAS : ''} }`, (b, d) => {
@@ -57,7 +72,21 @@ fs.writeFileSync('public/data/historia-conflictos.json', JSON.stringify(conf))
 console.log('UCDP:', filas.length, 'conflicto-años,', Object.keys(conf).length, 'años,', sin, 'sin país en el mapa')
 
 // ParlGov: elecciones al parlamento con escaños por partido, ordenados de izquierda a derecha (left_right, de 0 a 10)
-const csv = f => fs.readFileSync(f, 'utf8').trim().split(/\r?\n/).map(l => [...l.matchAll(/("([^"]*(?:""[^"]*)*)"|[^,]*)(,|$)/g)].map(m => (m[2] ?? m[1]).replace(/""/g, '"')).slice(0, -1))
+// Lector de CSV con comillas (los campos entre comillas pueden tener comas y saltos de línea)
+const csv = f => {
+  const t = fs.readFileSync(f, 'utf8'), filas = [[]]
+  let c = '', q = false
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i]
+    if (q) { if (x === '"' && t[i + 1] === '"') { c += '"'; i++ } else if (x === '"') q = false; else c += x }
+    else if (x === '"') q = true
+    else if (x === ',') { filas.at(-1).push(c); c = '' }
+    else if (x === '\n' || x === '\r') { if (x === '\r' && t[i + 1] === '\n') i++; filas.at(-1).push(c); c = ''; filas.push([]) }
+    else c += x
+  }
+  if (c || filas.at(-1).length) filas.at(-1).push(c)
+  return filas.filter(f => f.length > 1)
+}
 const pg = csv('data-src/parlgov/view_election.csv'), pc = Object.fromEntries(pg.shift().map((k, i) => [k, i]))
 // Color de cada partido: el suyo en Wikidata (P465), buscando el partido por su artículo de Wikipedia que da ParlGov (party.csv).
 // Si ni Wikipedia ni Wikidata tienen color, gris: no se inventa ninguno.
@@ -68,7 +97,9 @@ const col = {}, ts = [...new Set(Object.values(tit))]
 for (let i = 0; i < ts.length; i += 200) for (const b of await sparql(`SELECT ?t ?c WHERE { VALUES ?t { ${ts.slice(i, i + 200).map(t => JSON.stringify(t) + '@en').join(' ')} } ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. ?x wdt:P465 ?c }`)) col[b.t.value] ??= '#' + b.c.value.replace('#', '')
 // Primero el color que usa Wikipedia ({{party color}}, el mismo de los parlamentos actuales); si no, el de Wikidata
 const colW = {}
-// Los enlaces de ParlGov a veces apuntan a redirecciones; {{party color}} solo reconoce el título final
+// Algunas plantillas de Wikipedia dan el color con su nombre CSS
+const NOMBRADOS = { orange: '#FFA500', blue: '#0000FF', red: '#FF0000', green: '#008000', yellow: '#FFFF00', purple: '#800080', navy: '#000080', darkblue: '#00008B', lightblue: '#ADD8E6', gold: '#FFD700', brown: '#A52A2A', pink: '#FFC0CB', darkred: '#8B0000', darkgreen: '#006400', teal: '#008080', crimson: '#DC143C', black: '#000000', grey: '#808080', gray: '#808080' }
+// Los enlaces de ParlGov a veces apuntan a redirecciones; {{party color}} se prueba con el título final y, si no, con el original
 const canon = {}
 for (let i = 0; i < ts.length; i += 50) {
   let q
@@ -80,16 +111,16 @@ for (let i = 0; i < ts.length; i += 50) {
   const norm = Object.fromEntries((q.query?.normalized || []).map(n => [n.from, n.to])), red = Object.fromEntries((q.query?.redirects || []).map(n => [n.from, n.to]))
   for (const t of ts.slice(i, i + 50)) { const n = norm[t] || t; canon[t] = red[n] || n }
 }
-for (let i = 0; i < ts.length; i += 50) {
-  const parte = ts.slice(i, i + 50)
+for (let i = 0; i < ts.length; i += 15) {
+  const parte = ts.slice(i, i + 15)
   let r
   // Wikipedia limita las peticiones seguidas: se espera y se reintenta
   for (let k = 1; !r; k++) {
     await new Promise(ok => setTimeout(ok, k === 1 ? 1500 : k * 20000))
-    const txt = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { 'user-agent': 'map-data-script/0.1', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'expandtemplates', format: 'json', formatversion: 2, prop: 'wikitext', text: parte.map((t, j) => `${j}=={{party color|${canon[t] || t}}}`).join('\n') }) }).then(r => r.text())
+    const txt = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { 'user-agent': 'map-data-script/0.1', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'expandtemplates', format: 'json', formatversion: 2, prop: 'wikitext', text: parte.flatMap((t, j) => [`${j}=={{party color|${canon[t] || t}}}`, ...(canon[t] && canon[t] !== t ? [`${j}b=={{party color|${t}}}`] : [])]).join('\n') }) }).then(r => r.text())
     try { r = JSON.parse(txt) } catch { if (k > 6) throw new Error('Wikipedia no responde: ' + txt.slice(0, 80)) }
   }
-  for (const l of r.expandtemplates.wikitext.split('\n')) { const m = l.match(/^(\d+)==(?:&#35;|#)([0-9a-f]{6})/i); if (m && !/^(f8f9fa|dcdcdc|ffffff|cccccc)$/i.test(m[2])) colW[parte[m[1]]] = '#' + m[2].toUpperCase() }
+  for (const l of r.expandtemplates.wikitext.split('\n')) { const m = l.match(/^(\d+)b?==(?:(?:&#35;|#)([0-9a-f]{6})|([a-z]+)\s*$)/i); if (m && m[2] && !/^(f8f9fa|dcdcdc|ffffff|cccccc)$/i.test(m[2])) colW[parte[m[1]]] ??= '#' + m[2].toUpperCase(); else if (m?.[3] && NOMBRADOS[m[3].toLowerCase()]) colW[parte[m[1]]] ??= NOMBRADOS[m[3].toLowerCase()] }
 }
 const tono = id => colW[tit[id]] || col[tit[id]] || '#9a958a'
 const parl = {}

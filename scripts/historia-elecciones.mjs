@@ -1,0 +1,151 @@
+// Línea temporal: parlamentos de los países que ParlGov no cubre, sacados de las fichas ({{Infobox election}} y
+// {{Infobox legislative election}}) de los artículos de elecciones de la Wikipedia en inglés.
+// - Lista de elecciones: la categoría «Elections in <país>» y sus subcategorías de elecciones legislativas.
+// - Escaños: seats_after{n} o seats{n} de cada partido de la ficha; el total, de seats_for_election. Lo que la ficha
+//   no detalla queda como «Otros» (las fichas solo traen los partidos principales).
+// - Colores: color{n} de la ficha o {{party color}}; si no hay, gris.
+// Se añade a public/data/historia-parlamentos.json sin tocar los países de ParlGov. Uso: node scripts/historia-elecciones.mjs [ISO…]
+import fs from 'node:fs'
+const H = { 'user-agent': 'map-data-script/0.1' }
+const espera = ms => new Promise(ok => setTimeout(ok, ms))
+async function api(params, post) {
+  for (let k = 1; ; k++) {
+    await espera(k === 1 ? 700 : k * 15000)
+    try {
+      const r = post
+        ? await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...H, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: 2, ...params }) })
+        : await fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: 2, ...params }), { headers: H })
+      return JSON.parse(await r.text())
+    } catch (e) { if (k > 6) throw e }
+  }
+}
+const unidades = JSON.parse(fs.readFileSync('public/data/unidades.json')).objects.u.geometries.map(g => g.properties).filter(u => u.qid && u.sov === u.id)
+const salida = JSON.parse(fs.readFileSync('public/data/historia-parlamentos.json'))
+const parlgov = new Set(Object.entries(salida).filter(([, es]) => es.some(e => !e.fuente)).map(([p]) => p))
+const pedidos = process.argv.slice(2)
+const lista = unidades.filter(u => pedidos.length ? pedidos.includes(u.id) : !parlgov.has(u.id))
+
+// Título del artículo del país en la Wikipedia inglesa
+const art = {}
+for (let i = 0; i < lista.length; i += 50) {
+  const r = await fetch('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbgetentities', format: 'json', props: 'sitelinks', sitefilter: 'enwiki', ids: lista.slice(i, i + 50).map(u => u.qid).join('|') }), { headers: H }).then(r => r.json())
+  for (const u of lista.slice(i, i + 50)) art[u.id] = r.entities?.[u.qid]?.sitelinks?.enwiki?.title
+}
+
+const LEG = /^(\d{4})(?:[–-]\d{2,4})? .*\b(general|parliamentary|legislative|federal|national assembly|chamber of deputies|house of representatives|congressional|constituent assembly|majlis|duma|national council|people's assembly|house of assembly|national people's congress)\b.*elections?$/i
+const NO = /presidential|senate|senatorial|municipal|local|regional|provincial|state |gubernatorial|by-election|primary|referendum|mayoral|council election|european parliament|indirect/i
+async function miembros(cat, prof = 0, vistas = new Set()) {
+  if (vistas.has(cat) || prof > 2) return []
+  vistas.add(cat)
+  const out = []
+  let cont = {}
+  do {
+    const r = await api({ action: 'query', list: 'categorymembers', cmtitle: cat, cmlimit: 500, cmtype: 'page|subcat', ...cont })
+    for (const m of r.query?.categorymembers || []) {
+      if (m.ns === 14 && (prof === 0 ? /election/i.test(m.title) && !NO.test(m.title) : /legislative|parliamentary|general|national assembly|chamber|house/i.test(m.title) && !NO.test(m.title))) out.push(...await miembros(m.title, prof + 1, vistas))
+      else if (m.ns === 0 && LEG.test(m.title) && !NO.test(m.title)) out.push(m.title)
+    }
+    cont = r.continue || null
+  } while (cont)
+  return out
+}
+
+// Divide los parámetros de una plantilla por las barras de primer nivel
+function parametros(txt) {
+  const p = {}
+  let nivel = 0, cur = '', partes = []
+  for (let i = 0; i < txt.length; i++) {
+    const d = txt.slice(i, i + 2)
+    if (d === '{{' || d === '[[') { nivel++; cur += d; i++; continue }
+    if (d === '}}' || d === ']]') { nivel--; cur += d; i++; continue }
+    if (txt[i] === '|' && nivel === 0) { partes.push(cur); cur = ''; continue }
+    cur += txt[i]
+  }
+  partes.push(cur)
+  for (const x of partes.slice(1)) { const j = x.indexOf('='); if (j > 0) p[x.slice(0, j).trim().toLowerCase()] = x.slice(j + 1).trim() }
+  return p
+}
+// Todas las fichas de elección del artículo (las generales suelen llevar la presidencial y las de cada cámara dentro, con module=)
+function fichas(wt) {
+  wt = wt.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '')
+  const out = [], re = /\{\{\s*Infobox (legislative )?election/gi
+  let m
+  while ((m = re.exec(wt))) {
+    let nivel = 0, j = m.index
+    for (; j < wt.length; j++) { if (wt.startsWith('{{', j)) { nivel++; j++ } else if (wt.startsWith('}}', j)) { nivel--; j++; if (!nivel) break } }
+    out.push(parametros(wt.slice(m.index + 2, j - 1)))
+  }
+  return out
+}
+const limpio = s => s.replace(/\{\{\s*start date[^|}]*\|\s*(\d{4})\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})[^}]*\}\}/gi, (m, y, mo, d) => `${d} ${MESES[mo - 1]} ${y}`).replace(/\{\{(increase|decrease|steady|nochange|nowrap|small)\s*\|?([^}]*)\}\}/gi, '$2').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?|<[^>]+>/g, '').trim()
+const MESES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const enlace = s => (s.match(/\[\[([^|\]]+)/) || [])[1]?.trim()
+const numero = s => { const m = limpio(s || '').replace(/,/g, '').match(/\d+/); return m ? +m[0] : null }
+
+const nuevos = {}
+for (const u of lista) {
+  if (!art[u.id]) continue
+  let cat = await miembros('Category:Elections in ' + art[u.id])
+  if (!cat.length) cat = await miembros('Category:Elections in the ' + art[u.id])
+  const titulos = [...new Set(cat)].filter(t => +t.slice(0, 4) >= 1900).sort()
+  const elecciones = []
+  for (let i = 0; i < titulos.length; i += 40) {
+    const r = await api({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: 1, titles: titulos.slice(i, i + 40).join('|') })
+    for (const pg of r.query?.pages || []) {
+      const todas = fichas(pg.revisions?.[0]?.slots?.main?.content || '')
+      if (!todas.length) continue
+      // De las fichas no presidenciales, la de la cámara con más escaños (la baja)
+      let mejor = null
+      for (const f of todas) {
+        if (/presidential|senate|senatorial/i.test((f.type || '') + ' ' + (f.election_name || '') + ' ' + (f.title || ''))) continue
+        const g = escanos(f)
+        if (g.length < 2) continue
+        const suma = g.reduce((a, x) => a + x.s, 0), total = Math.max(numero(f.seats_for_election) || numero(f.total_seats) || 0, suma)
+        if (!mejor || total > mejor.total) mejor = { f, g, total }
+      }
+      if (!mejor) continue
+      const { g, total } = mejor, f = mejor.f.election_date ? mejor.f : todas[0]
+      const fecha = (limpio(f.election_date || '').match(/(\d{4})/) || [])[1] ? fechaISO(limpio(f.election_date), pg.title) : pg.title.slice(0, 4) + '-01-01'
+      elecciones.push({ fecha, total, g, fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_')), titulo: pg.title })
+    }
+  }
+  if (elecciones.length) nuevos[u.id] = elecciones
+  console.log(u.id, art[u.id], titulos.length, 'artículos,', elecciones.length, 'con escaños')
+}
+function escanos(f) {
+      const g = []
+      for (let n = 1; n <= 30; n++) {
+        const pa = f['party' + n] ?? f['party_name' + n]
+        if (pa == null) continue
+        const s = numero(f['seats_after' + n] ?? f['seats' + n])
+        if (!s) continue
+        const col = (f['color' + n] || f['colour' + n] || '').replace(/^#?/, '#')
+        g.push({ n: limpio(f['party_abbreviation' + n] || '') || limpio(pa), art: enlace(pa) || limpio(pa), s, c: /^#[0-9a-f]{6}$/i.test(col) ? col.toUpperCase() : null })
+      }
+      return g
+}
+function fechaISO(s, t) {
+  const M = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 }
+  const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/) || s.toLowerCase().match(/([a-z]+)\s+(\d{1,2}),?\s+(\d{4})/)
+  if (m) { const [d, mes] = isNaN(m[1]) ? [m[2], m[1]] : [m[1], m[2]]; if (M[mes]) return `${m[3]}-${String(M[mes]).padStart(2, '0')}-${String(d).padStart(2, '0')}` }
+  const y = s.match(/(\d{4})/)[1]
+  return (y || t.slice(0, 4)) + '-01-01'
+}
+
+// Colores que faltan: {{party color}} del artículo del partido
+const sin = [...new Set(Object.values(nuevos).flat().flatMap(e => e.g).filter(x => !x.c && x.art).map(x => x.art))], colW = {}
+for (let i = 0; i < sin.length; i += 15) {
+  const parte = sin.slice(i, i + 15)
+  const r = await api({ action: 'expandtemplates', prop: 'wikitext', text: parte.map((t, j) => `${j}=={{party color|${t}}}`).join('\n') }, true)
+  for (const l of (r.expandtemplates?.wikitext || '').split('\n')) { const m = l.match(/^(\d+)==(?:&#35;|#)([0-9a-f]{6})/i); if (m && !/^(f8f9fa|dcdcdc|ffffff|cccccc)$/i.test(m[2])) colW[parte[m[1]]] = '#' + m[2].toUpperCase() }
+}
+for (const [p, es] of Object.entries(nuevos)) {
+  salida[p] = es.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => {
+    const suma = e.g.reduce((a, x) => a + x.s, 0)
+    const g = e.g.map(x => [x.n, x.s, x.c || colW[x.art] || '#9a958a', x.art || ''])
+    if (e.total > suma) g.push(['Otros', e.total - suma, '#9a958a', ''])
+    return { fecha: e.fecha, total: e.total, g, fuente: e.fuente }
+  })
+}
+fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(salida))
+console.log('Wikipedia:', Object.keys(nuevos).length, 'países,', Object.values(nuevos).flat().length, 'elecciones')
