@@ -30,14 +30,14 @@ for (const [k, P] of [['estado', 'P1906'], ['gobierno', 'P1313']]) {
 const propios = us.filter(u => !u.extra)
 // Monarcas y otras jefaturas que no cuelgan de P1906: cargos cuya jurisdicción (P1001) o país (P17) es el país y que son
 // subclase de monarca (Q116): rey de los helenos, emir de Afganistán, gran duque de Luxemburgo…
-const NO_CARGO = /bishop|co-prince|prince-bishop|consort|shahbanu|hereditary|heir|crown prince|atabeg|creation|regent|pretender|queen mother|wife|spouse/i
+const NO_CARGO = /obispo|copr[ií]ncipe|consorte|heredero|regente|pretendiente|bishop|co-prince|prince-bishop|consort|shahbanu|hereditary|heir|crown prince|atabeg|creation|regent|pretender|queen mother|wife|spouse/i
 for (let i = 0; i < propios.length; i += 8) {
   const V = `VALUES ?p { ${propios.slice(i, i + 8).map(u => 'wd:' + u.qid).join(' ')} }`
-  const qMon = V => `SELECT DISTINCT ?p ?cargo ?cargoLabel WHERE { ${V} ?cargo wdt:P1001|wdt:P17 ?p. { ?cargo wdt:P279+ wd:Q116 } UNION { ?cargo wdt:P31/wdt:P279* wd:Q116 } ${ETIQUETAS} }`
+  const qMon = V => `SELECT DISTINCT ?p ?cargo ?cargoLabel ?en WHERE { ${V} ?cargo wdt:P1001|wdt:P17 ?p. OPTIONAL { ?cargo rdfs:label ?en FILTER(lang(?en) = 'en') } { ?cargo wdt:P279+ wd:Q116 } UNION { ?cargo wdt:P31/wdt:P279* wd:Q116 } ${ETIQUETAS} }`
   // Si el lote agota el tiempo de Wikidata, se pide país a país
   let cargos0 = await sparql(qMon(V)).catch(() => null)
   if (!cargos0) { cargos0 = []; for (const u of propios.slice(i, i + 8)) cargos0.push(...await sparql(qMon(`VALUES ?p { wd:${u.qid} }`)).catch(e => { console.log('Monarcas: omitido', u.id, e.message); return [] })) }
-  const cargos = cargos0.filter(b => !NO_CARGO.test(b.cargoLabel.value))
+  const cargos = cargos0.filter(b => !NO_CARGO.test(b.en?.value || '') && !NO_CARGO.test(b.cargoLabel.value))
   if (!cargos.length) continue
   const pais = Object.fromEntries(cargos.map(b => [q(b.cargo.value), por[b.p.value]]))
   const r = await sparql(`SELECT ?cargo ?x ?xLabel ?ini ?fin ?img ?nob WHERE { VALUES ?cargo { ${Object.keys(pais).map(c => 'wd:' + c).join(' ')} } ?x wdt:P31 wd:Q5; p:P39|p:P97 ?s. ?s ps:P39|ps:P97 ?cargo; pq:P580 ?ini. BIND(EXISTS { ?x p:P97 ?s } AS ?nob) OPTIONAL { ?s pq:P582 ?fin } FILTER(YEAR(?ini) >= ${DESDE} || (BOUND(?fin) && YEAR(?fin) >= ${DESDE}) || !BOUND(?fin)) OPTIONAL { ?x wdt:P18 ?img } ${ETIQUETAS} }`)
@@ -57,6 +57,28 @@ for (const [k, P] of [['estado', 'P35'], ['gobierno', 'P6']]) for (let i = 0; i 
     // Si ya está esa persona con un mandato que se solapa, no se repite
     if (l.some(e => e.q === x && e.ini <= (fin || '9999') && (e.fin || '9999') >= ini)) continue
     l.push({ q: x, nombre: b.xLabel.value, cargo: P, ini, fin, foto: b.img?.value.replace('http://', 'https://') })
+  }
+}
+// Lista revisada a mano (scripts/historia-lideres-manual.json): artículo de Wikipedia → Wikidata (nombre, foto)
+const MANUAL = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json'))
+{
+  const tit = [...new Set(MANUAL.filas.map(f => f[2]))], ent = {}
+  for (let i = 0; i < tit.length; i += 40) {
+    const r = await fetch('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbgetentities', format: 'json', sites: 'enwiki', titles: tit.slice(i, i + 40).join('|'), props: 'labels|claims|sitelinks', languages: 'es|en', sitefilter: 'enwiki' }), { headers: { 'user-agent': 'map-data-script/0.1' } }).then(r => r.json())
+    for (const e of Object.values(r.entities || {})) if (e.id) ent[e.sitelinks?.enwiki?.title] = e
+  }
+  for (const [p, k, t, ini, fin] of MANUAL.filas) {
+    const e = ent[t]
+    if (!e) { console.log('Manual: no encontrado en Wikidata:', t); continue }
+    const img = e.claims?.P18?.[0]?.mainsnak?.datavalue?.value
+    ;((out[p] ??= {})[k] ??= []).push({ q: e.id, nombre: e.labels?.es?.value || e.labels?.en?.value || t, cargo: 'manual', man: 1, ini, fin, foto: img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(img) : undefined })
+  }
+  // Reinos de la Commonwealth: el monarca británico de cada momento
+  const ukm = (out.GBR?.estado || []).filter(e => !/^P(35|6)$/.test(e.cargo) && e.ini >= '1900' && !e.mon && !e.nob)
+  for (const [p, per] of Object.entries(MANUAL.reinos)) {
+    if (p.startsWith('_')) continue
+    const [a, b] = per
+    for (const m of ukm) if (m.ini < (b || '9999') && (m.fin || '9999') > a) ((out[p] ??= {}).estado ??= []).push({ ...m, cargo: 'reino', man: 1, ini: m.ini > a ? m.ini : a, fin: !b ? m.fin : !m.fin || m.fin > b ? b : m.fin })
   }
 }
 // Partido: el que tenía durante el cargo, no el primero que salga. Se miran todas sus afiliaciones (P102) con sus fechas
