@@ -78,3 +78,23 @@ let md = `# Auditoría de la línea temporal\n\nGenerada por scripts/historia-au
 for (const [t, l] of tipos) md += `\n## ${t} (${l.length})\n\n${l.slice(0, 200).map(x => '- ' + x).join('\n')}${l.length > 200 ? `\n- … y ${l.length - 200} más` : ''}\n`
 fs.writeFileSync('historia/auditoria.md', md)
 console.log(tipos.length ? tipos.map(([t, l]) => `${t}: ${l.length}`).join('\n') : 'Sin avisos')
+
+// Resumen para la pestaña «Progreso» de la web (public/data/progreso.json): cuánto está completo cada década,
+// avisos de la auditoría, pendientes y años dibujados de la capa de facto
+{
+  const facto = fs.existsSync('public/data/historia-facto.json') ? Object.keys(leer('historia-facto')).filter(a => leer('historia-facto')[a].length).sort() : []
+  const sob = leer('unidades').objects.u.geometries.map(g => g.properties).filter(u => u.qid && u.sov === u.id).map(u => u.id)
+  const paisesEn = a => [...new Set(a > 2019 ? sob : HP.filter(x => !x.u && x.ini <= a * 10000 + 701 && x.fin >= a * 10000 + 701 && !metropoli(x.n, a * 10000 + 701)).map(x => x.id))]
+  const hay = (l, f) => (l || []).some(e => e.ini <= f && (!e.fin || e.fin >= f))
+  const cobertura = []
+  for (let a = 1900; a <= 2020; a += 10) {
+    const ps = paisesEn(a), f = `${a}-07-01`, pc = n => Math.round(100 * n / ps.length)
+    const cerca = (o, x) => o && Object.keys(o).some(y => +y <= x && +y > x - 10)
+    cobertura.push({ ano: a, paises: ps.length,
+      estado: pc(ps.filter(p => hay(L[p]?.estado, f)).length), gobierno: pc(ps.filter(p => hay(L[p]?.gobierno, f)).length),
+      parlamento: pc(ps.filter(p => (P[p] || []).some(e => +e.fecha.slice(0, 4) <= a && +e.fecha.slice(0, 4) > a - 10)).length),
+      poblacion: pc(ps.filter(p => cerca(D[p]?.pob, a)).length), pib: pc(ps.filter(p => cerca(D[p]?.pib, a)).length) })
+  }
+  const pend = fs.readFileSync('historia/PENDIENTES.md', 'utf8').split('\n').filter(l => /^- \[[ x]\]/.test(l)).map(l => ({ hecho: l[3] === 'x', texto: l.slice(6).trim() }))
+  fs.writeFileSync('public/data/progreso.json', JSON.stringify({ fecha: hoy, cobertura, avisos: Object.fromEntries(tipos.map(([t, l]) => [t, l.length])), pendientes: pend, facto }))
+}
