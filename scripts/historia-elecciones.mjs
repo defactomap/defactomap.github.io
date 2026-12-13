@@ -34,7 +34,7 @@ function limpiarWiki(sal) {
       e.g = e.g.filter(([n, s]) => { if (!n || !n.trim()) { otros += s; return false } return true })
       if (otros) { const o = e.g.find(g => g[0] === 'Otros'); if (o) o[1] += otros; else e.g.push(['Otros', otros, '#9a958a', '']) }
     }
-    const tot = w.map(e => e.total).sort((a, b) => a - b), med = tot[Math.floor(tot.length / 2)]
+    const tot = es.map(e => e.total).filter(Boolean).sort((a, b) => a - b), med = tot[Math.floor(tot.length / 2)]
     sal[p] = es.filter(e => !e.fuente || (e.total >= med / 2 && (e.g.filter(g => g[0] !== 'Otros').length >= 2 || e.g.length === 1)))
     if (!sal[p].length) delete sal[p]
   }
@@ -49,7 +49,9 @@ const parlgov = new Set(Object.entries(salida).filter(([, es]) => es.some(e => !
 const pedidos = process.argv.slice(2)
 // Con --antes: los países de ParlGov, solo con las elecciones anteriores a la primera de ParlGov
 const antes = process.argv.includes('--antes')
-const lista = [...unidades, ...EXTINTOS].filter(u => !EXTINTOS.includes(u) || pedidos.includes(u.id)).filter(u => pedidos.filter(x => !x.startsWith('--')).length ? pedidos.includes(u.id) : antes ? parlgov.has(u.id) : !parlgov.has(u.id))
+// Con --despues: lo mismo, pero con las elecciones posteriores a la última de ParlGov (que no está al día)
+const despues = process.argv.includes('--despues')
+const lista = [...unidades, ...EXTINTOS].filter(u => !EXTINTOS.includes(u) || pedidos.includes(u.id)).filter(u => pedidos.filter(x => !x.startsWith('--')).length ? pedidos.includes(u.id) : antes || despues ? parlgov.has(u.id) : !parlgov.has(u.id))
 
 // Título del artículo del país en la Wikipedia inglesa
 const art = {}
@@ -177,14 +179,16 @@ for (let i = 0; i < sin.length; i += 15) {
 }
 for (const [p, es0] of Object.entries(nuevos)) {
   if (process.env.DEPURAR) console.log(JSON.stringify(es0.map(e => [e.fecha, e.total, e.f, e.g.map(x => x.n + ' ' + x.s)])))
-  const pg = parlgov.has(p) ? salida[p].filter(e => !e.fuente) : [], primera = pg[0]?.fecha || '9999'
-  const es = es0.filter(e => e.fecha < primera)
-  salida[p] = [...es.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => {
+  const pg = parlgov.has(p) ? salida[p].filter(e => !e.fuente) : [], primera = pg[0]?.fecha || '9999', ultima = pg.at(-1)?.fecha || '0000'
+  const es = es0.filter(e => despues ? e.fecha > ultima : e.fecha < primera)
+  // En los países de ParlGov se guardan las de Wikipedia del otro lado (antes o después de ParlGov)
+  const otras = parlgov.has(p) ? salida[p].filter(e => e.fuente && (despues ? e.fecha < primera : e.fecha > ultima)) : []
+  salida[p] = [...otras, ...es.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => {
     const suma = e.g.reduce((a, x) => a + x.s, 0)
     const g = e.g.map(x => [x.n, x.s, x.c || colW[x.art] || '#9a958a', x.art || ''])
     if (e.total > suma) g.push(['Otros', e.total - suma, '#9a958a', ''])
     return { fecha: e.fecha, total: e.total, g, fuente: e.fuente }
-  }), ...pg]
+  }), ...pg].sort((a, b) => a.fecha.localeCompare(b.fecha))
 }
 fs.writeFileSync('public/data/historia-parlamentos.json', JSON.stringify(limpiarWiki(salida)))
 console.log('Wikipedia:', Object.keys(nuevos).length, 'países,', Object.values(nuevos).flat().length, 'elecciones')

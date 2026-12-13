@@ -2,13 +2,13 @@
 
 Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que revisarlo con la fuente: no todo es un error.
 
-## Dos personas a la vez en el mismo cargo (117)
+## Dos personas a la vez en el mismo cargo (120)
 
-- ISR gobierno: Ariel Sharón (2001-03-07–2006-04-14, Q208487) y Ehud Ólmert (2006-01-04–2009-03-31, Q208487)
 - LBN estado: Michel Aoun (1988-09-22–1990-10-13, Q22001564) y Elias Hrawi (1989-11-24–1998-11-23, Q22001564)
 - LBN gobierno: Rashid Karami (1965-07-25–1966-12-02, Q14915225) y Abdallah El-Yafi (1966-04-09–1966-12-02, Q14915225)
 - LBN gobierno: Selim Hoss (1987-06-02–1990-12-24, Q14915225) y Michel Aoun (1988-09-22–1990-10-13, Q14915225)
 - SOM estado: Ali Mahdi Muhammad (1991-01-26–1996-08-02, Q19364214) y Mohamed Farrah Aidid (1995-01-01–1996-01-01, Q19364214)
+- ISR gobierno: Ariel Sharón (2001-03-07–2006-04-14, Q208487) y Ehud Ólmert (2006-01-04–2009-03-31, Q208487)
 - CHN estado: Chiang Kai-shek (1943-06-01–1949-01-21, Q10926886) y Chen Gongbo (1944-11-01–1945-08-01, Q10926886)
 - CHN estado: Sòng Qìnglíng (1968-10-31–1975-01-17, P35) y Dong Biwu (1968-10-31–1975-01-17, P35)
 - CHN gobierno: Yen Hsi-shan (1949-03-12–1949-10-01, Q702650) y He Yingqin (1949-03-12–1949-06-06, Q702650)
@@ -16,38 +16,41 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - IDN estado: Achmed Sukarno (1945-08-18–1967-03-12, Q11755916) y Assaat (1949-12-27–1950-08-15, Q11755916)
 - IDN gobierno: Achmed Sukarno (1945-08-18–1967-03-12, Q11755916) y Sjafruddin Prawiranegara (1948-12-19–1949-07-13, Q11755916)
 - IDN gobierno: Achmed Sukarno (1945-08-18–1967-03-12, Q11755916) y Assaat (1949-12-27–1950-08-15, Q11755916)
-- SUR estado: Johan Ferrier (1975-11-25–1980-08-13, Q878254) y Henk Chin A Sen (1980-03-05–1982-02-04, Q878254)
-- SUR gobierno: Johan Ferrier (1975-11-25–1980-08-13, Q878254) y Henk Chin A Sen (1980-03-05–1982-02-04, Q878254)
 - NIC estado: Roberto Martínez Lacayo (1972-05-01–1974-12-01, manual) y Alfonso Lovo Cordero (1972-05-01–1974-12-01, manual)
 - NIC estado: Roberto Martínez Lacayo (1972-05-01–1974-12-01, manual) y Fernando Agüero Rocha (1972-05-01–1973-03-01, manual)
 - NIC estado: Alfonso Lovo Cordero (1972-05-01–1974-12-01, manual) y Fernando Agüero Rocha (1972-05-01–1973-03-01, manual)
+- COD gobierno: Bruno Tshibala (2017-05-18–2019-09-07, Q3401753) y Sylvestre Ilunga Ilukamba (2019-05-20–2021-01-28, Q3401753)
 - KOR estado: Park Geun-hye (2013-02-25–2017-03-10, Q6296418) y Hwang Kyo-ahn (2016-12-09–2017-05-10, Q6296418)
 - KOR gobierno: Park Geun-hye (2013-02-25–2017-03-10, Q6296418) y Hwang Kyo-ahn (2016-12-09–2017-05-10, Q6296418)
-- COD gobierno: Bruno Tshibala (2017-05-18–2019-09-07, Q3401753) y Sylvestre Ilunga Ilukamba (2019-05-20–2021-01-28, Q3401753)
+- SUR estado: Johan Ferrier (1975-11-25–1980-08-13, Q878254) y Henk Chin A Sen (1980-03-05–1982-02-04, Q878254)
+- SUR gobierno: Johan Ferrier (1975-11-25–1980-08-13, Q878254) y Henk Chin A Sen (1980-03-05–1982-02-04, Q878254)
+- RUS gobierno: Alekséi Rýkov (1924-01-21–1930-12-21, Q4376682) y Iosif Adamovich (1924-03-17–1927-05-07, Q4376682)
+- RUS gobierno: Alekséi Rýkov (1924-01-21–1930-12-21, Q4376682) y Nigmet Nurmakov (1924-10-01–1928-05-01, Q4376682)
+- RUS gobierno: Iosif Adamovich (1924-03-17–1927-05-07, Q4376682) y Nigmet Nurmakov (1924-10-01–1928-05-01, Q4376682)
+- RUS gobierno: Iósif Stalin (1941-05-06–1953-03-05, Q4376682) y Panteleimon Ponomarenko (1944-02-07–1946-03-15, Q4376682)
 - URY gobierno: Alberto Héber Usher (1966-03-01–1967-02-28, Q4524807) y Carlos María Penadés (1966-09-01–1967-01-01, Q4524807)
-- LVA estado: Gustavs Zemgals (1927-04-08–1930-09-04, Q218014) y Alberts Kviesis (1930-04-09–1936-04-11, Q218014)
-- MNG gobierno: Sanjaagiin Bayar (2009-10-29–2012-08-10, Q903751) y Süjbaataryn Batbold (2009-10-29–2012-08-10, Q903751)
 - VNM estado: Truong Tan Sang (2011-07-25–2016-07-25, Q866680) y Trần Đại Quang (2016-04-02–2018-09-21, Q866680)
 - VNM gobierno: Ho Chi Minh (1945-09-02–1955-09-20, Q1043568) y Huynh Thuc Khang (1946-05-31–1946-09-21, Q1043568)
 - KHM gobierno: Leng Ngeth (1956-01-26–1956-10-03, Q1999325) y Khim Tit (1956-03-24–1956-07-29, Q1999325)
 - KHM gobierno: Norodom Kantol (1958-04-24–1958-07-10, Q1999325) y Sim Var (1958-04-24–1958-07-10, Q1999325)
 - KHM gobierno: Hun Sen (1993-09-21–2023-08-07, Q1999325) y Norodom Ranariddh (1993-09-24–1997-07-06, Q1999325)
 - KHM gobierno: Hun Sen (1993-09-21–2023-08-07, Q1999325) y Ung Huot (1997-07-16–1998-11-30, Q1999325)
+- LVA estado: Gustavs Zemgals (1927-04-08–1930-09-04, Q218014) y Alberts Kviesis (1930-04-09–1936-04-11, Q218014)
 - KOS gobierno: Bujar Bukoshi (1991-10-05–2000-02-01, Q116102) y Hashim Thaçi (1999-04-02–2000-02-01, Q116102)
 - AZE estado: Abulfaz Elchibey (1992-06-16–1993-09-01, Q205602) y Heydar Alíyev (1993-06-24–2003-12-12, Q205602)
+- ROU gobierno: Constantin Angelescu (1933-01-13–1934-01-01, Q15304810) y Alexandru Vaida-Voevod (1933-01-14–1933-11-13, Q15304810)
 - HUN estado: Zoltán Tildy (1946-02-01–1948-08-03, Q115656008) y Árpád Szakasits (1948-02-03–1950-04-24, Q115656008)
 - HUN gobierno: Ferenc Szálasi (1944-10-16–1945-03-28, Q3315094) y Béla Miklós (1944-12-22–1945-11-03, Q3315094)
-- SVK estado: Vladimír Mečiar (1998-03-02–1998-10-30, Q6468838) y Ivan Gašparovič (1998-07-14–1998-10-30, Q6468838)
+- POL estado: Władysław Raczkiewicz (1939-09-30–1945-07-05, Q1054799) y Bolesław Bierut (1944-12-31–1947-02-04, Q1054799)
+- POL gobierno: Józef Cyrankiewicz (1954-03-18–1970-12-23, Q3259469) y Zygmunt Muchniewski (1970-07-16–1972-07-14, Q3259469)
+- POL gobierno: Zygmunt Muchniewski (1970-07-16–1972-07-14, Q3259469) y Piotr Jaroszewicz (1970-12-23–1980-02-18, Q3259469)
+- LAO estado: Souphanouvong (1975-12-02–1991-08-15, Q904139) y Phoumi Vongvichit (1986-10-31–1991-08-15, Q904139)
 - GRC gobierno: Ioannis Rallis (1943-04-07–1944-10-12, Q4377230) y Alexandros Svolos (1944-04-10–1944-10-09, Q4377230)
 - GRC gobierno: Ioannis Rallis (1943-04-07–1944-10-12, Q4377230) y Geórgios Papandréou (1944-04-26–1945-01-03, Q4377230)
 - GRC gobierno: Alexandros Svolos (1944-04-10–1944-10-09, Q4377230) y Geórgios Papandréou (1944-04-26–1945-01-03, Q4377230)
 - GRC gobierno: Konstantinos Georgakopulos (1958-03-05–1958-05-17, Q4377230) y Konstantínos Karamanlís (1958-03-17–1961-09-20, Q4377230)
-- ROU gobierno: Constantin Angelescu (1933-01-13–1934-01-01, Q15304810) y Alexandru Vaida-Voevod (1933-01-14–1933-11-13, Q15304810)
-- LAO estado: Souphanouvong (1975-12-02–1991-08-15, Q904139) y Phoumi Vongvichit (1986-10-31–1991-08-15, Q904139)
 - ARM gobierno: Hovhannes Katchaznouni (1918-06-06–1919-08-07, Q1123764) y Alexander Khatisian (1919-05-28–1920-05-05, Q1123764)
-- POL estado: Władysław Raczkiewicz (1939-09-30–1945-07-05, Q1054799) y Bolesław Bierut (1944-12-31–1947-02-04, Q1054799)
-- POL gobierno: Józef Cyrankiewicz (1954-03-18–1970-12-23, Q3259469) y Zygmunt Muchniewski (1970-07-16–1972-07-14, Q3259469)
-- POL gobierno: Zygmunt Muchniewski (1970-07-16–1972-07-14, Q3259469) y Piotr Jaroszewicz (1970-12-23–1980-02-18, Q3259469)
+- SVK estado: Vladimír Mečiar (1998-03-02–1998-10-30, Q6468838) y Ivan Gašparovič (1998-07-14–1998-10-30, Q6468838)
 - LBY gobierno: Baghdadi Mahmudi (2006-03-05–2011-08-23, Q15305714) y Mahmoud Jabril (2011-03-05–2011-10-23, Q15305714)
 - LBY gobierno: Omar al-Hasi (2014-09-06–2015-03-31, Q15305714) y Abdullah al-Thani (2014-09-22–2021-03-15, Q15305714)
 - LBY gobierno: Abdullah al-Thani (2014-09-22–2021-03-15, Q15305714) y Jalifa al-Ghawil (2015-03-31–2016-04-05, Q15305714)
@@ -75,7 +78,7 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - QAT estado: Jassim bin Mohammed Al Thani (1878-12-18–1913-07-17, Q25711499) y Ahmed bin Muhammed Al Thani (1898-01-01–1905-01-01, Q25711499)
 - ECU estado: Fabián Alarcón (1997-02-11–1998-08-10, Q732562) y Jamil Mahuad (1997-08-10–2000-01-21, Q732562)
 - ECU gobierno: Fabián Alarcón (1997-02-11–1998-08-10, Q732562) y Jamil Mahuad (1997-08-10–2000-01-21, Q732562)
-- AFG gobierno: Mohammad Omar (1996-09-27–2001-11-13, Q532240) y Mohammad Rabbani (1996-09-27–2001-04-13, Q532240)
+- AFG gobierno: Mohammad Rabbani (1996-09-27–2001-04-13, Q532240) y Mohammad Omar (1996-09-27–2001-11-13, Q532240)
 - AFG gobierno: Mohammad Omar (1996-09-27–2001-11-13, Q532240) y Abdul Kabir (2001-04-16–2001-11-13, Q532240)
 - MNE gobierno: Janko Vukotić (1913-05-08–1916-01-02, Q2353252) y Risto Popović (1914-07-17–1916-01-02, Q2353252)
 - MNE gobierno: Janko Vukotić (1913-05-08–1916-01-02, Q2353252) y Mirko M. Mijušković (1915-10-03–1916-01-02, Q2353252)
@@ -91,22 +94,22 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - UGA estado: Yoweri Hunter Wacha-Olwol (1980-05-22–1980-12-15, Q18204367) y Polycarp Nyamuchoncho (1980-05-22–1980-12-15, Q18204367)
 - CUB estado: Fidel Castro (1976-12-02–2008-02-24, Q1370482) y Raúl Castro (2006-07-31–2018-04-19, Q1370482)
 - EGY gobierno: Gamal Abdel Nasser (1954-04-18–1962-09-29, Q1571396) y Kamal el-Din Hussein (1960-09-20–1961-08-16, Q1571396)
-- GNB gobierno: Faustino Imbali (2001-03-21–2001-12-09, Q30101458) y Alamara Nhassé (2001-03-21–2002-11-17, Q30101458)
-- VEN estado: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Ramón José Velásquez (1993-06-05–1994-02-02, Q11942698)
-- VEN estado: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Rafael Caldera (1994-02-02–1999-02-02, Q11942698)
-- VEN estado: Nicolás Maduro (2013-03-05–2026-01-03, Q11942698) y Juan Guaidó (2019-01-23–2023-01-05, Q11942698)
-- VEN gobierno: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Ramón José Velásquez (1993-06-05–1994-02-02, Q11942698)
-- VEN gobierno: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Rafael Caldera (1994-02-02–1999-02-02, Q11942698)
-- VEN gobierno: Nicolás Maduro (2013-03-05–2026-01-03, Q11942698) y Juan Guaidó (2019-01-23–2023-01-05, Q11942698)
+- PNG gobierno: Michael Somare (2002-08-05–2011-08-02, Q1074656) y Sam Abal (2011-04-04–2011-08-02, Q1074656)
 - YEM gobierno: Ali Muhammad Mujawar (2007-04-05–2011-12-10, Q1192903) y Hasan al-Lawzi (2011-06-04–2011-08-23, Q1192903)
 - YEM gobierno: Ahmed Obaid Bin Dagher (2016-04-03–2018-10-15, Q1192903) y Abdel-Aziz bin Habtour (2016-10-04–2024-08-10, Q1192903)
 - YEM gobierno: Abdel-Aziz bin Habtour (2016-10-04–2024-08-10, Q1192903) y Maeen Abdulmalik Saeed (2018-10-15–2024-02-05, Q1192903)
 - YEM gobierno: Abdel-Aziz bin Habtour (2016-10-04–2024-08-10, Q1192903) y Ahmad Awad Bin Mubarak (2024-02-05–2025-05-03, Q1192903)
 - YEM gobierno: Ahmad Awad Bin Mubarak (2024-02-05–2025-05-03, Q1192903) y Ahmed al-Rahawi (2024-08-10–2025-08-28, Q1192903)
 - YEM gobierno: Ahmed al-Rahawi (2024-08-10–2025-08-28, Q1192903) y Salem Saleh Salem bin brek (2025-05-03–2026-01-15, Q1192903)
+- VEN estado: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Ramón José Velásquez (1993-06-05–1994-02-02, Q11942698)
+- VEN estado: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Rafael Caldera (1994-02-02–1999-02-02, Q11942698)
+- VEN estado: Nicolás Maduro (2013-03-05–2026-01-03, Q11942698) y Juan Guaidó (2019-01-23–2023-01-05, Q11942698)
+- VEN gobierno: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Ramón José Velásquez (1993-06-05–1994-02-02, Q11942698)
+- VEN gobierno: Octavio Lepage (1993-05-21–1994-06-05, Q11942698) y Rafael Caldera (1994-02-02–1999-02-02, Q11942698)
+- VEN gobierno: Nicolás Maduro (2013-03-05–2026-01-03, Q11942698) y Juan Guaidó (2019-01-23–2023-01-05, Q11942698)
 - LSO estado: Moshoeshoe II (1966-01-01–1990-01-01, Q41542585) y Mamohato de Lesoto (1970-06-01–1970-12-01, Q41542585)
 - LSO estado: Letsie III (1990-01-01–1995-01-01, Q41542585) y Mamohato de Lesoto (1990-03-01–1990-11-01, Q41542585)
-- PNG gobierno: Michael Somare (2002-08-05–2011-08-02, Q1074656) y Sam Abal (2011-04-04–2011-08-02, Q1074656)
+- GNB gobierno: Faustino Imbali (2001-03-21–2001-12-09, Q30101458) y Alamara Nhassé (2001-03-21–2002-11-17, Q30101458)
 - PHL estado: Manuel L. Quezon (1935-11-15–1944-08-01, Q1209571) y José Paciano Laurel (1943-10-14–1945-08-17, Q1209571)
 - PHL estado: José Paciano Laurel (1943-10-14–1945-08-17, Q1209571) y Sergio Osmeña (1944-08-01–1946-05-28, Q1209571)
 - PHL gobierno: Manuel L. Quezon (1935-11-15–1944-08-01, Q1209571) y José Paciano Laurel (1943-10-14–1945-08-17, Q1209571)
@@ -122,11 +125,9 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - DMA gobierno: Osborne Riviere (2004-01-06–2004-08-08, Q1756747) y Roosevelt Skerrit (2004-01-08–…, Q1756747)
 - BIH gobierno: Haris Silajdžić (1999-02-03–2000-06-06, P6) y Svetozar Mihajlović (1999-02-03–2000-06-06, P6)
 
-## Dos cargos distintos mezclados en la misma lista (20)
+## Dos cargos distintos mezclados en la misma lista (21)
 
 - CHN estado: Wang Jingwei (1940-03-20–1944-11-10, Q887003) y Chiang Kai-shek (1943-06-01–1949-01-21, Q10926886)
-- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Anatoli Lukiánov (1990-03-15–1991-09-04, Q4376657)
-- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Borís Yeltsin (1991-07-10–1999-12-31, Q218295)
 - DEU estado: Theodor Heuss (1949-09-12–1959-09-12, Q25223) y Wilhelm Pieck (1949-10-11–1960-09-07, Q2114953)
 - DEU estado: Wilhelm Pieck (1949-10-11–1960-09-07, Q2114953) y Heinrich Lübke (1959-09-13–1969-06-30, Q25223)
 - DEU estado: Heinrich Lübke (1959-09-13–1969-06-30, Q25223) y Walter Ulbricht (1960-09-12–1973-08-01, Q889294)
@@ -138,6 +139,9 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - DEU estado: Erich Honecker (1976-10-29–1989-10-24, Q889294) y Karl Carstens (1979-07-01–1984-06-30, Q25223)
 - DEU estado: Erich Honecker (1976-10-29–1989-10-24, Q889294) y Richard von Weizsäcker (1984-07-01–1994-06-30, Q25223)
 - DEU estado: Richard von Weizsäcker (1984-07-01–1994-06-30, Q25223) y Manfred Gerlach (1989-12-06–1990-04-05, Q889294)
+- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Anatoli Lukiánov (1990-03-15–1991-09-04, Q4376657)
+- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Borís Yeltsin (1991-07-10–1999-12-31, Q218295)
+- CZE gobierno: Václav Klaus (1992-07-02–1998-01-02, Q3409229) y Jan Stráský (1992-07-02–1992-12-31, Q28530145)
 - NPL estado: Gyanendra de Nepal (2001-06-04–2008-05-28, Q19700527) y Girija Prasad Koirala (2007-01-15–2008-07-23, Q153756)
 - YEM estado: Abdul Rahman al-Iryani (1967-11-05–1974-06-13, Q865728) y Abdul Fattah Ismail (1971-04-15–1980-04-21, Q137412161)
 - YEM estado: Abdul Fattah Ismail (1971-04-15–1980-04-21, Q137412161) y Ibrahim al-Hamdi (1974-06-13–1977-10-11, Q865728)
@@ -145,50 +149,30 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - YEM estado: Abdul Fattah Ismail (1971-04-15–1980-04-21, Q137412161) y Ali Abdullah Saleh (1978-07-18–2012-02-27, Q865728)
 - YEM estado: Ali Abdullah Saleh (1978-07-18–2012-02-27, Q865728) y Haidar Abu Bakr al-Attas (1986-01-24–1990-05-22, Q137412161)
 
-## Años sin jefatura del Gobierno (110)
+## Años sin jefatura del Gobierno (90)
 
 - LBN: 1946, 1952, 1954–1955, 1960–1961, 1964–1965, 1971–1973
-- SYR: 1946–2026
-- SOM: 1970–1986, 1997–2000
-- ETH: 1975–1987
-- KEN: 1964
-- TZA: 1962, 1964
-- CHN: 1950–1954
-- CHL: 1946, 1974–1980
-- MAR: 1960–1963, 1965–1967
-- ZAF: 1966, 1985–1993
-- BTN: 1946–1951, 1964–1998, 2013
-- CRI: 1953
-- NIC: 1972–1974, 1980–1984
+- SYR: 1947–1948, 1950, 1954, 1958, 1963–1964, 1971–1972, 2025–2026
+- CHL: 1946
+- BTN: 1964, 2013
+- ZAF: 1966
+- COD: 1964, 1990, 1994
+- KOR: 1960
+- FRA: 1946, 1950
 - COG: 1961–1963, 1966–1968, 1970–1973, 1976–1984, 1991–1992, 1998–2004, 2010–2015, 2026
-- GUY: 1981–1984, 1986–1992
-- FRA: 1946–1958
-- TJK: 1992–1995
-- KOR: 1946–1948, 1960
-- COD: 1964, 1967–1977, 1990, 1994, 1997–2006
-- KAZ: 2007–2012
-- PRK: 1946–1948, 1978–1988, 1993–1998
-- URY: 1952–1955
-- RUS: 1946–1991, 2020–2026
-- MNG: 1990, 2008–2009
-- MKD: 1993–1998
+- TJK: 1992
+- PRK: 1978–1988, 1993–1998
 - BEL: 1968
+- RUS: 1991
 - KHM: 1955, 1959, 1979–1980
-- ARE: 1972–1978
-- CZE: 1946–1992
-- DEU: 1946–1949
-- GEO: 1996–2003
-- SLE: 1961–2017, 2024–2026
+- SLE: 2024–2026
 - AZE: 1992
-- TUR: 1946–1992, 2003–2014, 2019–2026
-- TUN: 1958–1969
-- GIN: 1959–1971, 1985–1996, 2004, 2006
-- ESP: 1946–1972, 2019
+- POL: 1946
 - LAO: 1955, 1959–1960
-- ARM: 1992
-- POL: 1946, 1986–1988
 - KGZ: 2010
+- ARM: 1992
 - LBY: 1952–1953, 1964, 1969, 1973–1976, 1984–1985, 1987–1990, 1994–1997
+- GIN: 2004, 2006
 - ITA: 1946
 - IRQ: 2003, 2006
 - BEN: 1976–1979
@@ -229,28 +213,28 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - RWA: 1963–1991
 - BDI: 1967–1976, 1979–1988, 1998–2019
 - SWZ: 1980, 1983–1989, 1994–1995
-- EGY: 1949, 1984
-- GNB: 1981, 1984–1991
-- VEN: 1958–1963, 1969–1973
 - TGO: 1961–1991
-- YEM: 1968–1969, 1971, 1973, 1975–1989
-- GAB: 1961–1974, 1999–2011
-- PAN: 1951–1954, 1957–1978, 1983–1985, 1988–1989, 1995–1999
-- BFA: 1961–1970, 1983–1991
-- GNQ: 1969–1982
-- NER: 1961–1982
-- MRT: 1962–1978
-- CMR: 1966–1967, 1972–1974, 1984–1990
-- GMB: 1965–1969, 1995–1996
-- GHA: 1957–1959
-- LSO: 1967–1997
+- EGY: 1949, 1984
 - PNG: 1986–1994
 - BLZ: 1982–1984
+- GHA: 1957–1959
+- CMR: 1966–1967, 1972–1974, 1984–1990
+- YEM: 1968–1969, 1971, 1973, 1975–1989
+- VEN: 1958–1963, 1969–1973
+- PAN: 1951–1954, 1957–1978, 1983–1985, 1988–1989, 1995–1999
+- LSO: 1967–1997
+- GMB: 1965–1969, 1995–1996
+- BFA: 1961–1970, 1983–1991
+- GNB: 1981, 1984–1991
+- MRT: 1962–1978
+- NER: 1961–1982
+- GAB: 1961–1974, 1999–2011
+- GNQ: 1969–1982
+- VAT: 2022–2024
 - MDG: 1960–1990, 1993–1998
 - TTO: 1981–1986
 - FJI: 1987, 2000
 - LKA: 1948–1971
-- VAT: 2022–2024
 - SLB: 2008–2010
 - JAM: 1989–1991
 - MDV: 1966–1968
@@ -285,6 +269,210 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - EGY: 1958 1999 https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20the%20United%20Arab%20Republic%20%281958%E2%80%931971%29%2C%20Flag%20of%20Syria%20%281980%E2%80%932024%29.svg / 1972 1984 https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Egypt%20%281972%E2%80%931984%29.svg
 - RWA: 1961 2001 https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Rwanda%20%281961%E2%80%932001%29.svg / 1961 1961 https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Rwanda%20%28January%20%E2%80%93%20September%201961%29.svg
 - BHR:  2002 https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Bahrain%20%281972%E2%80%932002%29.svg / 1932 1972 https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Bahrain%20%281932%E2%80%931972%29.svg
+
+## Parlamento caducado a los 6 años sin disolución anotada (¿golpe, guerra o prórroga?) (220)
+
+- AUT 1900-12-12 → 1906-12-12
+- AUT 1911-01-01 → 1917-01-01
+- BGR 1920-03-28 → 1926-03-28
+- BGR 1931-06-21 → 1937-06-21
+- CYP 1960-07-31 → 1966-07-31
+- CZE 1900-12-12 → 1906-12-12
+- CZE 1911-01-01 → 1917-01-01
+- DEU 1912-01-12 → 1918-01-12
+- DEU 1933-03-05 → 1939-03-05
+- EST 1938-02-25 → 1944-02-25
+- GBR 1906-01-01 → 1912-01-01
+- GRC 1912-01-01 → 1918-01-01
+- HRV 1911-12-17 → 1917-12-17
+- IRL 2020-02-08 → 2026-02-08
+- ITA 1913-10-26 → 1919-10-26
+- ITA 1934-03-25 → 1940-03-25
+- LTU 1926-01-01 → 1932-01-01
+- LTU 1940-07-15 → 1946-07-15
+- MLT 1932-06-13 → 1938-06-13
+- MLT 1955-02-28 → 1961-02-28
+- NOR 1936-10-19 → 1942-10-19
+- POL 1900-12-12 → 1906-12-12
+- POL 1911-01-01 → 1917-01-01
+- POL 1930-11-16 → 1936-11-16
+- PRT 1945-11-18 → 1951-11-18
+- PRT 1961-11-12 → 1967-11-12
+- ROU 1900-12-12 → 1906-12-12
+- ROU 1911-01-01 → 1917-01-01
+- ROU 1939-06-02 → 1945-06-02
+- ROU 1969-03-02 → 1975-03-02
+- ROU 2020-12-06 → 2026-12-06
+- SVK 1946-08-14 → 1952-08-14
+- SVK 1964-06-14 → 1970-06-14
+- SVN 1900-12-12 → 1906-12-12
+- SVN 1911-01-01 → 1917-01-01
+- TUR 1912-01-01 → 1918-01-01
+- TUR 1931-04-25 → 1937-04-25
+- BRA 2006-10-01 → 2012-10-01
+- NGA 2011-04-09 → 2017-04-09
+- MEX 1982-07-04 → 1988-07-04
+- IDN 1955-09-29 → 1961-09-29
+- MYS 1990-10-21 → 1996-10-21
+- CHL 1912-03-03 → 1918-03-03
+- IND 1971-03-10 → 1977-03-10
+- CHN 1980-09-28 → 1986-09-28
+- LBN 1951-04-15 → 1957-04-15
+- LBN 2009-06-07 → 2015-06-07
+- ETH 1987-06-14 → 1993-06-14
+- ETH 2015-05-24 → 2021-05-24
+- SDS 2010-04-15 → 2016-04-15
+- SOM 1964-03-30 → 1970-03-30
+- SOM 2005-09-29 → 2011-09-29
+- KEN 1963-05-26 → 1969-05-26
+- KEN 1974-10-14 → 1980-10-14
+- KEN 1997-12-29 → 2003-12-29
+- KEN 2007-12-27 → 2013-12-27
+- MWI 1983-06-30 → 1989-06-30
+- MWI 2019-05-21 → 2025-05-21
+- SYR 1947-07-07 → 1953-07-07
+- SYR 1954-09-25 → 1960-09-25
+- SOL 2005-09-29 → 2011-09-29
+- SUR 1977-10-31 → 1983-10-31
+- GUY 1973-07-17 → 1979-07-17
+- GUY 1985-12-09 → 1991-12-09
+- PRK 1990-04-22 → 1996-04-22
+- PRK 2019-03-10 → 2025-03-10
+- MAR 1963-05-17 → 1969-05-17
+- MAR 1970-08-21 → 1976-08-21
+- MAR 1977-06-03 → 1983-06-03
+- MAR 1984-09-14 → 1990-09-14
+- CRI 1919-12-07 → 1925-12-07
+- NIC 1990-02-25 → 1996-02-25
+- COD 1965-04-30 → 1971-04-30
+- UKR 1900-12-12 → 1906-12-12
+- UKR 1911-01-01 → 1917-01-01
+- UKR 2019-07-21 → 2025-07-21
+- NAM 1989-11-11 → 1995-11-11
+- ZAF 1981-04-29 → 1987-04-29
+- URY 1958-11-30 → 1964-11-30
+- MNG 1990-07-22 → 1996-07-22
+- RUS 1917-11-25 → 1923-11-25
+- VNM 1946-01-06 → 1952-01-06
+- VNM 1971-04-11 → 1977-04-11
+- KHM 1981-05-01 → 1987-05-01
+- GEO 1919-02-16 → 1925-02-16
+- ALB 1923-01-01 → 1929-01-01
+- KOS 1992-05-24 → 1998-05-24
+- ARM 1919-06-23 → 1925-06-23
+- LBY 2014-06-25 → 2020-06-25
+- TUN 2019-10-06 → 2025-10-06
+- ZMB 1968-12-19 → 1974-12-19
+- SLE 1996-02-27 → 2002-02-27
+- GIN 2013-09-28 → 2019-09-28
+- LBR 2017-01-01 → 2023-01-01
+- CAF 1993-01-01 → 1999-01-01
+- CAF 2016-02-14 → 2022-02-14
+- SDN 1968-05-02 → 1974-05-02
+- SDN 1986-04-12 → 1992-04-12
+- SDN 2000-12-23 → 2006-12-23
+- SDN 2010-04-15 → 2016-04-15
+- ERI 1956-09-06 → 1962-09-06
+- IRQ 1936-12-10 → 1942-12-10
+- IRQ 1953-01-17 → 1959-01-17
+- IRN 1963-09-17 → 1969-09-17
+- LIE 1922-02-05 → 1928-02-05
+- LIE 1939-04-04 → 1945-04-04
+- LIE 1949-02-06 → 1955-02-06
+- LIE 1989-03-05 → 1995-03-05
+- CIV 1959-04-12 → 1965-04-12
+- CIV 2000-12-10 → 2006-12-10
+- SRB 1912-04-01 → 1918-04-01
+- MLI 2007-07-01 → 2013-07-01
+- MLI 2013-11-24 → 2019-11-24
+- MLI 2020-03-29 → 2026-03-29
+- SEN 1988-02-28 → 1994-02-28
+- SEN 2001-04-29 → 2007-04-29
+- BEN 1964-01-19 → 1970-01-19
+- AGO 1980-01-01 → 1986-01-01
+- AGO 1992-09-30 → 1998-09-30
+- PAK 1934-01-01 → 1940-01-01
+- PAK 1970-12-07 → 1976-12-07
+- PAK 1977-03-07 → 1983-03-07
+- THA 1988-07-24 → 1994-07-24
+- THA 2011-07-03 → 2017-07-03
+- SMR 1906-06-10 → 1912-06-10
+- HTI 1961-04-30 → 1967-04-30
+- HTI 1973-02-11 → 1979-02-11
+- HTI 1984-02-12 → 1990-02-12
+- HTI 2000-05-21 → 2006-05-21
+- HTI 2015-08-09 → 2021-08-09
+- TCD 1969-12-14 → 1975-12-14
+- TCD 1990-07-08 → 1996-07-08
+- TCD 2002-04-21 → 2008-04-21
+- TCD 2011-02-13 → 2017-02-13
+- SLV 1936-01-01 → 1942-01-01
+- SLV 1978-03-12 → 1984-03-12
+- SLV 2009-01-18 → 2015-01-18
+- MOZ 1977-09-25 → 1983-09-25
+- MOZ 1986-12-15 → 1992-12-15
+- MOZ 1994-10-29 → 2000-10-29
+- SWZ 1972-05-17 → 1978-05-17
+- SWZ 2018-09-21 → 2024-09-21
+- BDI 1961-09-18 → 1967-09-18
+- BDI 1982-10-22 → 1988-10-22
+- BDI 1993-06-29 → 1999-06-29
+- RWA 1961-09-25 → 1967-09-25
+- RWA 2013-09-18 → 2019-09-18
+- MMR 1960-02-06 → 1966-02-06
+- MMR 1990-05-27 → 1996-05-27
+- MMR 2020-11-08 → 2026-11-08
+- BGD 1954-03-12 → 1960-03-12
+- BGD 1979-02-18 → 1985-02-18
+- BGD 1991-02-27 → 1997-02-27
+- BGD 2001-10-01 → 2007-10-01
+- AND 1933-08-31 → 1939-08-31
+- AND 1955-12-16 → 1961-12-16
+- AND 1979-12-13 → 1985-12-13
+- AND 1993-12-12 → 1999-12-12
+- AFG 1988-04-15 → 1994-04-15
+- AFG 2010-09-18 → 2016-09-18
+- BIH 1910-05-28 → 1916-05-28
+- CUB 1986-11-27 → 1992-11-27
+- ECU 2007-09-30 → 2013-09-30
+- NPL 1999-05-17 → 2005-05-17
+- LSO 1970-01-28 → 1976-01-28
+- LSO 1985-09-18 → 1991-09-18
+- CMR 2007-07-22 → 2013-07-22
+- CMR 2013-09-30 → 2019-09-30
+- CMR 2020-02-09 → 2026-02-09
+- GAB 2011-12-27 → 2017-12-27
+- GAB 2018-10-06 → 2024-10-06
+- NER 1999-01-01 → 2005-01-01
+- BFA 2012-12-02 → 2018-12-02
+- BFA 2020-11-22 → 2026-11-22
+- TGO 1961-04-09 → 1967-04-09
+- TGO 1999-03-21 → 2005-03-21
+- GHA 1956-07-17 → 1962-07-17
+- GHA 1969-08-29 → 1975-08-29
+- GHA 1979-06-18 → 1985-06-18
+- GHA 1992-12-29 → 1998-12-29
+- GNB 1976-12-19 → 1982-12-19
+- GNB 1984-03-31 → 1990-03-31
+- PAN 2019-05-05 → 2025-05-05
+- EGY 1929-12-21 → 1935-12-21
+- EGY 1950-01-03 → 1956-01-03
+- EGY 1957-07-03 → 1963-07-03
+- YEM 2003-04-27 → 2009-04-27
+- MRT 1975-10-26 → 1981-10-26
+- MRT 2006-11-19 → 2012-11-19
+- GNQ 2013-05-26 → 2019-05-26
+- FJI 1972-04-29 → 1978-04-29
+- FJI 2006-05-15 → 2012-05-15
+- MDG 1970-09-06 → 1976-09-06
+- PHL 1936-11-03 → 1942-11-03
+- PHL 1978-01-01 → 1984-01-01
+- LKA 1970-05-27 → 1976-05-27
+- LKA 1994-08-16 → 2000-08-16
+- LKA 2004-04-02 → 2010-04-02
+- TWN 1947-11-23 → 1953-11-23
+- SYC 1979-06-26 → 1985-06-26
+- … y 20 más
 
 ## Partido repetido (23)
 

@@ -1,0 +1,69 @@
+{
+ "_nota": "Fechas en que un parlamento dejó de existir antes de la siguiente elección (golpes, autogolpes, ocupaciones). Sin dato, un parlamento caduca a los 6 años de su elección, salvo prórroga real anotada en 'prorrogas' (clave PAÍS:fecha de la elección).",
+ "disueltos": {
+  "ESP": [
+   "1923-09-15",
+   "1939-04-01"
+  ],
+  "PRT": [
+   "1926-05-28"
+  ],
+  "AUT": [
+   "1933-03-04"
+  ],
+  "LVA": [
+   "1934-05-15"
+  ],
+  "GRC": [
+   "1936-08-04",
+   "1967-04-21"
+  ],
+  "CZE": [
+   "1939-03-15"
+  ],
+  "FRA": [
+   "1940-07-10"
+  ],
+  "NLD": [
+   "1940-05-15"
+  ],
+  "ARG": [
+   "1930-09-06",
+   "1966-06-28",
+   "1976-03-24"
+  ],
+  "TUR": [
+   "1960-05-27",
+   "1980-09-12"
+  ],
+  "KOR": [
+   "1961-05-16",
+   "1972-10-17"
+  ],
+  "PER": [
+   "1968-10-03",
+   "1992-04-05"
+  ],
+  "CHL": [
+   "1973-09-21"
+  ],
+  "URY": [
+   "1973-06-27"
+  ],
+  "LUX": [
+   "1940-05-10"
+  ],
+  "BEL": [
+   "1940-05-28"
+  ],
+  "DDR": [
+   "1990-10-03"
+  ]
+ },
+ "prorrogas": {
+  "GBR:1935-11-14": "1945-07-05",
+  "LKA:1977-07-21": "1989-02-15",
+  "LBN:1972-04-30": "1992-08-23",
+  "CAN:1911-09-21": "1917-12-17"
+ }
+}

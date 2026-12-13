@@ -33,14 +33,14 @@ for (const [p, d] of Object.entries(L)) for (const [k, l] of Object.entries(d)) 
 
 // Años sin nadie en la jefatura (de 1946 a hoy), solo cuando el país existía y no era colonia (piezas de CShapes)
 const HP = (() => { const t = leer('historia'); return t.objects.h.geometries.map(g => g.properties) })()
-const MAN = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json')), VAC = MAN.vacantes, VAC2 = MAN.vacantes2 || {}
+const MAN = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json')), VAC = MAN.vacantes, VAC2 = MAN.vacantes2 || {}, SG = MAN.sinGobierno || {}
 const existe = (p, a) => { if (a > 2019) return true; const f = a * 10000 + 701; return HP.some(x => x.id === p && !x.u && x.ini <= f && x.fin >= f && !metropoli(x.n, f)) }
 for (const [p, d] of Object.entries(L)) for (const k of ['estado', 'gobierno']) {
   const l = d[k] || [], vacios = []
   for (let a = 1946; a <= +hoy.slice(0, 4); a++) {
     const f = `${a}-07-01`
     if (!existe(p, a) || COLEGIADO.has(p + ' ' + k)) continue
-    const v = k === 'estado' && [VAC[p], ...(VAC2[p] || [])].filter(Boolean); if (v && v.some(x => x[0] <= f && x[1] >= f)) continue
+    const v = k === 'estado' ? [VAC[p], ...(VAC2[p] || [])].filter(Boolean) : SG[p] || []; if (v.some(x => x[0] <= f && x[1] >= f)) continue
     if (!l.some(e => e.ini <= f && (!e.fin || e.fin >= f))) vacios.push(a)
   }
   const tramos = []
@@ -67,6 +67,7 @@ for (const [p, es] of Object.entries(P)) for (const e of es) {
   const suma = e.g.reduce((a, g) => a + g[1], 0)
   if (e.total && suma > e.total) mal('Más escaños que el total', `${p} ${e.fecha}: ${suma} de ${e.total}`)
   if (e.total && suma < e.total * 0.9) mal('Faltan escaños (más del 10 %)', `${p} ${e.fecha}: ${suma} de ${e.total}`)
+  if (e.tope) mal('Parlamento caducado a los 6 años sin disolución anotada (¿golpe, guerra o prórroga?)', `${p} ${e.fecha} → ${e.fin}`)
   const nombres = e.g.map(g => g[0]); if (new Set(nombres).size < nombres.length) mal('Partido repetido', `${p} ${e.fecha}`)
 }
 
@@ -92,7 +93,7 @@ console.log(tipos.length ? tipos.map(([t, l]) => `${t}: ${l.length}`).join('\n')
     const cerca = (o, x) => o && Object.keys(o).some(y => +y <= x && +y > x - 10)
     cobertura.push({ ano: a, paises: ps.length,
       estado: pc(ps.filter(p => hay(L[p]?.estado, f)).length), gobierno: pc(ps.filter(p => hay(L[p]?.gobierno, f)).length),
-      parlamento: pc(ps.filter(p => (P[p] || []).some(e => +e.fecha.slice(0, 4) <= a && +e.fecha.slice(0, 4) > a - 10)).length),
+      parlamento: pc(ps.filter(p => (P[p] || []).some(e => e.fecha <= a + '-07-01' && (!e.fin || e.fin > a + '-07-01'))).length),
       poblacion: pc(ps.filter(p => cerca(D[p]?.pob, a)).length), pib: pc(ps.filter(p => cerca(D[p]?.pib, a)).length) })
   }
   const pend = fs.readFileSync('historia/PENDIENTES.md', 'utf8').split('\n').filter(l => /^- \[[ x]\]/.test(l)).map(l => ({ hecho: l[3] === 'x', texto: l.slice(6).trim() }))

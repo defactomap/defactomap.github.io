@@ -25,6 +25,19 @@ for (const [k, P] of [['estado', 'P1906'], ['gobierno', 'P1313']]) {
     }
   }
 }
+// Cargos de jefatura de Gobierno que Wikidata no enlaza con el país (primer ministro de Turquía antes de 2018, presidente
+// del Consejo de la IV República, jefe del Gobierno de la URSS…): lista a mano en historia-lideres-manual.json
+const EXTRA = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json')).cargosGobierno || {}
+const deCargo = Object.fromEntries(Object.entries(EXTRA).flatMap(([id, cs]) => cs.map(c => [c, id])))
+if (Object.keys(deCargo).length) {
+  const r = await sparql(`SELECT ?cargo ?x ?xLabel ?ini ?fin ?img WHERE { VALUES ?cargo { ${Object.keys(deCargo).map(c => 'wd:' + c).join(' ')} } ?x wdt:P31 wd:Q5; p:P39 ?s. ?s ps:P39 ?cargo; pq:P580 ?ini. OPTIONAL { ?s pq:P582 ?fin } FILTER(YEAR(?ini) >= ${DESDE} || (BOUND(?fin) && YEAR(?fin) >= ${DESDE}) || !BOUND(?fin)) OPTIONAL { ?x wdt:P18 ?img } ${ETIQUETAS} }`)
+  for (const b of r) {
+    const c = q(b.cargo.value), l = ((out[deCargo[c]] ??= {}).gobierno ??= [])
+    const ini = b.ini.value.slice(0, 10), fin = b.fin?.value.slice(0, 10) || null, x = q(b.x.value)
+    if (l.some(e => e.q === x && e.ini === ini)) continue
+    l.push({ q: x, nombre: b.xLabel.value, cargo: c, ini, fin, foto: b.img?.value.replace('http://', 'https://') })
+  }
+}
 // Además, el historial de jefes de Estado (P35) y de Gobierno (P6) del propio país, con fechas (Franco no figura como
 // titular del cargo de jefe del Estado en P39, pero sí aquí)
 const propios = us.filter(u => !u.extra)

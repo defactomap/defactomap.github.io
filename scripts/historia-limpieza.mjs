@@ -20,7 +20,8 @@ export function limpiar(out) {
     if (out[de]) out[de][k] = l.filter(e => !e.fin || e.fin > hasta).map(e => e.ini < hasta ? { ...e, ini: hasta } : e)
   }
   for (const [p, d] of Object.entries(out)) for (const [k, l0] of Object.entries(d)) {
-    let l = l0.filter(e => !EXCLUIR[p]?.[k]?.includes(e.cargo))
+    // Se excluye un cargo entero (Q del cargo) o un mandato concreto mal fechado en Wikidata (Qpersona:inicio)
+    let l = l0.filter(e => !EXCLUIR[p]?.[k]?.some(x => x === e.cargo || !e.man && x === e.q + ':' + e.ini))
     const ex = EXILIO[p]
     if (ex) l = l.filter(e => !(ex.nombres.test(e.nombre) && e.ini > ex.hasta)).map(e => ex.nombres.test(e.nombre) && (!e.fin || e.fin > ex.hasta) ? { ...e, fin: ex.hasta } : e)
     // Un título nobiliario sin fecha de fin termina cuando empieza el siguiente titular, sea del cargo que sea
