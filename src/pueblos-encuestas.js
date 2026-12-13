@@ -84,6 +84,15 @@ export const ENCUESTAS = {
   'Altáis': [
     { donde: 'República de Altái, por etnia declarada', partes: [['altáis', 37.0], ['rusos', 53.7, true]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Altai_Republic' }
   ],
+  'Estonios': [
+    { donde: 'Estonia, por etnia declarada', partes: [['estonios', 69.1], ['rusos', 23.7, true]], fuente: 'Censo de Estonia (Statistics Estonia, tabla RL21429)', ano: 2021, url: 'https://andmed.stat.ee/en/stat/rahvaloendus__rel2021__rahvastiku-demograafilised-ja-etno-kultuurilised-naitajad__rahvus-emakeel/RL21429' }
+  ],
+  'Letones': [
+    { donde: 'Letonia, por etnia registrada a principios de año', partes: [['letones', 63.5], ['rusos', 23.3, true]], fuente: 'Oficina Central de Estadística de Letonia, tabla IRE031', ano: 2025, url: 'https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__POP__IR__IRE/IRE031/' }
+  ],
+  'Lituanos': [
+    { donde: 'Lituania, por etnia declarada', partes: [['lituanos', 84.6], ['polacos', 6.5, true], ['rusos', 5.0, true]], fuente: 'Censo de Lituania, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Demographics_of_Lithuania' }
+  ],
   'Chuvasios': [
     { donde: 'Chuvasia, entre quienes declararon nacionalidad', partes: [['chuvasios', 67.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A7%D1%83%D0%B2%D0%B0%D1%88%D0%B8%D0%B8' }
   ],
