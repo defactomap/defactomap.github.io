@@ -8,6 +8,7 @@ const turcosBG = (provincia, donde, pct) => ({ pueblo: 'Turcos', pais: 'BGR', pr
 const CSB = 'https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__POP__IR__IRE/IRE031/'
 const rusosLV = (region, donde, pct) => ({ pueblo: 'Rusos', pais: 'LVA', regiones: [region], sin: ['Daugavpils'], donde, pct, base: 'a principios de 2025', fuente: 'Oficina Central de Estadística de Letonia, tabla IRE031', ano: 2025, url: CSB })
 const rusosEE = (provincia, donde, pct) => ({ pueblo: 'Rusos', pais: 'EST', provincias: [provincia], donde, pct, fuente: 'Censo de Estonia (Statistics Estonia, tabla RL21429)', ano: 2021, url: 'https://andmed.stat.ee/en/stat/rahvaloendus__rel2021__rahvastiku-demograafilised-ja-etno-kultuurilised-naitajad__rahvus-emakeel/RL21429' })
+const rusosUA = (provincia, donde, pct) => ({ pueblo: 'Rusos', pais: 'UKR', provincias: [provincia], donde, pct, base: '(antes de la guerra; muchos se han ido o se declaran ahora ucranianos)', fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' })
 export const MINORIAS = [
   turcosBG('Kardzhali', 'Kardzhali (Bulgaria)', 64.5),
   turcosBG('Razgrad', 'Razgrad (Bulgaria)', 50.4),
@@ -25,7 +26,15 @@ export const MINORIAS = [
   { pueblo: 'Húngaros', pais: 'SRB', provincias: ['Severno-Backi'], donde: 'Bačka del Norte, con Subotica (Serbia)', pct: 35.6, fuente: 'Censo de Serbia, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/North_Ba%C4%8Dka_District' },
   { pueblo: 'Polacos', pais: 'LTU', provincias: ['Vilniaus'], donde: 'Condado de Vilna (Lituania)', pct: 21.1, fuente: 'Censo de Lituania, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Vilnius_County' },
   { pueblo: 'Tártaros de Crimea', tipo: 'indigena', pais: 'RUS', provincias: ['Crimea', 'Sevastopol'], donde: 'Crimea y Sebastopol (Ucrania, ocupadas por Rusia)', pct: 10.8, base: '(el censo ruso de 2021, hecho bajo la ocupación, da un 12,7 % de quienes declararon nacionalidad)', fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Demographics_of_Crimea' },
-  { pueblo: 'Rusos', pais: 'UKR', provincias: ["Luhans'k"], donde: 'Lugansk (Ucrania)', pct: 39.0, fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' }
+  rusosUA("Luhans'k", 'Lugansk (Ucrania)', 39.0),
+  rusosUA("Donets'k", 'Donetsk (Ucrania)', 38.2),
+  rusosUA("Kharkiv", 'Járkov (Ucrania)', 25.6),
+  rusosUA("Zaporizhzhya", 'Zaporiyia (Ucrania)', 24.7),
+  rusosUA("Odessa", 'Odesa (Ucrania)', 20.7),
+  rusosUA("Dnipropetrovs'k", 'Dnipropetrovsk (Ucrania)', 17.6),
+  rusosUA("Mykolayiv", 'Mykolaiv (Ucrania)', 14.1),
+  rusosUA("Kherson", 'Jersón (Ucrania)', 14.1),
+  rusosUA("Kiev City", 'Kiev ciudad (Ucrania)', 13.1)
 ]
 
 // Bloque de la ficha: dónde es minoría este pueblo y qué minorías viven en su territorio
