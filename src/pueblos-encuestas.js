@@ -69,6 +69,9 @@ export const ENCUESTAS = {
   'Tuvanos': [
     { donde: 'Tuvá, entre quienes declararon nacionalidad', partes: [['tuvanos', 88.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A2%D1%8B%D0%B2%D1%8B' }
   ],
+  'Kabardinos y balkarios': [
+    { donde: 'Kabardino-Balkaria, entre quienes declararon nacionalidad', partes: [['kabardinos', 60.1], ['balkarios', 13.7], ['rusos', 19.8, true]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9A%D0%B0%D0%B1%D0%B0%D1%80%D0%B4%D0%B8%D0%BD%D0%BE-%D0%91%D0%B0%D0%BB%D0%BA%D0%B0%D1%80%D0%B8%D0%B8' }
+  ],
   'Chuvasios': [
     { donde: 'Chuvasia, entre quienes declararon nacionalidad', partes: [['chuvasios', 67.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A7%D1%83%D0%B2%D0%B0%D1%88%D0%B8%D0%B8' }
   ],
