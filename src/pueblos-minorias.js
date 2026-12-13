@@ -11,6 +11,7 @@ export const MINORIAS = [
   turcosBG('Targovishte', 'Targovishte (Bulgaria)', 37.7),
   turcosBG('Silistra', 'Silistra (Bulgaria)', 37.1),
   turcosBG('Shumen', 'Shumen (Bulgaria)', 31.3),
+  { pueblo: 'Rusos', pais: 'EST', provincias: ['Harju'], donde: 'Harju, con Tallin (Estonia)', pct: 31.2, fuente: 'Censo de Estonia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Northern_Estonia' },
   { pueblo: 'Rusos', pais: 'UKR', provincias: ["Luhans'k"], donde: 'Lugansk (Ucrania)', pct: 39.0, fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' }
 ]
 

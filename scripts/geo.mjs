@@ -165,6 +165,7 @@ const PUEBLOS = [
   ['Frisones', 'regional', [N('NLD', 'Friesland')]],
   ['Bávaros', 'regional', [N('DEU', 'Bayern')]],
   ['Alandeses', 'regional', [TODO('ALD')]],
+  ['Suecofinlandeses', 'regional', [N('FIN', 'Ostrobothnia')]],
   ['Gagauzos', 'sinestado', [N('MDA', 'Comrat')]],
   ['Transnistrios', 'regional', [N('MDA', 'Transnistria', 'Stîngă Nistrului', 'Bender', 'Camenca', 'Grigoriopol')]],
   ['Abjasios', 'sinestado', [N('GEO', 'Abkhazia')]],

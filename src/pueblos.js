@@ -98,6 +98,7 @@ export const INFO = {
   'Valdostanos': ['italiano, francés y francoprovenzal', 'Región autónoma bilingüe en los Alpes.'],
   'Frisones': ['frisón y neerlandés', 'Frisia, en los Países Bajos. El frisón es lengua oficial de la provincia.'],
   'Bávaros': ['alemán (bávaro)', 'Estado libre de Baviera, con identidad regional fuerte dentro de Alemania.'],
+  'Suecofinlandeses': ['sueco y finés', 'Finlandeses de lengua sueca, unos 300.000 en todo el país. Se sienten finlandeses y el sueco es lengua oficial de Finlandia. Solo en Ostrobotnia son cerca de la mitad de la población.'],
   'Alandeses': ['sueco', 'Islas autónomas de Finlandia, desmilitarizadas y de habla sueca.'],
   'Gagauzos': ['gagauzo y ruso', 'Unidad territorial autónoma de Gagauzia, en Moldavia. Pueblo túrquico de religión ortodoxa.'],
   'Transnistrios': ['ruso, rumano y ucraniano', 'Transnistria es independiente de facto desde 1992, con tropas rusas. Su población se reparte entre moldavos, rusos y ucranianos.'],
