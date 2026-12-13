@@ -17,7 +17,7 @@ export function colorear(features) {
   const color = Object.fromEntries(features.filter(f => !f.properties.minoria).map(f => [f.properties.nombre, f.properties.color]))
   // más claras que su pueblo, para que se vean también sobre un pueblo de color parecido
   const claro = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, '0')).join('')
-  for (const f of features) if (f.properties.minoria) f.properties.color = claro(color[f.properties.nombre] || '#888888')
+  for (const f of features) if (f.properties.minoria) f.properties.color = claro(color[f.properties.nombre] || (PALETA[f.properties.tipo] || PALETA.estado)[0])
   return features
 }
 export const leyendaPueblos = `<b>Pueblos y naciones</b>${Object.entries(TIPOS).map(([k, t]) => `<p><i style="background:${PALETA[k][0]}"></i>${t}</p>`).join('')}<p class="sub">Zonas aproximadas, por provincias: no son fronteras oficiales y casi siempre conviven varios pueblos. Pulsa uno para ver su ficha.</p>`
@@ -98,6 +98,7 @@ export const INFO = {
   'Valdostanos': ['italiano, francés y francoprovenzal', 'Región autónoma bilingüe en los Alpes.'],
   'Frisones': ['frisón y neerlandés', 'Frisia, en los Países Bajos. El frisón es lengua oficial de la provincia.'],
   'Bávaros': ['alemán (bávaro)', 'Estado libre de Baviera, con identidad regional fuerte dentro de Alemania.'],
+  'Tártaros de Crimea': ['tártaro de Crimea', 'Pueblo originario de Crimea, deportado en masa por Stalin en 1944 y que solo pudo volver a partir de 1989. Hoy son una minoría en la península, ocupada por Rusia desde 2014; sus instituciones (el Mejlis) están prohibidas allí y muchos se han ido a la Ucrania continental.'],
   'Suecofinlandeses': ['sueco y finés', 'Finlandeses de lengua sueca, unos 300.000 en todo el país. Se sienten finlandeses y el sueco es lengua oficial de Finlandia. Solo en Ostrobotnia son cerca de la mitad de la población.'],
   'Alandeses': ['sueco', 'Islas autónomas de Finlandia, desmilitarizadas y de habla sueca.'],
   'Gagauzos': ['gagauzo y ruso', 'Unidad territorial autónoma de Gagauzia, en Moldavia. Pueblo túrquico de religión ortodoxa.'],

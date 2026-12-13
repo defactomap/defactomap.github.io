@@ -24,6 +24,7 @@ export const MINORIAS = [
   { pueblo: 'Húngaros', pais: 'SRB', provincias: ['Severno-Banatski'], donde: 'Banato del Norte (Serbia)', pct: 43, fuente: 'Censo de Serbia, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/North_Banat_District' },
   { pueblo: 'Húngaros', pais: 'SRB', provincias: ['Severno-Backi'], donde: 'Bačka del Norte, con Subotica (Serbia)', pct: 35.6, fuente: 'Censo de Serbia, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/North_Ba%C4%8Dka_District' },
   { pueblo: 'Polacos', pais: 'LTU', provincias: ['Vilniaus'], donde: 'Condado de Vilna (Lituania)', pct: 21.1, fuente: 'Censo de Lituania, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Vilnius_County' },
+  { pueblo: 'Tártaros de Crimea', tipo: 'indigena', pais: 'RUS', provincias: ['Crimea', 'Sevastopol'], donde: 'Crimea y Sebastopol (Ucrania, ocupadas por Rusia)', pct: 10.8, base: '(el censo ruso de 2021, hecho bajo la ocupación, da un 12,7 % de quienes declararon nacionalidad)', fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Demographics_of_Crimea' },
   { pueblo: 'Rusos', pais: 'UKR', provincias: ["Luhans'k"], donde: 'Lugansk (Ucrania)', pct: 39.0, fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' }
 ]
 

@@ -322,14 +322,15 @@ for (const [nombre, tipo, sel] of PUEBLOS) {
 const tipoDe = Object.fromEntries(pueblos.map(f => [f.properties.nombre, f.properties.tipo]))
 const rayas = []
 for (const m of MINORIAS) {
-  if (!tipoDe[m.pueblo]) { console.log('MINORÍA DE UN PUEBLO QUE NO ESTÁ EN EL MAPA', m.pueblo); continue }
+  // un pueblo que solo es minoría (sin zona propia) lleva su tipo en la lista
+  if (!tipoDe[m.pueblo] && !m.tipo) { console.log('MINORÍA DE UN PUEBLO QUE NO ESTÁ EN EL MAPA', m.pueblo); continue }
   const zona = prov.filter(f => f.geometry && f.properties.adm0_a3 === m.pais && ((m.provincias || []).includes(f.properties.name) || (m.regiones || []).includes(f.properties.region)) && !(m.sin || []).includes(f.properties.name)).flatMap(f => multi(f.geometry))
   if (!zona.length) { console.log('MINORÍA SIN PROVINCIAS', m.pueblo, m.donde); continue }
   const xs = zona.flat(2), x0 = Math.min(...xs.map(c => c[0])), x1 = Math.max(...xs.map(c => c[0])), y0 = Math.min(...xs.map(c => c[1])), y1 = Math.max(...xs.map(c => c[1]))
   const paso = 0.25, ancho = 0.08, bandas = []
   for (let c = x0 - y1; c < x1 - y0; c += paso) bandas.push([[[y0 + c, y0], [y1 + c, y1], [y1 + c + ancho, y1], [y0 + c + ancho, y0], [y0 + c, y0]]])
   const g = pc.intersection(pc.union(...zona.map(p => [p])), bandas).map(p => p.map(a => a.map(c => c.map(v => +v.toFixed(3)))))
-  if (g.length) rayas.push({ type: 'Feature', properties: { nombre: m.pueblo, tipo: tipoDe[m.pueblo], minoria: 1, paises: [m.pais], caja: [x0, y0, x1, y1] }, geometry: { type: 'MultiPolygon', coordinates: g } })
+  if (g.length) rayas.push({ type: 'Feature', properties: { nombre: m.pueblo, tipo: tipoDe[m.pueblo] || m.tipo, minoria: 1, paises: [m.pais], caja: [x0, y0, x1, y1] }, geometry: { type: 'MultiPolygon', coordinates: g } })
 }
 // Las rayas van primero en el archivo para que, al buscar un pueblo por nombre, gane su zona principal; se dibujan encima con fill-sort-key
 escribir('pueblos', fc([...rayas, ...pueblos]))
