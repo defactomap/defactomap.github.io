@@ -60,11 +60,15 @@ for (const [k, P] of [['estado', 'P35'], ['gobierno', 'P6']]) for (let i = 0; i 
   }
 }
 // Lista revisada a mano (scripts/historia-lideres-manual.json): artículo de Wikipedia → Wikidata (nombre, foto)
+// La API de Wikidata corta con «too many requests»: se espera y se reintenta
+async function pedirWD(q) { for (let i = 0; ; i++) { const t = await fetch('https://www.wikidata.org/w/api.php?' + q, { headers: { 'user-agent': 'map-data-script/0.1' } }).then(r => r.text()); try { return JSON.parse(t) } catch { if (i > 8) throw new Error('Wikidata API: ' + t.slice(0, 80)); await new Promise(r => setTimeout(r, 15000 * (i + 1))) } } }
 const MANUAL = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json'))
 {
-  const tit = [...new Set(MANUAL.filas.map(f => f[2]))], ent = {}
+  const tit0 = [...new Set(MANUAL.filas.map(f => f[2]))], ent = {}, tit = tit0.filter(t => !/^Q\d+$/.test(t))
+  const ids = tit0.filter(t => /^Q\d+$/.test(t))
+  if (ids.length) { const r = await pedirWD(new URLSearchParams({ action: 'wbgetentities', format: 'json', ids: ids.join('|'), props: 'labels|claims', languages: 'es|en' })); for (const e of Object.values(r.entities || {})) ent[e.id] = e }
   for (let i = 0; i < tit.length; i += 40) {
-    const r = await fetch('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbgetentities', format: 'json', sites: 'enwiki', titles: tit.slice(i, i + 40).join('|'), props: 'labels|claims|sitelinks', languages: 'es|en', sitefilter: 'enwiki' }), { headers: { 'user-agent': 'map-data-script/0.1' } }).then(r => r.json())
+    const r = await pedirWD(new URLSearchParams({ action: 'wbgetentities', format: 'json', sites: 'enwiki', titles: tit.slice(i, i + 40).join('|'), props: 'labels|claims|sitelinks', languages: 'es|en', sitefilter: 'enwiki' }))
     for (const e of Object.values(r.entities || {})) if (e.id) ent[e.sitelinks?.enwiki?.title] = e
   }
   for (const [p, k, t, ini, fin] of MANUAL.filas) {

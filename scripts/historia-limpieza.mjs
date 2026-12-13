@@ -51,10 +51,17 @@ export function limpiar(out) {
     for (const e of l.filter(e => e.man)) {
       let tramos = [[e.ini, e.fin || '9999']]
       for (const o of otros) if (o.q !== e.q) tramos = tramos.flatMap(([a, b]) => { const oi = o.ini, of = o.fin || '9999'; if (of <= a || oi >= b) return [[a, b]]; return [...(oi > a ? [[a, oi]] : []), ...(of < b ? [[of, b]] : [])] })
-      for (const [a, b] of tramos) if ((new Date(b === '9999' ? '2100' : b) - new Date(a)) / 864e5 > 30) huecos.push({ ...e, ini: a, fin: b === '9999' ? null : b })
+      for (const [a, b] of tramos) if ((new Date(b === '9999' ? '2100' : b) - new Date(a)) / 864e5 > 3) huecos.push({ ...e, ini: a, fin: b === '9999' ? null : b })
     }
     l = [...otros, ...huecos]
     l = l.sort((a, b) => a.ini.localeCompare(b.ini))
+    // Fechas que Wikidata solo tiene con el año (1958-01-01) chocan con el titular anterior o siguiente del mismo cargo:
+    // se ajustan a la fecha precisa del otro (Verwoerd «desde 1958» empieza cuando acaba Strijdom)
+    const soloAno = f => /-01-01$/.test(f || '')
+    for (const x of l) for (const y of l) if (x !== y && x.cargo === y.cargo && x.q !== y.q && x.ini < y.ini && x.fin && x.fin > y.ini && (!y.fin || y.fin > x.fin)) {
+      if (soloAno(y.ini) && !soloAno(x.fin)) y.ini = x.fin
+      else if (soloAno(x.fin)) x.fin = y.ini
+    }
     d[k] = l
   }
   return out

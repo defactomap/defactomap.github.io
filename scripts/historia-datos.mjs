@@ -10,6 +10,8 @@ import fs from 'node:fs'
 import { sparql, ETIQUETAS } from './sparql.mjs'
 
 const us = JSON.parse(fs.readFileSync('public/data/unidades.json')).objects.u.geometries.map(g => g.properties).filter(u => u.qid && u.sov === u.id)
+// Estados desaparecidos que en CShapes comparten código con uno actual: sus datos van aparte (src/historia.js, CLAVE_PIEZA)
+us.push({ id: 'DDR', qid: 'Q16957' }, { id: 'RVN', qid: 'Q180573' }, { id: 'YMD', qid: 'Q199841' })
 const por = Object.fromEntries(us.map(u => ['http://www.wikidata.org/entity/' + u.qid, u.id]))
 const out = {}
 const tandas = async (q, fn) => { for (let i = 0; i < us.length; i += 40) for (const b of await sparql(q(`VALUES ?p { ${us.slice(i, i + 40).map(u => 'wd:' + u.qid).join(' ')} }`))) fn(b, (out[por[b.p.value]] ??= {})) }

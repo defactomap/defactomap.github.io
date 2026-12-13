@@ -33,12 +33,14 @@ for (const [p, d] of Object.entries(L)) for (const [k, l] of Object.entries(d)) 
 
 // Años sin nadie en la jefatura (de 1946 a hoy), solo cuando el país existía y no era colonia (piezas de CShapes)
 const HP = (() => { const t = leer('historia'); return t.objects.h.geometries.map(g => g.properties) })()
+const MAN = JSON.parse(fs.readFileSync('scripts/historia-lideres-manual.json')), VAC = MAN.vacantes, VAC2 = MAN.vacantes2 || {}
 const existe = (p, a) => { if (a > 2019) return true; const f = a * 10000 + 701; return HP.some(x => x.id === p && !x.u && x.ini <= f && x.fin >= f && !metropoli(x.n, f)) }
 for (const [p, d] of Object.entries(L)) for (const k of ['estado', 'gobierno']) {
   const l = d[k] || [], vacios = []
   for (let a = 1946; a <= +hoy.slice(0, 4); a++) {
     const f = `${a}-07-01`
     if (!existe(p, a) || COLEGIADO.has(p + ' ' + k)) continue
+    const v = k === 'estado' && [VAC[p], ...(VAC2[p] || [])].filter(Boolean); if (v && v.some(x => x[0] <= f && x[1] >= f)) continue
     if (!l.some(e => e.ini <= f && (!e.fin || e.fin >= f))) vacios.push(a)
   }
   const tramos = []
