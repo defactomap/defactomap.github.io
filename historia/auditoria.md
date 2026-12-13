@@ -4,14 +4,14 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 
 ## Dos personas a la vez en el mismo cargo (117)
 
+- ISR gobierno: Ariel Sharón (2001-03-07–2006-04-14, Q208487) y Ehud Ólmert (2006-01-04–2009-03-31, Q208487)
 - LBN estado: Michel Aoun (1988-09-22–1990-10-13, Q22001564) y Elias Hrawi (1989-11-24–1998-11-23, Q22001564)
 - LBN gobierno: Rashid Karami (1965-07-25–1966-12-02, Q14915225) y Abdallah El-Yafi (1966-04-09–1966-12-02, Q14915225)
 - LBN gobierno: Selim Hoss (1987-06-02–1990-12-24, Q14915225) y Michel Aoun (1988-09-22–1990-10-13, Q14915225)
+- SOM estado: Ali Mahdi Muhammad (1991-01-26–1996-08-02, Q19364214) y Mohamed Farrah Aidid (1995-01-01–1996-01-01, Q19364214)
 - CHN estado: Chiang Kai-shek (1943-06-01–1949-01-21, Q10926886) y Chen Gongbo (1944-11-01–1945-08-01, Q10926886)
 - CHN estado: Sòng Qìnglíng (1968-10-31–1975-01-17, P35) y Dong Biwu (1968-10-31–1975-01-17, P35)
 - CHN gobierno: Yen Hsi-shan (1949-03-12–1949-10-01, Q702650) y He Yingqin (1949-03-12–1949-06-06, Q702650)
-- ISR gobierno: Ariel Sharón (2001-03-07–2006-04-14, Q208487) y Ehud Ólmert (2006-01-04–2009-03-31, Q208487)
-- SOM estado: Ali Mahdi Muhammad (1991-01-26–1996-08-02, Q19364214) y Mohamed Farrah Aidid (1995-01-01–1996-01-01, Q19364214)
 - IDN estado: Achmed Sukarno (1945-08-18–1967-03-12, Q11755916) y Sjafruddin Prawiranegara (1948-12-19–1949-07-13, Q11755916)
 - IDN estado: Achmed Sukarno (1945-08-18–1967-03-12, Q11755916) y Assaat (1949-12-27–1950-08-15, Q11755916)
 - IDN gobierno: Achmed Sukarno (1945-08-18–1967-03-12, Q11755916) y Sjafruddin Prawiranegara (1948-12-19–1949-07-13, Q11755916)
@@ -25,35 +25,35 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - KOR gobierno: Park Geun-hye (2013-02-25–2017-03-10, Q6296418) y Hwang Kyo-ahn (2016-12-09–2017-05-10, Q6296418)
 - COD gobierno: Bruno Tshibala (2017-05-18–2019-09-07, Q3401753) y Sylvestre Ilunga Ilukamba (2019-05-20–2021-01-28, Q3401753)
 - URY gobierno: Alberto Héber Usher (1966-03-01–1967-02-28, Q4524807) y Carlos María Penadés (1966-09-01–1967-01-01, Q4524807)
+- LVA estado: Gustavs Zemgals (1927-04-08–1930-09-04, Q218014) y Alberts Kviesis (1930-04-09–1936-04-11, Q218014)
 - MNG gobierno: Sanjaagiin Bayar (2009-10-29–2012-08-10, Q903751) y Süjbaataryn Batbold (2009-10-29–2012-08-10, Q903751)
 - VNM estado: Truong Tan Sang (2011-07-25–2016-07-25, Q866680) y Trần Đại Quang (2016-04-02–2018-09-21, Q866680)
 - VNM gobierno: Ho Chi Minh (1945-09-02–1955-09-20, Q1043568) y Huynh Thuc Khang (1946-05-31–1946-09-21, Q1043568)
-- LVA estado: Gustavs Zemgals (1927-04-08–1930-09-04, Q218014) y Alberts Kviesis (1930-04-09–1936-04-11, Q218014)
 - KHM gobierno: Leng Ngeth (1956-01-26–1956-10-03, Q1999325) y Khim Tit (1956-03-24–1956-07-29, Q1999325)
 - KHM gobierno: Norodom Kantol (1958-04-24–1958-07-10, Q1999325) y Sim Var (1958-04-24–1958-07-10, Q1999325)
 - KHM gobierno: Hun Sen (1993-09-21–2023-08-07, Q1999325) y Norodom Ranariddh (1993-09-24–1997-07-06, Q1999325)
 - KHM gobierno: Hun Sen (1993-09-21–2023-08-07, Q1999325) y Ung Huot (1997-07-16–1998-11-30, Q1999325)
-- SVK estado: Vladimír Mečiar (1998-03-02–1998-10-30, Q6468838) y Ivan Gašparovič (1998-07-14–1998-10-30, Q6468838)
-- ROU gobierno: Constantin Angelescu (1933-01-13–1934-01-01, Q15304810) y Alexandru Vaida-Voevod (1933-01-14–1933-11-13, Q15304810)
-- HUN estado: Zoltán Tildy (1946-02-01–1948-08-03, Q115656008) y Árpád Szakasits (1948-02-03–1950-04-24, Q115656008)
-- HUN gobierno: Ferenc Szálasi (1944-10-16–1945-03-28, Q3315094) y Béla Miklós (1944-12-22–1945-11-03, Q3315094)
 - KOS gobierno: Bujar Bukoshi (1991-10-05–2000-02-01, Q116102) y Hashim Thaçi (1999-04-02–2000-02-01, Q116102)
 - AZE estado: Abulfaz Elchibey (1992-06-16–1993-09-01, Q205602) y Heydar Alíyev (1993-06-24–2003-12-12, Q205602)
+- HUN estado: Zoltán Tildy (1946-02-01–1948-08-03, Q115656008) y Árpád Szakasits (1948-02-03–1950-04-24, Q115656008)
+- HUN gobierno: Ferenc Szálasi (1944-10-16–1945-03-28, Q3315094) y Béla Miklós (1944-12-22–1945-11-03, Q3315094)
+- SVK estado: Vladimír Mečiar (1998-03-02–1998-10-30, Q6468838) y Ivan Gašparovič (1998-07-14–1998-10-30, Q6468838)
 - GRC gobierno: Ioannis Rallis (1943-04-07–1944-10-12, Q4377230) y Alexandros Svolos (1944-04-10–1944-10-09, Q4377230)
 - GRC gobierno: Ioannis Rallis (1943-04-07–1944-10-12, Q4377230) y Geórgios Papandréou (1944-04-26–1945-01-03, Q4377230)
 - GRC gobierno: Alexandros Svolos (1944-04-10–1944-10-09, Q4377230) y Geórgios Papandréou (1944-04-26–1945-01-03, Q4377230)
 - GRC gobierno: Konstantinos Georgakopulos (1958-03-05–1958-05-17, Q4377230) y Konstantínos Karamanlís (1958-03-17–1961-09-20, Q4377230)
+- ROU gobierno: Constantin Angelescu (1933-01-13–1934-01-01, Q15304810) y Alexandru Vaida-Voevod (1933-01-14–1933-11-13, Q15304810)
+- LAO estado: Souphanouvong (1975-12-02–1991-08-15, Q904139) y Phoumi Vongvichit (1986-10-31–1991-08-15, Q904139)
+- ARM gobierno: Hovhannes Katchaznouni (1918-06-06–1919-08-07, Q1123764) y Alexander Khatisian (1919-05-28–1920-05-05, Q1123764)
 - POL estado: Władysław Raczkiewicz (1939-09-30–1945-07-05, Q1054799) y Bolesław Bierut (1944-12-31–1947-02-04, Q1054799)
 - POL gobierno: Józef Cyrankiewicz (1954-03-18–1970-12-23, Q3259469) y Zygmunt Muchniewski (1970-07-16–1972-07-14, Q3259469)
 - POL gobierno: Zygmunt Muchniewski (1970-07-16–1972-07-14, Q3259469) y Piotr Jaroszewicz (1970-12-23–1980-02-18, Q3259469)
-- LAO estado: Souphanouvong (1975-12-02–1991-08-15, Q904139) y Phoumi Vongvichit (1986-10-31–1991-08-15, Q904139)
 - LBY gobierno: Baghdadi Mahmudi (2006-03-05–2011-08-23, Q15305714) y Mahmoud Jabril (2011-03-05–2011-10-23, Q15305714)
 - LBY gobierno: Omar al-Hasi (2014-09-06–2015-03-31, Q15305714) y Abdullah al-Thani (2014-09-22–2021-03-15, Q15305714)
 - LBY gobierno: Abdullah al-Thani (2014-09-22–2021-03-15, Q15305714) y Jalifa al-Ghawil (2015-03-31–2016-04-05, Q15305714)
 - LBY gobierno: Abdullah al-Thani (2014-09-22–2021-03-15, Q15305714) y Fayez al-Sarraj (2016-04-05–2021-03-15, Q15305714)
 - LBY gobierno: Abdullah al-Thani (2014-09-22–2021-03-15, Q15305714) y Jalifa al-Ghawil (2016-10-14–2017-03-16, Q15305714)
 - LBY gobierno: Fayez al-Sarraj (2016-04-05–2021-03-15, Q15305714) y Jalifa al-Ghawil (2016-10-14–2017-03-16, Q15305714)
-- ARM gobierno: Hovhannes Katchaznouni (1918-06-06–1919-08-07, Q1123764) y Alexander Khatisian (1919-05-28–1920-05-05, Q1123764)
 - IRQ gobierno: Abd ar-Rahman Arif (1967-05-10–1968-07-10, Q1476165) y Tahir Yahya (1967-07-10–1968-07-17, Q1476165)
 - NGA estado: Umaru Yar'Adua (2007-05-29–2010-05-05, Q500282) y Goodluck Jonathan (2010-02-09–2015-05-29, Q500282)
 - NGA gobierno: Umaru Yar'Adua (2007-05-29–2010-05-05, Q500282) y Goodluck Jonathan (2010-02-09–2015-05-29, Q500282)
@@ -75,7 +75,7 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - QAT estado: Jassim bin Mohammed Al Thani (1878-12-18–1913-07-17, Q25711499) y Ahmed bin Muhammed Al Thani (1898-01-01–1905-01-01, Q25711499)
 - ECU estado: Fabián Alarcón (1997-02-11–1998-08-10, Q732562) y Jamil Mahuad (1997-08-10–2000-01-21, Q732562)
 - ECU gobierno: Fabián Alarcón (1997-02-11–1998-08-10, Q732562) y Jamil Mahuad (1997-08-10–2000-01-21, Q732562)
-- AFG gobierno: Mohammad Rabbani (1996-09-27–2001-04-13, Q532240) y Mohammad Omar (1996-09-27–2001-11-13, Q532240)
+- AFG gobierno: Mohammad Omar (1996-09-27–2001-11-13, Q532240) y Mohammad Rabbani (1996-09-27–2001-04-13, Q532240)
 - AFG gobierno: Mohammad Omar (1996-09-27–2001-11-13, Q532240) y Abdul Kabir (2001-04-16–2001-11-13, Q532240)
 - MNE gobierno: Janko Vukotić (1913-05-08–1916-01-02, Q2353252) y Risto Popović (1914-07-17–1916-01-02, Q2353252)
 - MNE gobierno: Janko Vukotić (1913-05-08–1916-01-02, Q2353252) y Mirko M. Mijušković (1915-10-03–1916-01-02, Q2353252)
@@ -111,20 +111,22 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - PHL estado: José Paciano Laurel (1943-10-14–1945-08-17, Q1209571) y Sergio Osmeña (1944-08-01–1946-05-28, Q1209571)
 - PHL gobierno: Manuel L. Quezon (1935-11-15–1944-08-01, Q1209571) y José Paciano Laurel (1943-10-14–1945-08-17, Q1209571)
 - PHL gobierno: José Paciano Laurel (1943-10-14–1945-08-17, Q1209571) y Sergio Osmeña (1944-08-01–1946-05-28, Q1209571)
+- LCA gobierno: John Compton (2006-12-11–2007-09-07, Q30101433) y Stephenson King (2007-05-01–2011-11-30, Q30101433)
 - SGP estado: Yusof bin Ishak (1965-08-09–1970-11-23, Q39021) y Punch Coomaraswamy (1968-03-05–1968-05-05, Q39021)
-- NRU estado: Bernard Dowiyogo (1976-12-22–1978-12-19, Q628102) y Hammer DeRoburt (1978-05-15–1986-09-17, Q628102)
-- NRU gobierno: Bernard Dowiyogo (1976-12-22–1978-12-19, Q628102) y Hammer DeRoburt (1978-05-15–1986-09-17, Q628102)
-- DMA gobierno: Osborne Riviere (2004-01-06–2004-08-08, Q1756747) y Roosevelt Skerrit (2004-01-08–…, Q1756747)
 - COM estado: Ahmed Abdallah (1978-05-23–1989-11-26, Q28015452) y Mohamed Ahmed (1978-05-23–1978-10-03, Q28015452)
 - COM estado: Azali Assoumani (2001-05-26–2006-05-26, Q28015452) y Hamada Madi (2002-01-21–2002-05-26, Q28015452)
 - COM gobierno: Ahmed Abdallah (1978-05-23–1989-11-26, Q28015452) y Mohamed Ahmed (1978-05-23–1978-10-03, Q28015452)
 - COM gobierno: Azali Assoumani (2001-05-26–2006-05-26, Q28015452) y Hamada Madi (2002-01-21–2002-05-26, Q28015452)
-- LCA gobierno: John Compton (2006-12-11–2007-09-07, Q30101433) y Stephenson King (2007-05-01–2011-11-30, Q30101433)
-- BIH gobierno: Haris Silajdžić (1997-01-03–1999-02-03, P6) y Boro Bosić (1997-01-03–1999-02-03, P6)
+- NRU estado: Bernard Dowiyogo (1976-12-22–1978-12-19, Q628102) y Hammer DeRoburt (1978-05-15–1986-09-17, Q628102)
+- NRU gobierno: Bernard Dowiyogo (1976-12-22–1978-12-19, Q628102) y Hammer DeRoburt (1978-05-15–1986-09-17, Q628102)
+- DMA gobierno: Osborne Riviere (2004-01-06–2004-08-08, Q1756747) y Roosevelt Skerrit (2004-01-08–…, Q1756747)
+- BIH gobierno: Haris Silajdžić (1999-02-03–2000-06-06, P6) y Svetozar Mihajlović (1999-02-03–2000-06-06, P6)
 
 ## Dos cargos distintos mezclados en la misma lista (20)
 
 - CHN estado: Wang Jingwei (1940-03-20–1944-11-10, Q887003) y Chiang Kai-shek (1943-06-01–1949-01-21, Q10926886)
+- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Anatoli Lukiánov (1990-03-15–1991-09-04, Q4376657)
+- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Borís Yeltsin (1991-07-10–1999-12-31, Q218295)
 - DEU estado: Theodor Heuss (1949-09-12–1959-09-12, Q25223) y Wilhelm Pieck (1949-10-11–1960-09-07, Q2114953)
 - DEU estado: Wilhelm Pieck (1949-10-11–1960-09-07, Q2114953) y Heinrich Lübke (1959-09-13–1969-06-30, Q25223)
 - DEU estado: Heinrich Lübke (1959-09-13–1969-06-30, Q25223) y Walter Ulbricht (1960-09-12–1973-08-01, Q889294)
@@ -136,8 +138,6 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - DEU estado: Erich Honecker (1976-10-29–1989-10-24, Q889294) y Karl Carstens (1979-07-01–1984-06-30, Q25223)
 - DEU estado: Erich Honecker (1976-10-29–1989-10-24, Q889294) y Richard von Weizsäcker (1984-07-01–1994-06-30, Q25223)
 - DEU estado: Richard von Weizsäcker (1984-07-01–1994-06-30, Q25223) y Manfred Gerlach (1989-12-06–1990-04-05, Q889294)
-- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Anatoli Lukiánov (1990-03-15–1991-09-04, Q4376657)
-- RUS estado: Mijaíl Gorbachov (1988-10-01–1991-12-25, Q135215773) y Borís Yeltsin (1991-07-10–1999-12-31, Q218295)
 - NPL estado: Gyanendra de Nepal (2001-06-04–2008-05-28, Q19700527) y Girija Prasad Koirala (2007-01-15–2008-07-23, Q153756)
 - YEM estado: Abdul Rahman al-Iryani (1967-11-05–1974-06-13, Q865728) y Abdul Fattah Ismail (1971-04-15–1980-04-21, Q137412161)
 - YEM estado: Abdul Fattah Ismail (1971-04-15–1980-04-21, Q137412161) y Ibrahim al-Hamdi (1974-06-13–1977-10-11, Q865728)
@@ -147,14 +147,14 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 
 ## Años sin jefatura del Gobierno (110)
 
-- ETH: 1975–1987
-- TZA: 1962, 1964
 - LBN: 1946, 1952, 1954–1955, 1960–1961, 1964–1965, 1971–1973
-- CHN: 1950–1954
 - SYR: 1946–2026
 - SOM: 1970–1986, 1997–2000
-- CHL: 1946, 1974–1980
+- ETH: 1975–1987
 - KEN: 1964
+- TZA: 1962, 1964
+- CHN: 1950–1954
+- CHL: 1946, 1974–1980
 - MAR: 1960–1963, 1965–1967
 - ZAF: 1966, 1985–1993
 - BTN: 1946–1951, 1964–1998, 2013
@@ -165,30 +165,30 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - FRA: 1946–1958
 - TJK: 1992–1995
 - KOR: 1946–1948, 1960
-- PRK: 1946–1948, 1978–1988, 1993–1998
 - COD: 1964, 1967–1977, 1990, 1994, 1997–2006
 - KAZ: 2007–2012
-- DEU: 1946–1949
-- BEL: 1968
+- PRK: 1946–1948, 1978–1988, 1993–1998
 - URY: 1952–1955
 - RUS: 1946–1991, 2020–2026
-- CZE: 1946–1992
-- GEO: 1996–2003
 - MNG: 1990, 2008–2009
 - MKD: 1993–1998
-- ARE: 1972–1978
+- BEL: 1968
 - KHM: 1955, 1959, 1979–1980
-- GIN: 1959–1971, 1985–1996, 2004, 2006
-- ESP: 1946–1972, 2019
+- ARE: 1972–1978
+- CZE: 1946–1992
+- DEU: 1946–1949
+- GEO: 1996–2003
 - SLE: 1961–2017, 2024–2026
 - AZE: 1992
-- TUN: 1958–1969
 - TUR: 1946–1992, 2003–2014, 2019–2026
+- TUN: 1958–1969
+- GIN: 1959–1971, 1985–1996, 2004, 2006
+- ESP: 1946–1972, 2019
+- LAO: 1955, 1959–1960
+- ARM: 1992
 - POL: 1946, 1986–1988
 - KGZ: 2010
-- LAO: 1955, 1959–1960
 - LBY: 1952–1953, 1964, 1969, 1973–1976, 1984–1985, 1987–1990, 1994–1997
-- ARM: 1992
 - ITA: 1946
 - IRQ: 2003, 2006
 - BEN: 1976–1979
@@ -246,22 +246,17 @@ Generada por scripts/historia-auditoria.mjs el 2026-12-13. Cada caso hay que rev
 - LSO: 1967–1997
 - PNG: 1986–1994
 - BLZ: 1982–1984
-- VAT: 2022–2024
-- LKA: 1948–1971
 - MDG: 1960–1990, 1993–1998
 - TTO: 1981–1986
 - FJI: 1987, 2000
+- LKA: 1948–1971
+- VAT: 2022–2024
+- SLB: 2008–2010
 - JAM: 1989–1991
 - MDV: 1966–1968
 - MUS: 1996–2000, 2025–2026
 - BRB: 1985
-- SLB: 2008–2010
 - VUT: 2024–2026
-
-## Años sin jefatura del Estado (2)
-
-- ISR: 2000
-- ITA: 1978
 
 ## Dos capitales a la vez (4)
 
