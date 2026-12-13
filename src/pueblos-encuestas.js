@@ -66,6 +66,9 @@ export const ENCUESTAS = {
   'Hongkoneses': [
     { donde: 'Hong Kong (suma de «hongkonés» y «hongkonés en China»)', partes: [['hongkonés', 66], ['chino', 32, true]], fuente: 'HKPORI, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/Opinion_polling_on_Hong_Kong_identity' }
   ],
+  'Tuvanos': [
+    { donde: 'Tuvá, entre quienes declararon nacionalidad', partes: [['tuvanos', 88.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A2%D1%8B%D0%B2%D1%8B' }
+  ],
   'Chuvasios': [
     { donde: 'Chuvasia, entre quienes declararon nacionalidad', partes: [['chuvasios', 67.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A7%D1%83%D0%B2%D0%B0%D1%88%D0%B8%D0%B8' }
   ],
