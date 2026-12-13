@@ -7,13 +7,16 @@ const NSI = 'https://www.nsi.bg/en/file/24020/Census2021-ethnos_en.pdf'
 const turcosBG = (provincia, donde, pct) => ({ pueblo: 'Turcos', pais: 'BGR', provincias: [provincia], donde, pct, base: 'de quienes respondieron a la pregunta de etnia', fuente: 'Censo de Bulgaria (NSI)', ano: 2021, url: NSI })
 const CSB = 'https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__POP__IR__IRE/IRE031/'
 const rusosLV = (region, donde, pct) => ({ pueblo: 'Rusos', pais: 'LVA', regiones: [region], sin: ['Daugavpils'], donde, pct, base: 'a principios de 2025', fuente: 'Oficina Central de Estadística de Letonia, tabla IRE031', ano: 2025, url: CSB })
+const rusosEE = (provincia, donde, pct) => ({ pueblo: 'Rusos', pais: 'EST', provincias: [provincia], donde, pct, fuente: 'Censo de Estonia (Statistics Estonia, tabla RL21429)', ano: 2021, url: 'https://andmed.stat.ee/en/stat/rahvaloendus__rel2021__rahvastiku-demograafilised-ja-etno-kultuurilised-naitajad__rahvus-emakeel/RL21429' })
 export const MINORIAS = [
   turcosBG('Kardzhali', 'Kardzhali (Bulgaria)', 64.5),
   turcosBG('Razgrad', 'Razgrad (Bulgaria)', 50.4),
   turcosBG('Targovishte', 'Targovishte (Bulgaria)', 37.7),
   turcosBG('Silistra', 'Silistra (Bulgaria)', 37.1),
   turcosBG('Shumen', 'Shumen (Bulgaria)', 31.3),
-  { pueblo: 'Rusos', pais: 'EST', provincias: ['Harju'], donde: 'Harju, con Tallin (Estonia)', pct: 31.2, fuente: 'Censo de Estonia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Northern_Estonia' },
+  rusosEE('Harju', 'Harju, con Tallin (Estonia)', 29.0),
+  rusosEE('Valga', 'Valga (Estonia)', 12.7),
+  rusosEE('Tartu', 'Tartu (Estonia)', 10.5),
   rusosLV('Latgale', 'Latgale (Letonia; Daugavpils ya sale como rusa)', 35.2),
   rusosLV('Riga', 'Riga y su entorno (Letonia)', 30.7),
   rusosLV('Zemgale', 'Zemgale (Letonia)', 15.3),

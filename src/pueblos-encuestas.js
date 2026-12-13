@@ -39,6 +39,9 @@ export const ENCUESTAS = {
     { donde: 'Castilla y León', partes: [['solo castellanoleonés', 0.2], ['más castellanoleonés que español', 1.4], ['tan castellanoleonés como español', 56.2], ['más español que castellanoleonés', 10.9, true], ['solo español', 26.9, true]], fuente: 'CIS, estudio 3094 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3094mar_a' },
     { donde: 'Castilla-La Mancha', partes: [['solo castellanomanchego', 0.3], ['más castellanomanchego que español', 1.9], ['tan castellanomanchego como español', 60.8], ['más español que castellanomanchego', 5.5, true], ['solo español', 27.8, true]], fuente: 'CIS, estudio 3093 (postelectoral)', ano: 2015, url: 'https://www.cis.es/documents/d/cis/es3093mar_a' }
   ],
+  'Rusos': [
+    { donde: 'Ida-Viru (Estonia), por etnia declarada', partes: [['rusos', 73.2]], resto: 'estonios y otros', fuente: 'Censo de Estonia (Statistics Estonia, tabla RL21429)', ano: 2021, url: 'https://andmed.stat.ee/en/stat/rahvaloendus__rel2021__rahvastiku-demograafilised-ja-etno-kultuurilised-naitajad__rahvus-emakeel/RL21429' }
+  ],
   'Suecofinlandeses': [
     { donde: 'Ostrobotnia, por lengua registrada', partes: [['sueco', 49.1]], resto: 'finés y otras lenguas', fuente: 'Statistics Finland, tabla 11rl', ano: 2025, url: 'https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/statfin_vaerak_pxt_11rl.px' }
   ],
