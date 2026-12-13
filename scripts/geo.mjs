@@ -323,7 +323,7 @@ const tipoDe = Object.fromEntries(pueblos.map(f => [f.properties.nombre, f.prope
 const rayas = []
 for (const m of MINORIAS) {
   if (!tipoDe[m.pueblo]) { console.log('MINORÍA DE UN PUEBLO QUE NO ESTÁ EN EL MAPA', m.pueblo); continue }
-  const zona = prov.filter(f => f.geometry && f.properties.adm0_a3 === m.pais && m.provincias.includes(f.properties.name)).flatMap(f => multi(f.geometry))
+  const zona = prov.filter(f => f.geometry && f.properties.adm0_a3 === m.pais && ((m.provincias || []).includes(f.properties.name) || (m.regiones || []).includes(f.properties.region)) && !(m.sin || []).includes(f.properties.name)).flatMap(f => multi(f.geometry))
   if (!zona.length) { console.log('MINORÍA SIN PROVINCIAS', m.pueblo, m.donde); continue }
   const xs = zona.flat(2), x0 = Math.min(...xs.map(c => c[0])), x1 = Math.max(...xs.map(c => c[0])), y0 = Math.min(...xs.map(c => c[1])), y1 = Math.max(...xs.map(c => c[1]))
   const paso = 0.25, ancho = 0.08, bandas = []

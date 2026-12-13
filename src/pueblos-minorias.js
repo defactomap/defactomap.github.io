@@ -1,10 +1,12 @@
 // Minorías importantes: zonas donde un pueblo es el 10 % o más de la población sin ser el mayoritario.
 // Se dibujan rayadas con el color del pueblo encima de la zona (scripts/geo.mjs las genera a partir de esta lista).
-// Cada una: { pueblo (nombre exacto del mapa), pais (código ADM0), provincias (nombres de Natural Earth), donde, pct, base?, fuente, ano, url }.
+// Cada una: { pueblo (nombre exacto del mapa), pais (código ADM0), provincias (nombres de Natural Earth) o regiones (campo region de Natural Earth), sin (provincias que se excluyen), donde, pct, base?, fuente, ano, url }.
 // Solo datos con fuente; «base» aclara sobre qué se calcula el porcentaje si no es toda la población.
 export const UMBRAL = 10
 const NSI = 'https://www.nsi.bg/en/file/24020/Census2021-ethnos_en.pdf'
 const turcosBG = (provincia, donde, pct) => ({ pueblo: 'Turcos', pais: 'BGR', provincias: [provincia], donde, pct, base: 'de quienes respondieron a la pregunta de etnia', fuente: 'Censo de Bulgaria (NSI)', ano: 2021, url: NSI })
+const CSB = 'https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__POP__IR__IRE/IRE031/'
+const rusosLV = (region, donde, pct) => ({ pueblo: 'Rusos', pais: 'LVA', regiones: [region], sin: ['Daugavpils'], donde, pct, base: 'a principios de 2025', fuente: 'Oficina Central de Estadística de Letonia, tabla IRE031', ano: 2025, url: CSB })
 export const MINORIAS = [
   turcosBG('Kardzhali', 'Kardzhali (Bulgaria)', 64.5),
   turcosBG('Razgrad', 'Razgrad (Bulgaria)', 50.4),
@@ -12,6 +14,10 @@ export const MINORIAS = [
   turcosBG('Silistra', 'Silistra (Bulgaria)', 37.1),
   turcosBG('Shumen', 'Shumen (Bulgaria)', 31.3),
   { pueblo: 'Rusos', pais: 'EST', provincias: ['Harju'], donde: 'Harju, con Tallin (Estonia)', pct: 31.2, fuente: 'Censo de Estonia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Northern_Estonia' },
+  rusosLV('Latgale', 'Latgale (Letonia; Daugavpils ya sale como rusa)', 35.2),
+  rusosLV('Riga', 'Riga y su entorno (Letonia)', 30.7),
+  rusosLV('Zemgale', 'Zemgale (Letonia)', 15.3),
+  rusosLV('Kurzeme', 'Curlandia (Letonia)', 11.7),
   { pueblo: 'Rusos', pais: 'UKR', provincias: ["Luhans'k"], donde: 'Lugansk (Ucrania)', pct: 39.0, fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' }
 ]
 
