@@ -75,6 +75,15 @@ export const ENCUESTAS = {
   'Maoríes': [
     { donde: 'Distrito de Gisborne, por etnia (se puede marcar más de una)', partes: [['maoríes', 54.8]], resto: 'no maoríes', fuente: 'Censo de Nueva Zelanda, vía Wikipedia', ano: 2023, url: 'https://en.wikipedia.org/wiki/Gisborne_District' }
   ],
+  'Udmurtos': [
+    { donde: 'Udmurtia, por etnia declarada', partes: [['udmurtos', 24.1], ['rusos', 67.7, true]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Udmurtia' }
+  ],
+  'Ingushes': [
+    { donde: 'Ingusetia, por etnia declarada', partes: [['ingushes', 96.4]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Ingushetia' }
+  ],
+  'Altáis': [
+    { donde: 'República de Altái, por etnia declarada', partes: [['altáis', 37.0], ['rusos', 53.7, true]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Altai_Republic' }
+  ],
   'Chuvasios': [
     { donde: 'Chuvasia, entre quienes declararon nacionalidad', partes: [['chuvasios', 67.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A7%D1%83%D0%B2%D0%B0%D1%88%D0%B8%D0%B8' }
   ],
