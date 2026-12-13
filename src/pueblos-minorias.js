@@ -21,6 +21,8 @@ export const MINORIAS = [
   rusosLV('Riga', 'Riga y su entorno (Letonia)', 30.7),
   rusosLV('Zemgale', 'Zemgale (Letonia)', 15.3),
   rusosLV('Kurzeme', 'Curlandia (Letonia)', 11.7),
+  { pueblo: 'Húngaros', pais: 'SRB', provincias: ['Severno-Banatski'], donde: 'Banato del Norte (Serbia)', pct: 43, fuente: 'Censo de Serbia, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/North_Banat_District' },
+  { pueblo: 'Húngaros', pais: 'SRB', provincias: ['Severno-Backi'], donde: 'Bačka del Norte, con Subotica (Serbia)', pct: 35.6, fuente: 'Censo de Serbia, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/North_Ba%C4%8Dka_District' },
   { pueblo: 'Rusos', pais: 'UKR', provincias: ["Luhans'k"], donde: 'Lugansk (Ucrania)', pct: 39.0, fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' }
 ]
 
