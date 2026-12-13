@@ -66,7 +66,10 @@ figcaption em .logo-p{display:inline-block;width:auto;height:22px;max-width:44px
 #tiempo input{flex:1;accent-color:#d9b75a;min-width:0}
 #tiempo button{padding:4px 8px;color:var(--mu);border:1px solid transparent;white-space:nowrap}
 #tiempo button:hover{background:var(--ac2)}
-#tiempo b{min-width:44px;text-align:center;color:var(--oro);font-size:18px}
+/* La barra no cambia de ancho al arrastrar: el año y el botón «Volver a hoy» guardan siempre su sitio */
+#tiempo b{width:4.4em;flex:none;text-align:center;color:var(--oro);font-size:18px;white-space:nowrap}
+#tiempo b.largo{font-size:12px;width:6.6em}
+#tiempo #t-hoy[hidden]{display:inline-block!important;visibility:hidden}
 #t-hoy{border-color:var(--luz)!important;color:var(--oro)!important}
 #modos{bottom:calc(12px + var(--sb));left:50%;transform:translateX(-50%);display:flex;padding:4px;gap:4px}
 #modos button{padding:7px 15px;border:1px solid transparent;white-space:nowrap;color:var(--mu)}

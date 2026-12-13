@@ -288,6 +288,7 @@ function leyendaHist() {
 $('t-ano').min = PRIMER_ANO; $('t-ano').max = HOY; $('t-ano').value = HOY
 function ponerTxtAno() {
   $('t-txt').textContent = historico() ? ano : t('Hoy')
+  $('t-txt').classList.toggle('largo', $('t-txt').textContent.length > 5)
   $('t-hoy').hidden = !historico()
   $('vista-txt').textContent = historico() ? t('El mundo en {0}', ano) : elegido ? t('El mundo según {0}', U[elegido].nombre) : t('Mundo de facto')
 }
