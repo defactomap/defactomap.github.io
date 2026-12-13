@@ -20,6 +20,8 @@ async function api(params, post) {
   }
 }
 const unidades = JSON.parse(fs.readFileSync('public/data/unidades.json')).objects.u.geometries.map(g => g.properties).filter(u => u.qid && u.sov === u.id)
+// Estados desaparecidos que comparten código con uno actual (piezas de CShapes): se piden por su clave
+const EXTINTOS = [{ id: 'DDR', qid: 'Q16957' }, { id: 'RVN', qid: 'Q180573' }, { id: 'YMD', qid: 'Q199841' }]
 const salida = JSON.parse(fs.readFileSync('public/data/historia-parlamentos.json'))
 // Limpieza de lo sacado de Wikipedia: partidos sin nombre pasan a «Otros» y se quitan las elecciones parciales
 // (especiales, parciales o de una parte de la cámara: menos de la mitad de escaños que la mediana del país)
@@ -33,7 +35,7 @@ function limpiarWiki(sal) {
       if (otros) { const o = e.g.find(g => g[0] === 'Otros'); if (o) o[1] += otros; else e.g.push(['Otros', otros, '#9a958a', '']) }
     }
     const tot = w.map(e => e.total).sort((a, b) => a - b), med = tot[Math.floor(tot.length / 2)]
-    sal[p] = es.filter(e => !e.fuente || (e.total >= med / 2 && e.g.filter(g => g[0] !== 'Otros').length >= 2))
+    sal[p] = es.filter(e => !e.fuente || (e.total >= med / 2 && (e.g.filter(g => g[0] !== 'Otros').length >= 2 || e.g.length === 1)))
     if (!sal[p].length) delete sal[p]
   }
   return sal
@@ -47,7 +49,7 @@ const parlgov = new Set(Object.entries(salida).filter(([, es]) => es.some(e => !
 const pedidos = process.argv.slice(2)
 // Con --antes: los países de ParlGov, solo con las elecciones anteriores a la primera de ParlGov
 const antes = process.argv.includes('--antes')
-const lista = unidades.filter(u => pedidos.filter(x => !x.startsWith('--')).length ? pedidos.includes(u.id) : antes ? parlgov.has(u.id) : !parlgov.has(u.id))
+const lista = [...unidades, ...EXTINTOS].filter(u => !EXTINTOS.includes(u) || pedidos.includes(u.id)).filter(u => pedidos.filter(x => !x.startsWith('--')).length ? pedidos.includes(u.id) : antes ? parlgov.has(u.id) : !parlgov.has(u.id))
 
 // Título del artículo del país en la Wikipedia inglesa
 const art = {}
@@ -101,7 +103,7 @@ function fichas(wt) {
   }
   return out
 }
-const limpio = s => s.replace(/\{\{\s*start date[^|}]*\|\s*(\d{4})\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})[^}]*\}\}/gi, (m, y, mo, d) => `${d} ${MESES[mo - 1]} ${y}`).replace(/\{\{(increase|decrease|steady|nochange|nowrap|small)\s*\|?([^}]*)\}\}/gi, '$2').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?|<[^>]+>/g, '').trim()
+const limpio = s => s.replace(/(\{\{\s*start date)((?:\s*\|\s*[a-z]+\s*=[^|}]*)+)/gi, '$1').replace(/\{\{\s*start date[^|}]*\|\s*(\d{4})\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})[^}]*\}\}/gi, (m, y, mo, d) => `${d} ${MESES[mo - 1]} ${y}`).replace(/\{\{(increase|decrease|steady|nochange|nowrap|small)\s*\|?([^}]*)\}\}/gi, '$2').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?|<[^>]+>/g, '').trim()
 const MESES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const enlace = s => (s.match(/\[\[([^|\]]+)/) || [])[1]?.trim()
 const numero = s => { const m = limpio(s || '').replace(/,/g, '').match(/\d+/); return m ? +m[0] : null }
@@ -113,7 +115,8 @@ for (const u of lista) {
   const FIJOS = { USA: Array.from({ length: 63 }, (_, i) => `${1900 + 2 * i} United States House of Representatives elections`) }
   let cat = FIJOS[u.id] || await miembros('Category:Elections in ' + art[u.id])
   if (!cat.length && !FIJOS[u.id]) cat = await miembros('Category:Elections in the ' + art[u.id])
-  const titulos = [...new Set(cat)].filter(t => +t.slice(0, 4) >= 1900).sort()
+  const titulos = [...new Set(cat)].filter(t => +t.slice(0, 4) >= 1900 && !(u.id === 'DDR' && /German federal/i.test(t))).sort()
+  if (u.id === 'DDR') console.log(titulos.join(' · '))
   const elecciones = []
   for (let i = 0; i < titulos.length; i += 40) {
     const r = await api({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: 1, titles: titulos.slice(i, i + 40).join('|') })
@@ -124,15 +127,21 @@ for (const u of lista) {
       let mejor = null
       for (const f of todas) {
         if (/presidential|senate|senatorial/i.test((f.type || '') + ' ' + (f.election_name || '') + ' ' + (f.title || ''))) continue
+        // Una ficha de otra elección incrustada en el artículo (la federal alemana de diciembre de 1990 dentro de la de la Volkskammer)
+        if (/federal/i.test((f.election_name || '') + ' ' + (f.title || '')) && !/federal/i.test(pg.title)) continue
         const g = escanos(f)
-        if (g.length < 2) continue
+        if (!g.length) continue
         const suma = g.reduce((a, x) => a + x.s, 0), total = Math.max(numero(f.seats_for_election) || numero(f.total_seats) || 0, suma)
-        if (!mejor || total > mejor.total) mejor = { f, g, total }
+        // Lista única (Frente Nacional de la RDA): el escaño es de la alianza, no del partido que la encabeza
+        if (g.length === 1 && f.alliance1) { g[0].n = limpio(f.alliance1); g[0].art = enlace(f.alliance1) || g[0].n; g[0].c = null; g[0].s = Math.max(g[0].s, numero(f.seats_for_election) || 0) }
+        // Si la ficha principal dice cuántos escaños se elegían, manda la ficha con ese total (no otra incrustada más grande)
+        const obj = numero(todas[0].seats_for_election), vale = x => !obj || x.total === obj
+        if (!mejor || (vale({ total }) && !vale(mejor)) || (vale({ total }) === vale(mejor) && total > mejor.total)) mejor = { f, g, total }
       }
       if (!mejor) continue
       const { g, total } = mejor, f = mejor.f.election_date ? mejor.f : todas[0]
       const fecha = (limpio(f.election_date || '').match(/(\d{4})/) || [])[1] ? fechaISO(limpio(f.election_date), pg.title) : pg.title.slice(0, 4) + '-01-01'
-      elecciones.push({ fecha, total, g, fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_')), titulo: pg.title })
+      elecciones.push({ f: process.env.DEPURAR ? f.election_date : undefined, fecha, total, g, fuente: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_')), titulo: pg.title })
     }
   }
   if (elecciones.length) nuevos[u.id] = elecciones
@@ -166,6 +175,7 @@ for (let i = 0; i < sin.length; i += 15) {
   for (const l of (r.expandtemplates?.wikitext || '').split('\n')) { const m = l.match(/^(\d+)==(?:&#35;|#)([0-9a-f]{6})/i); if (m && !/^(f8f9fa|dcdcdc|ffffff|cccccc)$/i.test(m[2])) colW[parte[m[1]]] = '#' + m[2].toUpperCase() }
 }
 for (const [p, es0] of Object.entries(nuevos)) {
+  if (process.env.DEPURAR) console.log(JSON.stringify(es0.map(e => [e.fecha, e.total, e.f, e.g.map(x => x.n + ' ' + x.s)])))
   const pg = parlgov.has(p) ? salida[p].filter(e => !e.fuente) : [], primera = pg[0]?.fecha || '9999'
   const es = es0.filter(e => e.fecha < primera)
   salida[p] = [...es.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => {

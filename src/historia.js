@@ -13,6 +13,7 @@ const fechaN = s => +s.replace(/-/g, '')
 // Piezas que comparten país actual con otra (RDA y RFA con Alemania, Vietnam del Sur, Yemen del Sur): sus líderes son solo
 // los de sus propios cargos (lista vacía: sin datos todavía); a las demás piezas de ese país no se les muestran esos cargos
 const CARGOS_PIEZA = { 'German Democratic Republic': ['Q889294', 'Q2114953', 'Q62569716'], 'Vietnam, Republic of': [], "Yemen, People's Republic of": ['Q137412161'] }
+const CLAVE_PIEZA = { 'German Democratic Republic': 'DDR', 'Vietnam, Republic of': 'RVN', "Yemen, People's Republic of": 'YMD' }
 const AJENOS = new Set(Object.values(CARGOS_PIEZA).flat())
 const dePieza = (l, n) => !l ? l : n in CARGOS_PIEZA ? l.filter(e => CARGOS_PIEZA[n].includes(e.cargo)) : l.filter(e => !AJENOS.has(e.cargo))
 const en = (l, f) => (l || []).filter(e => fechaN(e.ini) <= f && (!e.fin || fechaN(e.fin) >= f))
@@ -28,14 +29,16 @@ const TIPO_C = { 1: 'Guerra colonial', 2: 'Guerra entre Estados', 3: 'Conflicto 
 export const conflictosDe = (conf, id) => (conf || []).filter(c => c.loc.includes(id) || c.a.includes('@' + id) || c.b.includes('@' + id))
 
 export function fichaHist({ nombre, id, ano, lideres, cshapes, zonas = [], datos = {}, conflictos = [], parlamentos = {}, metropoli = null, U = {} }) {
-  const f = ano * 10000 + 701, l = lideres[id] || {}, d = datos[id] || {}
+  // Las piezas que comparten código con otro país (la RDA con Alemania) tienen sus propios datos y parlamento
+  const pid = CLAVE_PIEZA[cshapes?.n] || id
+  const f = ano * 10000 + 701, l = lideres[id] || {}, d = datos[pid] || {}
   const num = n => n.toLocaleString(locale)
   const pob = serie(d.pob, ano), pib = serie(d.pib, ano), cap = periodo(d.cap, ano), ban = periodo(d.ban, ano)
   const deA = (x, a) => a !== ano ? ` <small>(${t('dato de {0}', a)})</small>` : ''
   const lado = l => l.map(x => x.startsWith('@') ? esc(U[x.slice(1)]?.nombre || x.slice(1)) : esc(x)).join(', ')
   const cs = conflictosDe(conflictos, id)
   // Parlamento: la última elección antes del 1 de julio de ese año (ParlGov)
-  const el = (parlamentos[id] || []).filter(e => fechaN(e.fecha) <= f).at(-1)
+  const el = (parlamentos[pid] || []).filter(e => fechaN(e.fecha) <= f).at(-1)
   const parlH = el ? hemiciclo({ camara: t('Parlamento'), fecha: el.fecha.endsWith('-01-01') ? t('Elecciones de {0}', el.fecha.slice(0, 4)) : t('Elecciones del {0}', el.fecha.split('-').reverse().join('/')), g: el.fuente ? el.g.map(([n, ...r]) => [n.replace(/\s+\([^)]*\)$/, ''), ...r]) : el.g, fuente: el.fuente, nota: el.fuente ? t('Escaños y colores: ficha de la elección en Wikipedia (solo los partidos principales; el resto, en «Otros»).') : t('Escaños: ParlGov. Colores: Wikipedia o Wikidata (gris si no lo tiene). Partidos de izquierda a derecha.') }, {}) : ''
   const datosH = (cap || pob || pib) ? `<section><h3>${t('Datos')}</h3>${cap ? `<p>${t('Capital')}: <b>${esc(t(cap))}</b></p>` : ''}${pob ? `<p>${t('Población')}: <b>${num(pob[0])}</b>${deA(...pob)}</p>` : ''}${pib ? `<p>${t('PIB (dólares de la época)')}: <b>${num(Math.round(pib[0] / 1e6))} M$</b>${deA(...pib)}</p>` : ''}</section>` : ''
   const confH = ano >= 1946 ? `<section><h3>${t('Conflictos armados en {0}', ano)}</h3>${cs.length ? cs.map(c => `<p><b>${lado(c.a)}</b> ${t('contra')} <b>${lado(c.b)}</b>${c.terr && c.terr !== 'Various' ? ` (${esc(c.terr)})` : ''}<br><small>${t(TIPO_C[c.tipo])} · ${t(c.int === 2 ? 'Guerra: más de 1.000 muertos ese año' : 'Entre 25 y 999 muertos ese año')}</small></p>`).join('') : `<p class="sub">${t('Ninguno registrado.')}</p>`}<p class="aviso">${t('Fuente: UCDP/PRIO (Universidad de Upsala).')}</p></section>` : ''
