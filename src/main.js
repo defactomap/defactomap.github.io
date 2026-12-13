@@ -261,7 +261,7 @@ $('nov-ok').onclick = () => {
 
 // Línea temporal: año elegido en la vista de facto (nulo: hoy)
 const HOY = +new Date().toISOString().slice(0, 4)
-let ano = null, hist = null, lideresH = null, factoH = null, datosH = null, conflictosH = null, parlH = null
+let ano = null, hist = null, lideresH = null, factoH = null, datosH = null, conflictosH = null, parlH = null, partidosH = null
 // Pestañas con línea temporal: De facto (fronteras y zonas), Conflictos (UCDP) y Demografía (población de Wikidata)
 const CON_TIEMPO = ['facto', 'conflictos', 'demografia']
 const historico = () => CON_TIEMPO.includes(modo) && ano !== null && ano < HOY
@@ -322,11 +322,11 @@ const bajoHist = e => {
 async function abrirHist(e) {
   const x = bajoHist(e)
   if (!x) return
-  ;[lideresH, datosH, parlH] = await Promise.all([lideresH || json(ruta('historia-lideres')).catch(() => ({})), datosH || json(ruta('historia-datos')).catch(() => ({})), parlH || json(ruta('historia-parlamentos')).catch(() => ({}))])
+  ;[lideresH, datosH, parlH, partidosH] = await Promise.all([lideresH || json(ruta('historia-lideres')).catch(() => ({})), datosH || json(ruta('historia-datos')).catch(() => ({})), parlH || json(ruta('historia-parlamentos')).catch(() => ({})), partidosH || json(ruta('historia-partidos')).catch(() => ({}))])
   // Zonas y frentes de ese año (historia-facto.json) bajo el puntero
   const zonas = mapa.queryRenderedFeatures(e.point, { layers: ['rayas'] }).map(f => f.properties).filter(p => p.tipo === 'zona')
   const f = ano * 10000 + 701, mt = x.cshapes && metropoli(x.cshapes.n, f), pm = mt && hist?.find(h => h.properties.id === mt && h.properties.ini <= f && h.properties.fin >= f)
-  $('ficha').innerHTML = fichaHist({ ...x, ano, metropoli: mt ? (pm ? nombreHist(pm.properties, f, U) : U[mt]?.nombre || mt) : null, lideres: lideresH, zonas, datos: datosH, conflictos: conflictosH?.[ano], parlamentos: parlH, U })
+  $('ficha').innerHTML = fichaHist({ ...x, ano, metropoli: mt ? (pm ? nombreHist(pm.properties, f, U) : U[mt]?.nombre || mt) : null, lideres: lideresH, zonas, datos: datosH, conflictos: conflictosH?.[ano], parlamentos: parlH, partidos: partidosH, U })
   $('ficha').hidden = false; document.body.classList.add('con-ficha'); $('ficha').scrollTop = 0
 }
 
