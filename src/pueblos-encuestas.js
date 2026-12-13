@@ -93,6 +93,9 @@ export const ENCUESTAS = {
   'Lituanos': [
     { donde: 'Lituania, por etnia declarada', partes: [['lituanos', 84.6], ['polacos', 6.5, true], ['rusos', 5.0, true]], fuente: 'Censo de Lituania, vía Wikipedia', ano: 2021, url: 'https://en.wikipedia.org/wiki/Demographics_of_Lithuania' }
   ],
+  'Kirguises': [
+    { donde: 'Kirguistán, por etnia declarada', partes: [['kirguises', 77.8], ['uzbekos', 14.2, true], ['rusos', 3.8, true]], fuente: 'Censo de Kirguistán, vía Wikipedia', ano: 2022, url: 'https://en.wikipedia.org/wiki/Demographics_of_Kyrgyzstan' }
+  ],
   'Chuvasios': [
     { donde: 'Chuvasia, entre quienes declararon nacionalidad', partes: [['chuvasios', 67.7]], fuente: 'Censo de Rusia, vía Wikipedia', ano: 2021, url: 'https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A7%D1%83%D0%B2%D0%B0%D1%88%D0%B8%D0%B8' }
   ],
