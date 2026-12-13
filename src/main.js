@@ -8,6 +8,7 @@ import { feature, merge, mesh } from 'topojson-client'
 import { estilo, imagenes, ruta, ROTULOS } from './estilo-mapa.js'
 import { colores } from './colores.js'
 import { VISTAS, vista as hacerVista, leyendaFacto } from './vistas.js'
+import { fichaProgreso } from './progreso.js'
 import { DISPUTAS, dueno, rayada, PARLAMENTOS, FRENTES_FECHA, disputa, ponerAnoDisputas } from './reconocimiento.js'
 import { metropoli, sinFrontera } from './historia-colonias.js'
 import { fichaHist, nombreHist, PRIMER_ANO, ULTIMO_CSHAPES } from './historia.js'
@@ -107,7 +108,7 @@ for (const d of Object.values(indicadores.ind || {})) tr(d, ['n'])
 const armados = new Set(regiones.features.filter(f => f.properties.tipo === 'armado').map(f => f.properties.pais))
 // «separatismos» era el nombre anterior de la vista de secesionismos
 let modo = (localStorage.getItem('modo') || 'facto').replace('separatismos', 'secesionismos'), indicador = null, tema = null
-$('vistas').innerHTML = VISTAS.map(([k, ic, n]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t(n)}"><span aria-hidden="true">${ic}</span><b>${t(n)}</b></button>`).join('')
+$('vistas').innerHTML = VISTAS.map(([k, ic, n]) => `<button data-vista-m="${k}" aria-pressed="${k === modo}" title="${t(n)}"><span aria-hidden="true">${ic}</span><b>${t(n)}</b></button>`).join('') + `<button data-progreso title="${t('Progreso')}"><span aria-hidden="true">📊</span><b>${t('Progreso')}</b></button>`
 function ponerModo(m) {
   modo = m; localStorage.setItem('modo', m)
   tema = hacerVista(m, indicadores, { info, partidos, armados }, indicador)
@@ -134,7 +135,14 @@ function ponerModo(m) {
 // En móvil las vistas son un menú desplegable dentro de la barra
 const menuVistas = abierto => { $('barra').classList.toggle('vistas-abiertas', abierto); $('vistas-btn').setAttribute('aria-expanded', abierto) }
 $('vistas-btn').onclick = () => menuVistas(!$('barra').classList.contains('vistas-abiertas'))
-$('vistas').onclick = e => { const b = e.target.closest('button'); if (b) { menuVistas(false); ponerModo(b.dataset.vistaM) } }
+$('vistas').onclick = e => { const b = e.target.closest('button'); if (!b) return; menuVistas(false); if (b.dataset.progreso != null) return abrirProgreso(); ponerModo(b.dataset.vistaM) }
+// Pestaña «Progreso»: no cambia el mapa, abre el resumen en la ficha
+async function abrirProgreso() {
+  const p = await json(ruta('progreso')).catch(() => null)
+  if (!p) return
+  $('ficha').innerHTML = fichaProgreso(p)
+  $('ficha').hidden = false; document.body.classList.add('con-ficha'); $('ficha').scrollTop = 0
+}
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu-vistas')) menuVistas(false) })
 const ponerLeyendaFiccion = () => { if (modo === 'ficcion') $('leyenda').innerHTML = leyendaFiccion() }
 $('leyenda').onclick = e => {
@@ -292,13 +300,14 @@ async function ponerAno(a) {
   $('ficha').hidden = true; document.body.classList.remove('con-ficha')
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   const mi = ++turnoAno
-  if (ano !== null) [factoH, conflictosH, datosH] = await Promise.all([factoH || json(ruta('historia-facto')).catch(() => ({})), conflictosH || json(ruta('historia-conflictos')).catch(() => ({})), datosH || (modo === 'demografia' ? json(ruta('historia-datos')).catch(() => ({})) : null)])
+  // Se descargan una sola vez aunque lleguen muchos años mientras cargan
+  if (ano !== null) [[factoH, conflictosH], datosH] = await Promise.all([cargaH ??= Promise.all([json(ruta('historia-facto')).catch(() => ({})), json(ruta('historia-conflictos')).catch(() => ({}))]), datosH || (modo === 'demografia' ? cargaDatosH ??= json(ruta('historia-datos')).catch(() => ({})) : null)])
   // Al arrastrar llegan muchos años seguidos: solo se pinta el último, como mucho una vez por fotograma
   if (mi !== turnoAno || pintaAno) return
   pintaAno = true
   requestAnimationFrame(() => { pintaAno = false; pintar(elegido); pintarRegiones() })
 }
-let turnoAno = 0, pintaAno = false
+let turnoAno = 0, pintaAno = false, cargaH = null, cargaDatosH = null, cargaMapaH = null
 $('t-ano').oninput = e => ponerAno(+e.target.value)
 $('t-menos').onclick = () => ponerAno((ano ?? HOY) - 1)
 $('t-mas').onclick = () => ponerAno((ano ?? HOY) + 1)
@@ -367,7 +376,7 @@ function pintar(v) {
 }
 // Línea temporal (hasta 2019): las fronteras de CShapes vigentes el 1 de julio del año elegido
 async function pintarHistoria() {
-  hist ??= await json(ruta('historia')).then(tp => feature(tp, tp.objects.h).features)
+  hist ??= await (cargaMapaH ??= json(ruta('historia')).then(tp => feature(tp, tp.objects.h).features))
   if (!historico() || ano > ULTIMO_CSHAPES) return
   const f = ano * 10000 + 701, vivas = hist.filter(x => x.properties.ini <= f && x.properties.fin >= f)
   // Las colonias y protectorados se pintan del color de su metrópoli (historia-colonias.js)
