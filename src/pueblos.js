@@ -1,4 +1,5 @@
 import { bloqueEncuestas } from './pueblos-encuestas.js'
+import { bloqueMinorias } from './pueblos-minorias.js'
 
 // Pueblos y naciones culturales: textos de la ficha y colores de la vista «Pueblos».
 // Las zonas (pueblos.json, de scripts/geo.mjs) son aproximadas: provincias donde el pueblo es mayoritario o tiene su territorio histórico.
@@ -11,7 +12,12 @@ const PALETA = {
 }
 export function colorear(features) {
   const n = {}
-  for (const f of features) { const t = f.properties.tipo, l = PALETA[t] || PALETA.estado; f.properties.color = l[(n[t] = (n[t] ?? -1) + 1) % l.length] }
+  for (const f of features) { if (f.properties.minoria) continue; const t = f.properties.tipo, l = PALETA[t] || PALETA.estado; f.properties.color = l[(n[t] = (n[t] ?? -1) + 1) % l.length] }
+  // Las rayas de minorías toman el color de su pueblo
+  const color = Object.fromEntries(features.filter(f => !f.properties.minoria).map(f => [f.properties.nombre, f.properties.color]))
+  // más claras que su pueblo, para que se vean también sobre un pueblo de color parecido
+  const claro = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, '0')).join('')
+  for (const f of features) if (f.properties.minoria) f.properties.color = claro(color[f.properties.nombre] || '#888888')
   return features
 }
 export const leyendaPueblos = `<b>Pueblos y naciones</b>${Object.entries(TIPOS).map(([k, t]) => `<p><i style="background:${PALETA[k][0]}"></i>${t}</p>`).join('')}<p class="sub">Zonas aproximadas, por provincias: no son fronteras oficiales y casi siempre conviven varios pueblos. Pulsa uno para ver su ficha.</p>`
@@ -162,5 +168,6 @@ export function fichaPueblo(p, U, cerrar, esc) {
   <dl class="uno">${lengua ? `<div><dt>Lengua</dt><dd>${esc(lengua)}</dd></div>` : ''}${paises.length ? `<div><dt>Repartidos entre</dt><dd>${esc(paises.join(', '))}</dd></div>` : ''}</dl>
   ${texto ? `<p class="situacion">${esc(texto)}</p>` : ''}
   ${bloqueEncuestas(p.nombre, esc)}
+  ${bloqueMinorias(p, esc)}
   <p class="aviso">La zona marcada es aproximada: se ha hecho con provincias enteras. Fronteras: Natural Earth.</p>`
 }

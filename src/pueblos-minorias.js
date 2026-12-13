@@ -1,0 +1,29 @@
+// Minorías importantes: zonas donde un pueblo es el 10 % o más de la población sin ser el mayoritario.
+// Se dibujan rayadas con el color del pueblo encima de la zona (scripts/geo.mjs las genera a partir de esta lista).
+// Cada una: { pueblo (nombre exacto del mapa), pais (código ADM0), provincias (nombres de Natural Earth), donde, pct, base?, fuente, ano, url }.
+// Solo datos con fuente; «base» aclara sobre qué se calcula el porcentaje si no es toda la población.
+export const UMBRAL = 10
+const NSI = 'https://www.nsi.bg/en/file/24020/Census2021-ethnos_en.pdf'
+const turcosBG = (provincia, donde, pct) => ({ pueblo: 'Turcos', pais: 'BGR', provincias: [provincia], donde, pct, base: 'de quienes respondieron a la pregunta de etnia', fuente: 'Censo de Bulgaria (NSI)', ano: 2021, url: NSI })
+export const MINORIAS = [
+  turcosBG('Kardzhali', 'Kardzhali (Bulgaria)', 64.5),
+  turcosBG('Razgrad', 'Razgrad (Bulgaria)', 50.4),
+  turcosBG('Targovishte', 'Targovishte (Bulgaria)', 37.7),
+  turcosBG('Silistra', 'Silistra (Bulgaria)', 37.1),
+  turcosBG('Shumen', 'Shumen (Bulgaria)', 31.3),
+  { pueblo: 'Rusos', pais: 'UKR', provincias: ["Luhans'k"], donde: 'Lugansk (Ucrania)', pct: 39.0, fuente: 'Censo de Ucrania, vía Wikipedia', ano: 2001, url: 'https://en.wikipedia.org/wiki/Russians_in_Ukraine' }
+]
+
+// Bloque de la ficha: dónde es minoría este pueblo y qué minorías viven en su territorio
+const num = v => String(v).replace('.', ',')
+export function bloqueMinorias(p, esc) {
+  const paises = typeof p.paises === 'string' ? JSON.parse(p.paises) : p.paises || []
+  const suyas = MINORIAS.filter(m => m.pueblo === p.nombre)
+  const ajenas = MINORIAS.filter(m => m.pueblo !== p.nombre && paises.includes(m.pais))
+  const fila = (m, quien) => `<p class="sub">${esc(quien)}: ${esc(m.donde)}</p>
+  <div class="apoyo" aria-hidden="true"><i class="s0" style="width:${m.pct}%"></i><i class="ns" style="width:${100 - m.pct}%"></i></div>
+  <p class="cifras"><span><b>${num(m.pct)} %</b> ${esc(m.pueblo.toLowerCase())}${m.base ? ' ' + esc(m.base) : ''}</span></p>
+  <p class="fuente"><span>Fuente</span><b>${esc(m.fuente)}</b>, ${m.ano} · <a href="${esc(m.url)}" target="_blank" rel="noopener">ver la fuente</a></p>${new Date().getFullYear() - m.ano >= 4 ? `<p class="viejo">Dato antiguo: puede no reflejar la población actual.</p>` : ''}`
+  if (!suyas.length && !ajenas.length) return ''
+  return `<section><h3>Minorías importantes (${UMBRAL} % o más)</h3>${suyas.map(m => fila(m, 'También viven en')).join('')}${ajenas.map(m => fila(m, 'En su territorio')).join('')}<p class="sub">En el mapa salen rayadas con el color del pueblo.</p></section>`
+}

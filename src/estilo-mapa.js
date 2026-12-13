@@ -52,8 +52,8 @@ export const estilo = {
     { id: 'frontera', type: 'line', source: 'estados', layout: { 'line-join': 'round' }, paint: { 'line-color': '#101314', 'line-width': z(1, 0.4, 4, 1.1, 7, 2), 'line-opacity': z(7.5, 0.95, 9, 0) } },
     { id: 'regiones-l', type: 'line', source: 'regiones', paint: { 'line-color': ['match', ['get', 'tipo'], 'armado', '#e0452f', 'autonomia', '#f0b840', '#f4efe0'], 'line-width': z(3, 0.8, 7, 2.2), 'line-opacity': z(8, 0.95, 12, 0.3) } },
     // Vista «Pueblos»: zonas de pueblos y naciones culturales (ocultas en las demás vistas)
-    { id: 'pueblos', type: 'fill', source: 'pueblos', layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': z(2, 0.82, 8, 0.5, 12, 0.18) } },
-    { id: 'pueblos-l', type: 'line', source: 'pueblos', layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#f4efe0', 'line-width': z(2, 0.6, 7, 2), 'line-opacity': 0.8 } },
+    { id: 'pueblos', type: 'fill', source: 'pueblos', layout: { visibility: 'none', 'fill-sort-key': ['case', ['has', 'minoria'], 1, 0] }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': z(2, 0.82, 8, 0.5, 12, 0.18) } },
+    { id: 'pueblos-l', type: 'line', source: 'pueblos', filter: ['!', ['has', 'minoria']], layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#f4efe0', 'line-width': z(2, 0.6, 7, 2), 'line-opacity': 0.8 } },
     osm('agua', 'fill', 'water', { minzoom: 6, paint: { 'fill-color': '#3c6b78', 'fill-opacity': z(6, 0, 8, 1) } }),
     osm('rios', 'line', 'waterway', { minzoom: 5, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'line-color': '#3c6b78', 'line-width': z(5, 0.5, 10, 1.6, 15, 4), 'line-opacity': z(5, 0, 7, 0.85) } }),
     osm('edificios', 'fill', 'building', { minzoom: 13, paint: { 'fill-color': '#4a4a40', 'fill-opacity': z(13, 0, 15, 0.55) } }),
