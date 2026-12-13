@@ -16,7 +16,7 @@ async function api(params, post) {
         ? await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...H, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: 2, ...params }) })
         : await fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: 2, ...params }), { headers: H })
       return JSON.parse(await r.text())
-    } catch (e) { if (k > 6) throw e }
+    } catch (e) { if (k > 10) throw e }
   }
 }
 const unidades = JSON.parse(fs.readFileSync('public/data/unidades.json')).objects.u.geometries.map(g => g.properties).filter(u => u.qid && u.sov === u.id)
@@ -54,7 +54,8 @@ const lista = [...unidades, ...EXTINTOS].filter(u => !EXTINTOS.includes(u) || pe
 // Título del artículo del país en la Wikipedia inglesa
 const art = {}
 for (let i = 0; i < lista.length; i += 50) {
-  const r = await fetch('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbgetentities', format: 'json', props: 'sitelinks', sitefilter: 'enwiki', ids: lista.slice(i, i + 50).map(u => u.qid).join('|') }), { headers: H }).then(r => r.json())
+  let r
+  for (let k = 1; ; k++) { try { r = await fetch('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbgetentities', format: 'json', props: 'sitelinks', sitefilter: 'enwiki', ids: lista.slice(i, i + 50).map(u => u.qid).join('|') }), { headers: H }).then(r => r.json()); break } catch (e) { if (k > 8) throw e; await espera(k * 20000) } }
   for (const u of lista.slice(i, i + 50)) art[u.id] = r.entities?.[u.qid]?.sitelinks?.enwiki?.title
 }
 
